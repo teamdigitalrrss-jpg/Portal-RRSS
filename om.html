@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscador OM</title>
+    <link rel="icon" href="https://raw.githubusercontent.com/Juank930/ImagenesRRSS/main/Icono23.png" type="image/png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e63946;
+            --primary-dark: #c1121f;
+            --secondary: #1d3557;
+            --accent: #0396a6;
+            --accent-dark: #027a87;
+            --bg-light: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-dark: #1a1a2e;
+            --text-muted: #495057;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.10);
+            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg-light);
+            background-image: radial-gradient(circle at 10% 20%, rgba(230, 57, 70, 0.03) 0%, transparent 50%),
+                              radial-gradient(circle at 90% 80%, rgba(3, 150, 166, 0.03) 0%, transparent 50%);
+            color: var(--text-dark);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 24px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .main-header {
+            text-align: center;
+            padding: 24px 0 16px 0;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 28px;
+        }
+
+        .main-header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; }
+
+        .main-header h1 .highlight {
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), #f77f00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .top-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .top-buttons button,
+        .top-buttons .custom-file-btn,
+        .search-actions button,
+        .modal-footer button,
+        #licenciasPage button:not(.close-btn),
+        #casosOMPage button:not(.close-btn),
+        #pendientesPage button:not(.close-btn),
+        #modalReporteAgentes button,
+        .btn-captura,
+        .btn-timeline,
+        .badge-alert,
+        .badge-alert-large,
+        .btn-back-timeline,
+        .area-filter-container .btn-clear-area,
+        .btn-volver {
+            background: #f3e9be !important;
+            color: #2e2b2b !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            padding: 10px 20px !important;
+            border-radius: 50px !important;
+            font-weight: 600 !important;
+            font-size: 0.875rem !important;
+            box-shadow: var(--shadow-sm) !important;
+            transition: var(--transition) !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            text-decoration: none !important;
+        }
+
+        .top-buttons button:hover,
+        .top-buttons .custom-file-btn:hover,
+        .search-actions button:hover,
+        .modal-footer button:hover,
+        #licenciasPage button:not(.close-btn):hover,
+        #casosOMPage button:not(.close-btn):hover,
+        #pendientesPage button:not(.close-btn):hover,
+        #modalReporteAgentes button:hover,
+        .btn-captura:hover,
+        .btn-timeline:hover,
+        .badge-alert:hover,
+        .badge-alert-large:hover,
+        .btn-back-timeline:hover,
+        .area-filter-container .btn-clear-area:hover,
+        .btn-volver:hover {
+            background: #ffffff !important;
+            color: #333333 !important;
+            border-color: #ddd !important;
+            transform: translateY(-2px) !important;
+            box-shadow: var(--shadow-md) !important;
+        }
+
+        .top-buttons a.custom-file-btn {
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        .close {
+            background: transparent !important;
+            color: #6c757d !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            font-size: 28px !important;
+            font-weight: 300 !important;
+        }
+        .close:hover {
+            background: transparent !important;
+            color: var(--text-dark) !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        #fileName { font-size: 0.85rem; color: var(--text-muted); margin-left: 6px; }
+
+        .search-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px 16px;
+            background: var(--bg-card);
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .search-grid label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .search-grid input {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid #e9ecef;
+            font-size: 0.9rem;
+            width: 180px;
+            transition: var(--transition);
+            background: #f8f9fa;
+            font-family: inherit;
+        }
+
+        .search-grid input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+            background: #fff;
+        }
+
+        .search-grid input::placeholder { color: #adb5bd; }
+
+        .search-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        #resultCounter {
+            margin: 8px 0 16px 0;
+            padding: 8px 18px;
+            background: var(--bg-card);
+            border-radius: 50px;
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+            color: var(--secondary);
+            display: inline-block;
+            font-size: 0.9rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            max-height: 70vh;
+            overflow-y: auto;
+            margin-top: 16px;
+            border: 1px solid #f1f3f5;
+        }
+
+        #dataTable { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+
+        #dataTable th {
+            background: #f1f3f5;
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 14px 10px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 2px solid #dee2e6;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        #dataTable th:hover { background: #e9ecef; }
+        #dataTable th .sort-icon { font-size: 0.7rem; margin-left: 4px; color: #6c757d; }
+
+        #dataTable td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f3f5;
+            vertical-align: top;
+        }
+
+        #dataTable tbody tr:hover { background: #f8f9fa; }
+        #dataTable tbody tr:nth-child(even) { background: #fcfcfd; }
+
+        .filter-input {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            font-size: 0.75rem;
+            margin-top: 6px;
+            background: #fff;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.1);
+        }
+
+        .filter-input:disabled { background: #f1f3f5; color: #6c757d; cursor: not-allowed; }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            height: 480px;
+            border: 1px solid #f1f3f5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            margin: 10% auto;
+            padding: 28px 32px;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 { font-size: 1.3rem; font-weight: 600; }
+
+        .close { font-size: 28px; font-weight: 300; cursor: pointer; color: #6c757d; transition: var(--transition); }
+        .close:hover { color: var(--text-dark); }
+
+        .modal-body label {
+            display: block;
+            font-weight: 500;
+            margin: 12px 0 4px 0;
+            font-size: 0.9rem;
+        }
+
+        .modal-body input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid #e9ecef;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .modal-body input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+        .spinner {
+            display: none;
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(230, 57, 70, 0.15);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 0.8s linear infinite;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            z-index: 9998;
+        }
+
+        @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .progress-container {
+            width: 100%;
+            background: #e9ecef;
+            border-radius: 50px;
+            height: 8px;
+            margin: 12px 0;
+            display: none;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #f77f00);
+            border-radius: 50px;
+            transition: width 0.3s ease;
+            text-align: center;
+            color: transparent;
+            font-size: 0;
+        }
+
+        .date-filter-container {
+            display: none;
+            margin: 12px 0;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #f1f3f5;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .date-filter-container label { font-weight: 500; font-size: 0.85rem; color: var(--text-muted); }
+
+        .date-filter-container input {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid #e9ecef;
+            font-size: 0.85rem;
+            background: #f8f9fa;
+            font-family: inherit;
+        }
+
+        .date-filter-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.1);
+        }
+
+        .date-filter-container button {
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        #licenciasPage, #casosOMPage, #pendientesPage {
+            background: var(--bg-light);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-top: 8px;
+        }
+
+        .titulo-licencias, .titulo-casos { font-size: 2rem; font-weight: 700; margin-bottom: 16px; }
+        .titulo-licencias { color: var(--accent); }
+        .titulo-casos { color: var(--primary); }
+
+        .input-licencias {
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid #e9ecef;
+            font-size: 0.9rem;
+            width: 260px;
+            transition: var(--transition);
+            font-family: inherit;
+            background: #f8f9fa;
+        }
+
+        .input-licencias:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(3, 150, 166, 0.15);
+            background: #fff;
+        }
+
+        #tablaLicencias, #tablaCasosOM, #tablaPendientes, #tablaMora, #tablaFallaGeneral, #tablaAverias {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        #tablaLicencias th, #tablaCasosOM th, #tablaPendientes th, #tablaMora th, #tablaFallaGeneral th, #tablaAverias th {
+            background: #f1f3f5;
+            padding: 12px 14px;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        #tablaLicencias td, #tablaCasosOM td, #tablaPendientes td, #tablaMora td, #tablaFallaGeneral td, #tablaAverias td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        #tablaCasosOM select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1.5px solid #e9ecef;
+            background: #fff;
+            font-family: inherit;
+            font-size: 0.85rem;
+            width: 100%;
+        }
+
+        #tablaReporteAgentes {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        #tablaReporteAgentes th {
+            background: #f1f3f5;
+            padding: 12px 14px;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        #tablaReporteAgentes th:hover { background: #e9ecef; }
+
+        #tablaReporteAgentes td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        #tablaReporteAgentes tbody tr:nth-child(even) { background: #fcfcfd; }
+        #tablaReporteAgentes tbody tr:hover { background: #f8f9fa; }
+
+        #pendientesPage .input-licencias { width: 180px; }
+
+        #pendientesPage > div:first-of-type {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        #contadorPendientes { font-weight: 600; color: var(--secondary); margin: 8px 0; }
+
+        #modalReporteAgentes {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 99999;
+            animation: fadeIn 0.25s ease;
+        }
+
+        #modalReporteAgentes > div {
+            background: var(--bg-card);
+            width: 92%;
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 24px 28px;
+            border-radius: var(--radius);
+            max-height: 85vh;
+            overflow: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        #modalReporteAgentes h2 { color: var(--accent); }
+
+        .registros-adicionales {
+            padding: 12px;
+            text-align: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-style: italic;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .casos-om-wrapper {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .casos-om-tabla-container { flex: 1.2; min-width: 320px; max-width: 700px; }
+
+        .casos-om-grafico-container {
+            flex: 1;
+            min-width: 320px;
+            max-width: 600px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #f1f3f5;
+        }
+
+        .casos-om-grafico-container canvas {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 300px;
+            max-height: 500px;
+        }
+
+        .card-analisis-casos {
+            max-width: 700px;
+            margin-top: 16px;
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            text-align: left;
+            border: 1px solid #f1f3f5;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .main-header h1 { font-size: 1.5rem; }
+            .search-grid { flex-direction: column; align-items: stretch; padding: 16px; }
+            .search-grid label { width: 100%; }
+            .search-grid input { width: 100%; }
+            .search-actions { justify-content: center; flex-wrap: wrap; }
+            .top-buttons { gap: 6px; }
+            .top-buttons button, .custom-file-btn { padding: 8px 14px; font-size: 0.75rem; }
+            .modal-content { margin: 20% auto; padding: 20px; width: 95%; }
+            .casos-om-wrapper { flex-direction: column; align-items: center; }
+            .casos-om-tabla-container, .casos-om-grafico-container { max-width: 100%; width: 100%; }
+        }
+    
+/* CLARO | Estilo corporativo compartido con Comportamiento tNPS.
+   Se conserva la estructura de controles, identificadores y funciones. */
+:root {
+ --primary:#E32636; --primary-dark:#BE1E2D; --secondary:#20252C;
+ --accent:#E32636; --accent-dark:#BE1E2D;
+ --bg-light:#F0F1F3; --bg-card:#FFFFFF;
+ --text-dark:#192332; --text-muted:#697586;
+ --shadow-sm:0 2px 5px rgba(22,34,48,.045);
+ --shadow-md:0 4px 16px rgba(22,34,48,.075);
+ --shadow-lg:0 18px 48px rgba(22,34,48,.22);
+ --radius:14px; --radius-sm:8px;
+}
+body { padding:0 0 40px; background:#F0F1F3; background-image:none; color:var(--text-dark); }
+#mainContent, #licenciasPage, #casosOMPage, #pendientesPage { max-width:1440px; margin-left:auto; margin-right:auto; }
+#mainContent { padding:0 24px; }
+.main-header { margin:0 -24px 24px; padding:13px max(24px, calc((100vw - 1392px)/2)); border-radius:0; background:#fff; border-bottom:3px solid var(--primary); box-shadow:0 2px 12px rgba(18,27,40,.04); text-align:left; }
+.claro-brand { display:flex; align-items:center; gap:18px; min-height:55px; }
+.claro-logo { display:block; height:48px; width:auto; max-width:160px; object-fit:contain; flex-shrink:0; }
+.claro-divider { height:39px; width:1px; background:#DDE1E5; flex-shrink:0; }
+.claro-heading h1, .main-header h1 { font-size:21px; font-weight:750; line-height:1.25; letter-spacing:-.35px; }
+.main-header h1 .highlight { color:var(--text-dark); background:none; -webkit-text-fill-color:currentColor; }
+.claro-heading p { font-size:11px; font-weight:600; color:#6B7788; text-transform:uppercase; letter-spacing:.55px; margin-top:4px; }
+.top-buttons { justify-content:flex-start; margin-bottom:18px; gap:9px; }
+.top-buttons button, .top-buttons .custom-file-btn, .search-actions button,
+.modal-footer button, #licenciasPage button:not(.close-btn),
+#casosOMPage button:not(.close-btn), #pendientesPage button:not(.close-btn),
+#modalReporteAgentes button, .btn-captura, .btn-timeline,
+.badge-alert, .badge-alert-large, .btn-back-timeline,
+.area-filter-container .btn-clear-area, .btn-volver,
+.date-filter-container button {
+ background:#E32636 !important; color:#FFFFFF !important;
+ border:1px solid #E32636 !important; border-radius:8px !important;
+ padding:10px 16px !important; box-shadow:0 3px 9px rgba(227,38,54,.13) !important;
+ font-weight:650 !important; font-size:.84rem !important;
+}
+.top-buttons button:hover, .top-buttons .custom-file-btn:hover, .search-actions button:hover,
+.modal-footer button:hover, #licenciasPage button:not(.close-btn):hover,
+#casosOMPage button:not(.close-btn):hover, #pendientesPage button:not(.close-btn):hover,
+#modalReporteAgentes button:hover, .btn-captura:hover, .btn-timeline:hover,
+.badge-alert:hover, .badge-alert-large:hover, .btn-back-timeline:hover,
+.area-filter-container .btn-clear-area:hover, .btn-volver:hover,
+.date-filter-container button:hover {
+ background:#BE1E2D !important; color:#FFFFFF !important;
+ border-color:#BE1E2D !important; transform:translateY(-1px) !important;
+ box-shadow:0 5px 12px rgba(227,38,54,.19) !important;
+}
+.top-buttons .custom-file-btn, .top-buttons a.custom-file-btn, .top-buttons label.custom-file-btn,
+#pendientesPage label.custom-file-btn { background:#fff !important; color:#BE1E2D !important; border:1px solid #E9B4B9 !important; }
+.top-buttons .custom-file-btn:hover, #pendientesPage label.custom-file-btn:hover { background:#FFF1F2 !important; color:#BE1E2D !important; }
+.search-grid, .table-container, .chart-container, .date-filter-container,
+.casos-om-grafico-container, .card-analisis-casos { background:#fff; border:1px solid #E1E4E8; border-radius:12px; box-shadow:var(--shadow-md); }
+.search-grid { justify-content:flex-start; padding:22px; gap:14px; }
+.search-grid label { color:#596677; }
+.search-grid input, .input-licencias, .date-filter-container input, .modal-body input,
+#tablaCasosOM select { background:#fff; border:1px solid #DCE1E6; border-radius:7px; }
+.search-grid input:focus, .input-licencias:focus, .date-filter-container input:focus,
+.modal-body input:focus, .filter-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(227,38,54,.10); }
+#resultCounter { color:#BE1E2D; border:1px solid #F0C8CD; background:#FFF6F7; }
+#dataTable th, #tablaLicencias th, #tablaCasosOM th, #tablaPendientes th,
+#tablaMora th, #tablaFallaGeneral th, #tablaAverias th, #tablaReporteAgentes th {
+ background:#252A31; color:#fff; border-bottom:2px solid var(--primary); font-weight:650;
+}
+#dataTable th:hover, #tablaReporteAgentes th:hover { background:#353B44; }
+#dataTable th .sort-icon { color:#E3E6EA; }
+#dataTable tbody tr:hover, #tablaReporteAgentes tbody tr:hover { background:#FFF1F2; }
+.filter-input { color:#192332; }
+.progress-bar { background:linear-gradient(90deg,#E32636,#BE1E2D); }
+.modal-content, #modalReporteAgentes > div { border:1px solid #E1E4E8; border-radius:13px; }
+.modal-header { border-bottom:1px solid #E1E4E8; padding-bottom:13px; }
+.modal-header h2, .titulo-licencias, .titulo-casos, #modalReporteAgentes h2 { color:#192332; }
+#licenciasPage, #casosOMPage, #pendientesPage { padding:24px; background:#F0F1F3; box-shadow:none; }
+#pendientesPage h1[style], #estadoPendientes { color:var(--primary) !important; }
+#pendientesPage .custom-file-btn { display:inline-flex; padding:10px 16px; border-radius:8px; cursor:pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid rgba(227,38,54,.3); outline-offset:2px; }
+@media(max-width:768px) {
+ body { padding:0 0 24px; }
+ #mainContent { padding:0 12px; }
+ .main-header { margin:0 -12px 18px; padding:12px 16px; }
+ .claro-brand { gap:10px; }
+ .claro-logo { height:38px; max-width:110px; }
+ .claro-divider { height:34px; }
+ .claro-heading h1, .main-header h1 { font-size:16px; }
+ .claro-heading p { font-size:9px; }
+ .search-grid { padding:16px; }
+ #licenciasPage, #casosOMPage, #pendientesPage { padding:12px; }
+}
+
+/* Ajuste solicitado: botones superiores uniformemente blancos. */
+#mainContent .top-buttons button,
+#mainContent .top-buttons a.custom-file-btn,
+#mainContent .top-buttons label.custom-file-btn {
+    background: #FFFFFF !important;
+    color: #BE1E2D !important;
+    border: 1px solid #E9B4B9 !important;
+    box-shadow: 0 2px 5px rgba(22,34,48,.045) !important;
+}
+#mainContent .top-buttons button:hover,
+#mainContent .top-buttons a.custom-file-btn:hover,
+#mainContent .top-buttons label.custom-file-btn:hover {
+    background: #FFF1F2 !important;
+    color: #BE1E2D !important;
+    border-color: #E32636 !important;
+}
+</style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+</head>
+<body>
+<div id="mainContent">
+
+    <div class="main-header">
+        <div class="claro-brand">
+            <img class="claro-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48">
+            <span class="claro-divider" aria-hidden="true"></span>
+            <div class="claro-heading">
+                <h1>Reportes y fallas <span class="highlight">One Marketer</span></h1>
+                <p>Consulta y análisis de conversaciones</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="top-buttons">
+        <button onclick="goToLicencias()" id="buscarLicenciasBtn">🔎 Buscar licencias</button>
+        <a href="https://teamdigitalrrss-jpg.github.io/Fallas-BOT/" target="_blank" class="custom-file-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            🐞 Fallas BOT
+        </a>
+        <button onclick="goToCasosOM()" id="casosOMBtn">📁 Casos OM</button>
+        <button onclick="goToPendientes()" id="pendientesBtn" title="Cargas sábana de DESCARGA CHATS">📌 Pendientes</button>
+        
+        <a href="https://teamdigitalrrss-jpg.github.io/ConexionesOM/" target="_blank" class="custom-file-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            🔌 Conexiones
+        </a>
+
+        <a href="https://teamdigitalrrss-jpg.github.io/Tiempoderespuestas/" target="_blank" class="custom-file-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            ⌛ Tiempos de respuesta
+        </a>
+
+        <a href="https://juank930.github.io/Tracking/" target="_blank" class="custom-file-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            ♾️ Traking
+        </a>
+
+        <label for="fileInput" class="custom-file-btn" title="Cargas sábana de DESCARGA CHATS">
+            📁 Cargar documentos
+        </label>
+        <input type="file" id="fileInput" accept=".csv" multiple hidden />
+        <span id="fileName">Sin archivos seleccionados</span>
+    </div>
+
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar" id="progressBar">0%</div>
+    </div>
+
+    <div class="search-grid">
+        <label>
+            Fallas BOT o palabras clave
+            <input type="text" id="textSearch" placeholder="Ej: ocurrido un problema" />
+        </label>
+        <label>
+            Búsqueda por Móvil
+            <input type="text" id="mobileSearch" placeholder="Ej: 785874" />
+        </label>
+        <label>
+            Búsqueda por Agente
+            <input type="text" id="agentSearch" placeholder="Ej: Juan Figueroa" />
+        </label>
+        <!-- NUEVA OPCIÓN DE BÚSQUEDA POR SKILL -->
+        <label>
+            Búsqueda por Skill
+            <input type="text" id="skillSearch" placeholder="Ej: WhatsApp Multimedia" />
+        </label>
+        <div class="search-actions">
+            <button id="searchBtn" onclick="openDateModal()">🔍 Buscar</button>
+            
+            <button id="moraBtn" onclick="abrirModalMora()">💰 Mora</button>
+            <button id="fallaGeneralBtn" onclick="abrirModalFallaGeneral()">🚨 Falla General</button>
+            <button id="averiasBtn" onclick="abrirModalAverias()">🛠️ Averías</button>
+
+            <button id="resetBtn" onclick="resetSearch()">🔄 Nueva búsqueda</button>
+            <button id="downloadBtn" onclick="downloadExcel()">📥 Descargar Excel</button>
+            <button id="backBtn" onclick="goBack()">⬅ Inicio</button>
+        </div>
+    </div>
+
+    <div id="resultCounter"></div>
+
+    <div id="dateFilterContainer" class="date-filter-container">
+        <label>Fecha inicio:
+            <input type="text" id="startDate" class="flatpickr-input" placeholder="Seleccione fecha inicio">
+        </label>
+        <label>Fecha fin:
+            <input type="text" id="endDate" class="flatpickr-input" placeholder="Seleccione fecha fin">
+        </label>
+        <button id="applyDateFilter" onclick="applyDateFilter()">Aplicar</button>
+        <button id="resetDateFilter" onclick="resetDateFilter()">Restablecer</button>
+    </div>
+
+    <div id="dateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Seleccionar rango de fechas</h2>
+                <span class="close" onclick="closeDateModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <label for="modalStartDate">Fecha desde:</label>
+                <input type="text" id="modalStartDate" class="flatpickr-input" placeholder="Seleccione fecha inicio">
+                <label for="modalEndDate">Fecha hasta:</label>
+                <input type="text" id="modalEndDate" class="flatpickr-input" placeholder="Seleccione fecha fin">
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeDateModal()">Cancelar</button>
+                <button onclick="applyDateSelection()" style="background-color: #4CAF50; color: white;">Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="dataTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th onclick="sortTable(1)">Fecha<span class="sort-icon">↕</span><br><input class="filter-input" id="filter1" onkeyup="columnFilter(1, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(2)">Agente<span class="sort-icon">↕</span><br><input class="filter-input" id="filter2" onkeyup="columnFilter(2, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(3)">Supervisor<span class="sort-icon">↕</span><br><input class="filter-input" id="filter3" onkeyup="columnFilter(3, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(4)">Movil<span class="sort-icon">↕</span><br><input class="filter-input" id="filter4" onkeyup="columnFilter(4, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(5)">Remoto<span class="sort-icon">↕</span><br><input class="filter-input" id="filter5" onkeyup="columnFilter(5, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(6)">Skill Conversación<span class="sort-icon">↕</span><br><input class="filter-input" id="filter6" onkeyup="columnFilter(6, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(7)">Event<span class="sort-icon">↕</span><br><input class="filter-input" id="filter7" onkeyup="columnFilter(7, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(8)">Texto<span class="sort-icon">↕</span><br><input class="filter-input" id="filter8" onkeyup="columnFilter(8, this.value)" placeholder="Filtrar" disabled></th>
+                    <th onclick="sortTable(9)">Hora<span class="sort-icon">↕</span><br><input class="filter-input" id="filter9" onkeyup="columnFilter(9, this.value)" placeholder="Filtrar" disabled></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="chart-container"><canvas id="eventChart"></canvas></div>
+    <div class="chart-container"><canvas id="textByHourChart"></canvas></div>
+
+    <div class="overlay" id="loadingOverlay"></div>
+    <div class="spinner" id="loadingSpinner"></div>
+</div>
+
+<!-- MODAL MORA -->
+<div id="modalMora" class="modal">
+    <div class="modal-content" style="max-width: 850px;">
+        <div class="modal-header">
+            <h2>💰 Números con Mora Detectada</h2>
+            <span class="close" onclick="cerrarModalMora()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+                Números proporcionados por el cliente antes de recibir el mensaje "Tu saldo vencido es...".
+            </p>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto; margin-top: 0;">
+                <table id="tablaMora">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Móvil Cliente</th>
+                            <th>Número Compartido</th>
+                            <th>Mensaje (Saldo Vencido)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="cerrarModalMora()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL FALLA GENERAL -->
+<div id="modalFallaGeneral" class="modal">
+    <div class="modal-content" style="max-width: 850px;">
+        <div class="modal-header">
+            <h2>🚨 Números con Falla General</h2>
+            <span class="close" onclick="cerrarModalFallaGeneral()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+                Números proporcionados por el cliente antes de recibir el mensaje de "interrupción general del servicio en tu zona".
+            </p>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto; margin-top: 0;">
+                <table id="tablaFallaGeneral">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Móvil Cliente</th>
+                            <th>Número Compartido</th>
+                            <th>Mensaje (Falla General)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="cerrarModalFallaGeneral()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AVERÍAS -->
+<div id="modalAverias" class="modal">
+    <div class="modal-content" style="max-width: 850px;">
+        <div class="modal-header">
+            <h2>🛠️ Números con Averías</h2>
+            <span class="close" onclick="cerrarModalAverias()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+                Números proporcionados por el cliente antes de recibir el mensaje de "visita técnica ya está registrada en nuestro sistema".
+            </p>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto; margin-top: 0;">
+                <table id="tablaAverias">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Móvil Cliente</th>
+                            <th>Número Compartido</th>
+                            <th>Mensaje (Averías)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button onclick="cerrarModalAverias()">Cerrar</button>
+        </div>
+    </div>
+</div>
+
+<div id="licenciasPage" style="display:none; text-align:center;">
+    <h1 class="titulo-licencias">🔎 Buscar licencias</h1>
+    <button onclick="backToMain()" class="btn-volver">⬅ Volver</button>
+    <br><br>
+    <label><b>Nombre o licencia:</b></label>
+    <input type="text" id="licenciaInput" placeholder="Ingresa nombre de asesor o licencia OM" onkeyup="buscarLicencias()" class="input-licencias">
+    <br><br>
+    <div class="table-container">
+        <table id="tablaLicencias" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Usuario OM</th>
+                    <th>Área</th>
+                    <th>Agente</th>
+                    <th>Supervisor</th>
+                    <th>Skill</th>
+                    <th>Site</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="casosOMPage" style="display:none;">
+    <div style="text-align:center; margin-bottom:20px;">
+        <h1 class="titulo-casos">📁 Casos OM</h1>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <button onclick="backFromCasosOM()" class="btn-volver">⬅ Volver</button>
+            <button onclick="copiarGraficoComoImagen()">📊 Copiar gráfico</button>
+        </div>
+    </div>
+
+    <div class="casos-om-wrapper">
+        <div class="casos-om-tabla-container">
+            <div class="table-container" style="max-height:500px; overflow-y:auto;">
+                <table id="tablaCasosOM">
+                    <thead>
+                        <tr>
+                            <th>Canal</th>
+                            <th>Servicio</th>
+                            <th>Reclamo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <script>
+                            for (let i = 0; i < 25; i++) {
+                                document.write(`
+                                    <tr>
+                                        <td>
+                                            <select>
+                                                <option>WhatsApp</option>
+                                                <option>Messenger</option>
+                                                <option>Instagram</option>
+                                                <option>X</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select>
+                                                <option>Fijo</option>
+                                                <option>Móvil</option>
+                                            </select>
+                                        </td>
+                                        <td contenteditable="true"></td>
+                                    </tr>
+                                `);
+                            }
+                        </script>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="casos-om-grafico-container">
+            <canvas id="graficoCasosOM" height="400"></canvas>
+        </div>
+    </div>
+
+    <div id="cardAnalisisCasos" class="card-analisis-casos" style="margin:20px auto;">
+        <div id="textoAnalisisCasos">Ingresa datos en la tabla para ver el análisis...</div>
+    </div>
+</div>
+
+<div id="pendientesPage" style="display:none; text-align:center;">
+    <h1 style="color:var(--accent); font-weight:700;">📌 Pendientes</h1>
+    <button onclick="backFromPendientes()" class="btn-volver">⬅ Volver</button>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:16px 0;">
+        <input type="text" id="pendienteAgente" placeholder="Buscar asesor" class="input-licencias">
+        <input type="text" id="pendienteMovil" placeholder="Buscar móvil" class="input-licencias">
+        <input type="text" id="pendienteTexto" placeholder="Buscar texto" class="input-licencias">
+        <input type="text" id="fechaInicioPendienteFiltro" placeholder="Fecha inicio" class="input-licencias">
+        <input type="text" id="fechaFinPendienteFiltro" placeholder="Fecha fin" class="input-licencias">
+        <input type="time" id="horaInicioPendienteFiltro" class="input-licencias" style="width:130px;" title="Hora inicio">
+        <input type="time" id="horaFinPendienteFiltro" class="input-licencias" style="width:130px;" title="Hora fin">
+        <button onclick="buscarPendientes()">🔍 Buscar</button>
+        <button onclick="limpiarPendientes()">🔄 Limpiar</button>
+        <button onclick="mostrarReporteAgentes()">📊 Reporte por agentes</button>
+    </div>
+
+    <div id="contadorPendientes" style="font-weight:600; color:var(--secondary);"></div>
+
+    <label for="pendientesFileInput" class="custom-file-btn" style="margin-top:8px;">
+        📁 Cargar documentos
+    </label>
+    <input type="file" id="pendientesFileInput" accept=".csv" multiple hidden />
+    <div id="estadoPendientes" style="margin-top:8px; font-weight:600; color:var(--accent);"></div>
+
+    <div class="table-container" style="margin-top:16px; max-height:280px; overflow-y:auto;">
+        <table id="tablaPendientes" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Agente (envía)</th>
+                    <th>Asesor Reconocido</th>
+                    <th>Supervisor</th>
+                    <th>Site</th>
+                    <th>Área</th>
+                    <th>Móvil</th>
+                    <th>Texto</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap:20px; margin-top:20px;">
+        <div style="background:var(--bg-card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid #f1f3f5;">
+            <h3 style="font-size:1rem; font-weight:600; color:var(--secondary); margin-bottom:12px;">📊 Pendientes manuales, automáticos y casos cerrados por hora</h3>
+            <div style="position:relative; height:320px;">
+                <canvas id="graficoPendientesPorHora"></canvas>
+            </div>
+        </div>
+        <div style="background:var(--bg-card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); border:1px solid #f1f3f5;">
+            <h3 style="font-size:1rem; font-weight:600; color:var(--secondary); margin-bottom:12px;">🏆 Top 10 asesores con más pendientes manuales</h3>
+            <div style="position:relative; height:320px;">
+                <canvas id="graficoTopAsesoresPendientes"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalReporteAgentes">
+    <div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="color:var(--accent);">📊 Reporte por Agentes</h2>
+            <button onclick="cerrarReporteAgentes()">✖ Cerrar</button>
+        </div>
+        <div style="display:flex; gap:12px; margin:12px 0;">
+            <button onclick="descargarReporteAgentes()">📥 Descargar Excel</button>
+        </div>
+        <div class="table-container" style="max-height:500px; overflow-y:auto;">
+            <table id="tablaReporteAgentes">
+                <thead>
+                    <tr>
+                        <th onclick="ordenarReporteAgentes('Agente')">Agente ↕</th>
+                        <th onclick="ordenarReporteAgentes('Pendientes')">Pendientes ↕</th>
+                        <th onclick="ordenarReporteAgentes('Auto')">Transferencias Auto ↕</th>
+                        <th onclick="ordenarReporteAgentes('Cerrados')">Cerrados ↕</th>
+                        <th onclick="ordenarReporteAgentes('Total')">Total ↕</th>
+                        <th onclick="ordenarReporteAgentes('Interacciones')">Interacciones ↕</th>
+                        <th onclick="ordenarReporteAgentes('Ratio')">Ratio ↕</th>
+                        <th onclick="ordenarReporteAgentes('Supervisor')">Supervisor ↕</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+// ===== VARIABLES GLOBALES =====
+let data = [];
+let filteredData = [];
+let availableDates = [];
+let dateFilterActive = false;
+let currentStartDate = null;
+let currentEndDate = null;
+let pendientesData = [];
+let pendientesResultados = [];
+let reporteAgentesData = [];
+let fechasDisponiblesPendientes = [];
+let reporteSortColumn = "";
+let reporteSortDirection = 1;
+let modalDateFilterActive = false;
+let modalStartDate = null;
+let modalEndDate = null;
+let currentSortColumn = -1;
+let sortDirection = 1;
+let mapaLicencias = {};
+let dataLicencias = [];
+let graficoCasosOMInstance = null;
+
+// ===== FUNCIONES AUXILIARES =====
+
+function extraerAsesorReconocido(texto) {
+    if (!texto) return "";
+    const t = texto.toLowerCase();
+    const m = t.match(/(?:caso marcado pendiente auto para|caso marcado pendiente para|cierra caso agente)\s+(\S+)/i);
+    if (!m) return "";
+    return m[1].replace(/[.,;:]+$/, "").trim();
+}
+
+function buscarLicenciaAsesor(asesor) {
+    if (!asesor) return {};
+    const key = asesor.toLowerCase().trim();
+    if (mapaLicencias[key]) return mapaLicencias[key];
+    for (const k in mapaLicencias) {
+        if (k.includes(key) || key.includes(asesor)) return mapaLicencias[k];
+    }
+    return {};
+}
+
+function parseFullDate(fechaStr) {
+    if (!fechaStr) return new Date(0);
+    try {
+        const parts = fechaStr.split(' ');
+        if (parts.length < 2) return new Date(0);
+        const [day, month, year] = parts[0].split('/').map(Number);
+        const [hours, minutes, seconds] = parts[1].split(':').map(Number);
+        return new Date(year, month - 1, day, hours, minutes, seconds || 0);
+    } catch(e) { return new Date(0); }
+}
+
+function calcularSkills(arr) {
+    const sortedData = [...arr].sort((a, b) => {
+        if (a.Movil !== b.Movil) return (a.Movil || "").localeCompare(b.Movil || "");
+        return parseFullDate(a.Fecha) - parseFullDate(b.Fecha);
+    });
+
+    let skillActual = "";
+    let movilActual = "";
+
+    sortedData.forEach(row => {
+        if (row.Movil !== movilActual) {
+            movilActual = row.Movil;
+            skillActual = "";
+        }
+
+        const texto = row.Texto || "";
+        if (texto.toLowerCase().includes("bot transfiere a skill")) {
+            const match = texto.match(/skill\s*:\s*([^\n]+)/i);
+            if (match && match[1]) {
+                skillActual = match[1].trim();
+            }
+        }
+        row.SkillConversacion = skillActual;
+    });
+}
+
+// ===== FUNCIONES MODALES DE EXTRACCIÓN =====
+function procesarYMostrarModal(textoBuscado, idTabla, idModal) {
+    if (data.length === 0) {
+        alert("Primero debe cargar archivos CSV.");
+        return;
+    }
+
+    const resultados = [];
+    const ultimoNumeroPorMovil = {}; 
+
+    const sortedData = [...data].sort((a, b) => parseFullDate(a.Fecha) - parseFullDate(b.Fecha));
+
+    for (let i = 0; i < sortedData.length; i++) {
+        const row = sortedData[i];
+        const movil = row.Movil;
+        const texto = row.Texto || "";
+        const textoLower = texto.toLowerCase();
+
+        if (String(row.Remoto).trim() === "1") {
+            const soloNumeros = texto.replace(/\D/g, '');
+            if (soloNumeros.length >= 7) {
+                ultimoNumeroPorMovil[movil] = soloNumeros;
+            }
+        } else if (String(row.Remoto).trim() === "0") {
+            if (textoLower.includes(textoBuscado)) {
+                if (ultimoNumeroPorMovil[movil]) {
+                    const existe = resultados.some(r => r.Movil === movil && r.Numero === ultimoNumeroPorMovil[movil]);
+                    if (!existe) {
+                        resultados.push({ Fecha: row.Fecha, Movil: movil, Numero: ultimoNumeroPorMovil[movil], Evento: texto });
+                    }
+                }
+            }
+        }
+    }
+
+    const tbody = document.querySelector(`#${idTabla} tbody`);
+    tbody.innerHTML = "";
+    
+    if (resultados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px;">No se encontraron números asociados a este mensaje.</td></tr>`;
+    } else {
+        resultados.forEach(res => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${res.Fecha}</td><td>${res.Movil}</td><td><strong>${res.Numero}</strong></td><td>${res.Evento}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+    document.getElementById(idModal).style.display = "block";
+}
+
+function abrirModalMora() { procesarYMostrarModal("tu saldo vencido es", "tablaMora", "modalMora"); }
+function cerrarModalMora() { document.getElementById("modalMora").style.display = "none"; }
+
+function abrirModalFallaGeneral() { procesarYMostrarModal("interrupción general del servicio en tu zona", "tablaFallaGeneral", "modalFallaGeneral"); }
+function cerrarModalFallaGeneral() { document.getElementById("modalFallaGeneral").style.display = "none"; }
+
+function abrirModalAverias() { procesarYMostrarModal("visita técnica ya está registrada en nuestro sistema", "tablaAverias", "modalAverias"); }
+function cerrarModalAverias() { document.getElementById("modalAverias").style.display = "none"; }
+
+// ===== FUNCIONES =====
+
+function updateResultCounter(count) {
+    const counterElement = document.getElementById('resultCounter');
+    counterElement.textContent = `Total de resultados: ${count}`;
+    counterElement.style.display = count > 0 ? 'block' : 'none';
+}
+
+function sortTable(columnIndex) {
+    if (filteredData.length === 0) return;
+    if (currentSortColumn === columnIndex) {
+        sortDirection *= -1;
+    } else {
+        currentSortColumn = columnIndex;
+        sortDirection = 1;
+    }
+    document.querySelectorAll('th .sort-icon').forEach((icon, index) => {
+        if (index === columnIndex) {
+            icon.textContent = sortDirection === 1 ? '↑' : '↓';
+        } else {
+            icon.textContent = '↕';
+        }
+    });
+    filteredData.sort((a, b) => {
+        let valueA, valueB;
+        switch(columnIndex) {
+            case 1: valueA = a.Fecha; valueB = b.Fecha; break;
+            case 2: valueA = a.Agente; valueB = b.Agente; break;
+            case 3: valueA = a.Supervisor || ""; valueB = b.Supervisor || ""; break;
+            case 4: valueA = a.Movil; valueB = b.Movil; break;
+            case 5: valueA = a.Remoto; valueB = b.Remoto; break;
+            case 6: valueA = a.SkillConversacion || ""; valueB = b.SkillConversacion || ""; break;
+            case 7: valueA = a.Event; valueB = b.Event; break;
+            case 8: valueA = a.Texto; valueB = b.Texto; break;
+            case 9: valueA = a.Hora; valueB = b.Hora; break;
+            default: return 0;
+        }
+        if (valueA < valueB) return -1 * sortDirection;
+        if (valueA > valueB) return 1 * sortDirection;
+        return 0;
+    });
+    renderTable(filteredData);
+}
+
+function openDateModal() {
+    if (data.length === 0) { alert("Primero debe cargar archivos CSV."); return; }
+    setupModalDatePickers();
+    document.getElementById('dateModal').style.display = 'block';
+}
+
+function closeDateModal() { document.getElementById('dateModal').style.display = 'none'; }
+
+function applyDateSelection() {
+    const startDateStr = document.getElementById('modalStartDate').value;
+    const endDateStr = document.getElementById('modalEndDate').value;
+    if (!startDateStr || !endDateStr) { alert('Por favor seleccione ambas fechas (inicio y fin)'); return; }
+    const [startDay, startMonth, startYear] = startDateStr.split('/').map(Number);
+    modalStartDate = new Date(startYear, startMonth - 1, startDay);
+    const [endDay, endMonth, endYear] = endDateStr.split('/').map(Number);
+    modalEndDate = new Date(endYear, endMonth - 1, endDay);
+    modalEndDate.setHours(23, 59, 59, 999);
+    modalDateFilterActive = true;
+    closeDateModal();
+    filterTable();
+}
+
+function setupModalDatePickers() {
+    if (document.getElementById('modalStartDate')._flatpickr) { document.getElementById('modalStartDate')._flatpickr.destroy(); }
+    if (document.getElementById('modalEndDate')._flatpickr) { document.getElementById('modalEndDate')._flatpickr.destroy(); }
+    flatpickr("#modalStartDate", {
+        locale: "es", dateFormat: "d/m/Y", enable: availableDates,
+        onChange: function(selectedDates, dateStr, instance) {
+            if (selectedDates.length) {
+                const endDatePicker = document.querySelector("#modalEndDate")._flatpickr;
+                if (endDatePicker) { endDatePicker.set("minDate", selectedDates[0]); }
+            }
+        }
+    });
+    flatpickr("#modalEndDate", { locale: "es", dateFormat: "d/m/Y", enable: availableDates });
+}
+
+function setupEnterKey() {
+    document.getElementById('textSearch').addEventListener('keypress', function(e) { if (e.key === 'Enter') openDateModal(); });
+    document.getElementById('mobileSearch').addEventListener('keypress', function(e) { if (e.key === 'Enter') openDateModal(); });
+    document.getElementById('agentSearch').addEventListener('keypress', function(e) { if (e.key === 'Enter') openDateModal(); });
+    document.getElementById('skillSearch').addEventListener('keypress', function(e) { if (e.key === 'Enter') openDateModal(); });
+}
+
+function resetSearch() {
+    document.getElementById('textSearch').value = '';
+    document.getElementById('mobileSearch').value = '';
+    document.getElementById('agentSearch').value = '';
+    document.getElementById('skillSearch').value = ''; // Limpiar el nuevo campo
+    modalDateFilterActive = false;
+    modalStartDate = null;
+    modalEndDate = null;
+    document.getElementById("dataTable").style.display = "table";
+    document.querySelectorAll('.chart-container').forEach(el => { el.style.display = 'none'; });
+    document.getElementById("backBtn").style.display = "none";
+    document.getElementById("dateFilterContainer").style.display = "none";
+    currentSortColumn = -1;
+    sortDirection = 1;
+    document.querySelectorAll('th .sort-icon').forEach(icon => { icon.textContent = '↕'; });
+    filteredData = data;
+    renderTable(data);
+}
+
+function processCSVFile(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const contents = e.target.result;
+            const lines = contents.split(/\r?\n/);
+            const fileData = [];
+            const batchSize = 1000;
+            let index = 0;
+            function processBatch() {
+                const end = Math.min(index + batchSize, lines.length);
+                for (; index < end; index++) {
+                    const line = lines[index];
+                    if (!line) continue;
+                    const cols = line.split(';');
+                    if (cols.length >= 6) {
+                        const fecha = cols[0];
+                        const hora = fecha.match(/\b(\d{1,2}):/) ? fecha.match(/\b(\d{1,2}):/)[1] : "";
+                        const agente = cols[1] || "";
+                        const usuarioOM = agente.toLowerCase().trim();
+                        const licencia = mapaLicencias[usuarioOM] || {};
+                        const supervisor = licencia.Supervisor || "";
+                        const area = licencia.Area || "";
+                      
+                        fileData.push({
+                            Fecha: fecha, Agente: agente, Supervisor: supervisor, Area: area,
+                            Movil: cols[2] || "", Remoto: cols[3] || "", Event: cols[4] || "", Texto: cols[5] || "",
+                            Hora: hora, FechaDate: parseFechaToDate(fecha)
+                        });
+                    }
+                }
+                const progress = Math.round((index / lines.length) * 100);
+                document.getElementById('progressBar').style.width = progress + '%';
+                document.getElementById('progressBar').textContent = progress + '%';
+                if (index < lines.length) { setTimeout(processBatch, 0); } else { resolve(fileData); }
+            }
+            processBatch();
+        };
+        reader.readAsText(file, 'ISO-8859-1');
+    });
+}
+
+function cargarLicenciasInicial() {
+    const urlLicencias = "https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx";
+    fetch(urlLicencias).then(res => res.arrayBuffer()).then(data => {
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        dataLicencias = XLSX.utils.sheet_to_json(sheet);
+        mapaLicencias = {};
+        dataLicencias.forEach(row => {
+            const usuario = (row["Usuario nuevo"] || "").toLowerCase().trim();
+            if (usuario) {
+                mapaLicencias[usuario] = { Supervisor: row["Supervisor"] || "", Site: row["Site"] || "", Area: row["Area"] || "" };
+            }
+        });
+    }).catch(error => console.error("Error cargando Excel de licencias:", error));
+}
+
+cargarLicenciasInicial();
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const files = e.target.files;
+    const fileNameSpan = document.getElementById('fileName');
+    if (!files || files.length === 0) { fileNameSpan.textContent = 'Sin archivos seleccionados'; return; }
+   
+    if (files.length === 1) { fileNameSpan.textContent = `📄 1 archivo cargado: ${files[0].name}`; } 
+    else { const nombres = Array.from(files).map(f => f.name).join(', '); fileNameSpan.textContent = `📄 ${files.length} archivos cargados: ${nombres}`; }
+   
+    if (Object.keys(mapaLicencias).length === 0) {
+        cargarLicenciasInicial();
+        setTimeout(() => { procesarArchivos(files); }, 1000);
+    } else { procesarArchivos(files); }
+});
+
+function procesarArchivos(files) {
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('loadingOverlay').style.display = 'block';
+    document.getElementById('progressContainer').style.display = 'block';
+    const filePromises = [];
+    for (let i = 0; i < files.length; i++) { filePromises.push(processCSVFile(files[i])); }
+    Promise.all(filePromises).then(fileDataArrays => {
+        data = fileDataArrays.flat();
+        calcularSkills(data); 
+        extractAvailableDates();
+        filteredData = data;
+        renderTable(data);
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('loadingOverlay').style.display = 'none';
+        document.getElementById('progressContainer').style.display = 'none';
+        setupEnterKey();
+    }).catch(error => {
+        console.error('Error al cargar archivos:', error);
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('loadingOverlay').style.display = 'none';
+        document.getElementById('progressContainer').style.display = 'none';
+        alert('Error al procesar los archivos: ' + error.message);
+    });
+}
+
+function extractAvailableDates() {
+    const dateSet = new Set();
+    data.forEach(item => {
+        if (item.Fecha) {
+            const dateMatch = item.Fecha.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+            if (dateMatch && dateMatch[1]) { dateSet.add(dateMatch[1]); }
+        }
+    });
+    availableDates = Array.from(dateSet).sort();
+    setupDatePickers();
+}
+
+function setupDatePickers() {
+    if (document.getElementById('startDate')._flatpickr) { document.getElementById('startDate')._flatpickr.destroy(); }
+    if (document.getElementById('endDate')._flatpickr) { document.getElementById('endDate')._flatpickr.destroy(); }
+    const dateObjects = availableDates.map(dateStr => {
+        const [day, month, year] = dateStr.split('/').map(Number);
+        return new Date(year, month - 1, day);
+    });
+    flatpickr("#startDate", {
+        locale: "es", dateFormat: "d/m/Y", enable: dateObjects,
+        onChange: function(selectedDates, dateStr, instance) {
+            if (selectedDates.length) {
+                const endDatePicker = document.querySelector("#endDate")._flatpickr;
+                if (endDatePicker) { endDatePicker.set("minDate", selectedDates[0]); }
+            }
+        }
+    });
+    flatpickr("#endDate", { locale: "es", dateFormat: "d/m/Y", enable: dateObjects });
+}
+
+function parseFechaToDate(fechaStr) {
+    if (!fechaStr) return null;
+    try {
+        const datePart = fechaStr.split(' ')[0];
+        const [day, month, year] = datePart.split('/').map(Number);
+        if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+        return new Date(year, month - 1, day);
+    } catch (error) { return null; }
+}
+
+function applyDateFilter() {
+    const startDateStr = document.getElementById('startDate').value;
+    const endDateStr = document.getElementById('endDate').value;
+    if (!startDateStr || !endDateStr) { alert('Por favor seleccione ambas fechas (inicio y fin)'); return; }
+    const [startDay, startMonth, startYear] = startDateStr.split('/').map(Number);
+    const startDate = new Date(startYear, startMonth - 1, startDay);
+    const [endDay, endMonth, endYear] = endDateStr.split('/').map(Number);
+    const endDate = new Date(endYear, endMonth - 1, endDay);
+    endDate.setHours(23, 59, 59, 999);
+    currentStartDate = startDate;
+    currentEndDate = endDate;
+    dateFilterActive = true;
+}
+
+function resetDateFilter() {
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+    dateFilterActive = false;
+    currentStartDate = null;
+    currentEndDate = null;
+}
+
+function renderTable(dataArray) {
+    const tbody = document.querySelector("#dataTable tbody");
+    tbody.innerHTML = "";
+    updateResultCounter(dataArray.length);
+    const displayData = dataArray.length > 1000 ? dataArray.slice(0, 1000) : dataArray;
+    displayData.forEach((row, index) => {
+        const tr = document.createElement("tr");
+        const remoto = parseInt(row.Remoto);
+        if (remoto === 1) { tr.style.backgroundColor = "#d4edda"; } 
+        else if (remoto === 0) { tr.style.backgroundColor = "#d6eaf8"; }
+        
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${row.Fecha || ""}</td>
+            <td>${row.Agente || ""}</td>
+            <td>${row.Supervisor || ""}</td>
+            <td>${row.Movil || ""}</td>
+            <td>${row.Remoto || ""}</td>
+            <td><strong>${row.SkillConversacion || ""}</strong></td>
+            <td>${row.Event || ""}</td>
+            <td>${row.Texto || ""}</td>
+            <td>${row.Hora || ""}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    if (dataArray.length > 1000) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="10" style="text-align: center; background-color: #444; color: #FFFFFF;">Mostrando 1000 de ${dataArray.length} registros.</td>`;
+        tbody.appendChild(tr);
+    }
+    document.getElementById("dataTable").style.display = dataArray.length > 0 ? "table" : "none";
+    for (let i = 1; i <= 9; i++) { document.getElementById(`filter${i}`).disabled = dataArray.length === 0; }
+}
+
+function filterTable() {
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('loadingOverlay').style.display = 'block';
+
+    const textInput = document.getElementById("textSearch").value.toLowerCase().trim();
+    const mobileInput = document.getElementById("mobileSearch").value.trim();
+    const agentInput = document.getElementById("agentSearch").value.toLowerCase().trim();
+    const skillInput = document.getElementById("skillSearch").value.toLowerCase().trim(); // Nueva búsqueda
+    
+    const textKeywords = textInput.split(/[;,]+/).map(w => w.trim()).filter(Boolean);
+    const mobileKeywords = mobileInput.split(/[;,]+/).map(w => w.trim()).filter(Boolean);
+    const agentKeywords = agentInput.split(/[;,]+/).map(w => w.trim()).filter(Boolean);
+    const skillKeywords = skillInput.split(/[;,]+/).map(w => w.trim()).filter(Boolean);
+
+    setTimeout(() => {
+        if (data.length === 0) {
+            filteredData = [];
+            renderTable(filteredData);
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('loadingOverlay').style.display = 'none';
+            return;
+        }
+
+        const chunkSize = 5000;
+        let results = [];
+        let index = 0;
+        const total = data.length;
+
+        function processChunk() {
+            const end = Math.min(index + chunkSize, total);
+            for (let i = index; i < end; i++) {
+                const row = data[i];
+                
+                const matchText = textKeywords.length === 0 || textKeywords.some(word =>
+                    row.Texto.toLowerCase().includes(word) || row.Event.toLowerCase().includes(word)
+                );
+                if (!matchText) continue;
+
+                const matchMobile = mobileKeywords.length === 0 || mobileKeywords.some(word => row.Movil.includes(word));
+                if (!matchMobile) continue;
+
+                const matchAgent = agentKeywords.length === 0 || agentKeywords.some(word => row.Agente.toLowerCase().includes(word));
+                if (!matchAgent) continue;
+
+                // Validación de la nueva columna Skill
+                const matchSkill = skillKeywords.length === 0 || skillKeywords.some(word => (row.SkillConversacion || "").toLowerCase().includes(word));
+                if (!matchSkill) continue;
+
+                if (modalDateFilterActive) {
+                    if (!row.FechaDate) continue;
+                    const itemDate = new Date(row.FechaDate);
+                    if (!(itemDate >= modalStartDate && itemDate <= modalEndDate)) continue;
+                }
+                results.push(row);
+            }
+            index = end;
+            if (index < total) {
+                setTimeout(processChunk, 0);
+            } else {
+                filteredData = results;
+                renderTable(filteredData);
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+        }
+        processChunk();
+    }, 50);
+}
+
+function columnFilter(columnIndex, searchValue) {
+    searchValue = searchValue.toLowerCase();
+    const rows = document.querySelectorAll("#dataTable tbody tr");
+    let visibleCount = 0;
+    rows.forEach(row => {
+        if (row.cells.length <= 1) return;
+        const cell = row.cells[columnIndex];
+        const isVisible = cell.textContent.toLowerCase().includes(searchValue);
+        row.style.display = isVisible ? "" : "none";
+        if (isVisible) visibleCount++;
+    });
+    updateResultCounter(visibleCount);
+}
+
+function downloadExcel() {
+    if (filteredData.length === 0) { alert("No hay datos filtrados para exportar."); return; }
+    let dataToExport = filteredData;
+    if (modalDateFilterActive) {
+        dataToExport = dataToExport.filter(item => {
+            if (!item.FechaDate) return false;
+            const itemDate = new Date(item.FechaDate);
+            return itemDate >= modalStartDate && itemDate <= modalEndDate;
+        });
+    }
+    if (dateFilterActive) {
+        dataToExport = dataToExport.filter(item => {
+            if (!item.FechaDate) return false;
+            const itemDate = new Date(item.FechaDate);
+            return itemDate >= currentStartDate && itemDate <= currentEndDate;
+        });
+    }
+    if (dataToExport.length === 0) { alert("No hay datos para exportar."); return; }
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Resultados");
+    XLSX.writeFile(workbook, 'resultado_busqueda.xlsx');
+}
+
+function goBack() {
+    document.querySelectorAll('.chart-container').forEach(el => { el.style.display = 'none'; });
+    document.getElementById("dataTable").style.display = "table";
+    document.getElementById("backBtn").style.display = "none";
+    document.getElementById("dateFilterContainer").style.display = "none";
+}
+
+// ===== NAVEGACIÓN PRINCIPAL =====
+function goToLicencias() {
+    document.getElementById("mainContent").style.display = "none";
+    document.getElementById("licenciasPage").style.display = "block";
+    if (dataLicencias.length === 0) { cargarLicencias(); }
+}
+
+function backToMain() {
+    document.getElementById("mainContent").style.display = "block";
+    document.getElementById("licenciasPage").style.display = "none";
+    document.getElementById("casosOMPage").style.display = "none";
+    document.getElementById("pendientesPage").style.display = "none";
+}
+
+function goToCasosOM() {
+    document.getElementById("mainContent").style.display = "none";
+    document.getElementById("licenciasPage").style.display = "none";
+    document.getElementById("casosOMPage").style.display = "block";
+    generarFilasCasosOM();
+    setTimeout(() => { generarGraficoCasosOM(); analizarCasosOM(); }, 150);
+}
+
+function backFromCasosOM() {
+    document.getElementById("casosOMPage").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+}
+
+function goToPendientes() {
+    if (Object.keys(mapaLicencias).length === 0) { cargarLicencias(); }
+    document.getElementById("mainContent").style.display = "none";
+    document.getElementById("licenciasPage").style.display = "none";
+    document.getElementById("casosOMPage").style.display = "none";
+    document.getElementById("pendientesPage").style.display = "block";
+    flatpickr("#fechaInicioPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+    flatpickr("#fechaFinPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+}
+
+function backFromPendientes() {
+    document.getElementById("pendientesPage").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+}
+
+// ===== LICENCIAS =====
+const urlLicencias = "https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx";
+
+function cargarLicencias() {
+    fetch(urlLicencias).then(res => res.arrayBuffer()).then(data => {
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        dataLicencias = XLSX.utils.sheet_to_json(sheet);
+        mapaLicencias = {};
+        dataLicencias.forEach(row => {
+            const usuario = (row["Usuario nuevo"] || "").toLowerCase().trim();
+            if (usuario) {
+                mapaLicencias[usuario] = { Supervisor: row["Supervisor"] || "", Site: row["Site"] || "", Area: row["Area"] || "" };
+            }
+        });
+        buscarLicencias();
+    }).catch(error => {
+        console.error("Error cargando Excel:", error);
+        alert("No se pudo cargar el archivo de licencias.");
+    });
+}
+
+function buscarLicencias() {
+    const input = document.getElementById("licenciaInput").value.toLowerCase();
+    const tbody = document.querySelector("#tablaLicencias tbody");
+    tbody.innerHTML = "";
+    let resultados = [];
+    if (!input) { resultados = dataLicencias; } 
+    else {
+        resultados = dataLicencias.filter(row => {
+            const usuario = (row["Usuario nuevo"] || "").toLowerCase();
+            const agente = (row["Agente Asignado"] || "").toLowerCase();
+            return usuario.includes(input) || agente.includes(input);
+        });
+    }
+    resultados.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row["Usuario nuevo"] || ""}</td><td>${row["Area"] || ""}</td><td>${row["Agente Asignado"] || ""}</td><td>${row["Supervisor"] || ""}</td><td>${row["Skill"] || ""}</td><td>${row["Site"] || ""}</td>`;
+        tbody.appendChild(tr);
+    });
+    document.getElementById("tablaLicencias").style.display = resultados.length > 0 ? "table" : "none";
+}
+
+// ===== CASOS OM =====
+function generarFilasCasosOM() {
+    const tbody = document.querySelector("#tablaCasosOM tbody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    for (let i = 0; i < 25; i++) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><select><option>WhatsApp</option><option>Messenger</option><option>Instagram</option><option>X</option></select></td>
+            <td><select><option>Fijo</option><option>Móvil</option></select></td>
+            <td contenteditable="true"></td>
+        `;
+        tbody.appendChild(tr);
+    }
+}
+
+function analizarCasosOM() {
+    const filas = document.querySelectorAll("#tablaCasosOM tbody tr");
+    let total = 0, fijos = {}, moviles = {}, canales = { WhatsApp: 0, Messenger: 0, Instagram: 0, X: 0 }, countFijo = 0, countMovil = 0;
+    filas.forEach(fila => {
+        const canal = fila.cells[0].querySelector("select").value;
+        const servicio = fila.cells[1].querySelector("select").value;
+        const reclamo = fila.cells[2].innerText.trim();
+        if (reclamo === "") return;
+        total++;
+        canales[canal] = (canales[canal] || 0) + 1;
+        if (servicio === "Fijo") { countFijo++; fijos[reclamo] = (fijos[reclamo] || 0) + 1; }
+        if (servicio === "Móvil") { countMovil++; moviles[reclamo] = (moviles[reclamo] || 0) + 1; }
+    });
+
+    if (total === 0) {
+        document.getElementById("textoAnalisisCasos").innerText = "Ingresa datos en la tabla para ver el análisis...";
+        return;
+    }
+
+    function top3(obj) { return Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => `${x[0]} (${x[1]})`).join(", "); }
+    let canalTexto = "", partes = [];
+    if (canales.WhatsApp > 0) partes.push(`${canales.WhatsApp} WhatsApp`);
+    if (canales.Messenger > 0) partes.push(`${canales.Messenger} Messenger`);
+    if (canales.Instagram > 0) partes.push(`${canales.Instagram} Instagram`);
+    if (canales.X > 0) partes.push(`${canales.X} X`);
+    if (partes.length > 0) canalTexto = ` (${partes.join(" - ")})`;
+
+    const topFijos = top3(fijos) || "Sin datos", topMoviles = top3(moviles) || "Sin datos";
+    const porcentajeFijo = ((countFijo / total) * 100).toFixed(1), porcentajeMovil = ((countMovil / total) * 100).toFixed(1);
+    const saludo = obtenerSaludo();
+
+    const texto = `${saludo}\n\nSe validan interacciones en OM. De la muestra de ${total} interacciones${canalTexto}, se obtuvo el siguiente análisis:\n\n* Servicios fijos: ${porcentajeFijo}%\n* Servicios móviles: ${porcentajeMovil}%\n\nTop 3 reclamos en servicios fijos:\n${topFijos}\n\nTop 3 reclamos en servicios móviles:\n${topMoviles}`;
+    document.getElementById("textoAnalisisCasos").innerText = texto;
+}
+
+function obtenerSaludo() {
+    const hora = new Date().getHours();
+    if (hora >= 5 && hora < 12) return "Buenos días";
+    else if (hora >= 12 && hora < 18) return "Buenas tardes";
+    else return "Buenas noches";
+}
+
+function generarGraficoCasosOM() {
+    const canvas = document.getElementById("graficoCasosOM");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const filas = document.querySelectorAll("#tablaCasosOM tbody tr");
+    let fijo = {}, movil = {};
+    filas.forEach(fila => {
+        const servicio = fila.cells[1].querySelector("select").value;
+        const reclamo = fila.cells[2].innerText.trim();
+        if (reclamo === "") return;
+        if (servicio === "Fijo") fijo[reclamo] = (fijo[reclamo] || 0) + 1;
+        if (servicio === "Móvil") movil[reclamo] = (movil[reclamo] || 0) + 1;
+    });
+
+    const labelsFijo = Object.keys(fijo), valoresFijo = Object.values(fijo);
+    const labelsMovil = Object.keys(movil), valoresMovil = Object.values(movil);
+    const labels = [...labelsFijo, "", ...labelsMovil], valores = [...valoresFijo, 0, ...valoresMovil];
+
+    if (graficoCasosOMInstance) graficoCasosOMInstance.destroy();
+
+    graficoCasosOMInstance = new Chart(ctx, {
+        type: "bar",
+        data: { labels: labels, datasets: [{ data: valores, backgroundColor: "#E32636", borderRadius: 6 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, layout: { padding: { top: 10, bottom: 120 } },
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: "#000", anchor: "center", align: "center", font: { weight: "bold" }, formatter: value => value > 0 ? value : "" }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: "#000", maxRotation: 45, minRotation: 45 } },
+                y: { grid: { display: false }, beginAtZero: true, suggestedMax: Math.max(5, ...valores) + 2, ticks: { precision: 0, color: "#000" } }
+            }
+        },
+        plugins: [ChartDataLabels, {
+            id: 'secciones',
+            afterDraw(chart) {
+                const { ctx, chartArea, scales } = chart;
+                const xScale = scales.x, labels = chart.data.labels, separadorIndex = labels.indexOf("");
+                if (separadorIndex === -1) return;
+                const fijoMid = Math.floor(separadorIndex / 2), movilMid = separadorIndex + Math.floor((labels.length - separadorIndex) / 2);
+                const fijoX = xScale.getPixelForValue(fijoMid), movilX = xScale.getPixelForValue(movilMid), y = chartArea.bottom + 140;
+                ctx.save(); ctx.font = "bold 14px Arial"; ctx.fillStyle = "#000"; ctx.textAlign = "center";
+                ctx.fillText("FIJO", fijoX, y); ctx.fillText("MÓVIL", movilX, y); ctx.restore();
+            }
+        }]
+    });
+}
+
+async function copiarGraficoComoImagen() {
+    const grafico = document.getElementById("graficoCasosOM");
+    if (!grafico) { alert("No se encontró el gráfico"); return; }
+    const canvas = await html2canvas(grafico, { scale: 4, useCORS: true, backgroundColor: "#ffffff" });
+    canvas.toBlob(async (blob) => {
+        try {
+            await navigator.clipboard.write([ new ClipboardItem({ "image/png": blob }) ]);
+            alert("✅ Gráfico copiado en alta calidad");
+        } catch (err) { console.error(err); alert("❌ Error al copiar gráfico"); }
+    });
+}
+
+document.addEventListener("input", function(e) {
+    if (e.target.closest("#tablaCasosOM")) { setTimeout(() => { generarGraficoCasosOM(); analizarCasosOM(); }, 50); }
+});
+document.addEventListener("change", function(e) {
+    if (e.target.closest("#tablaCasosOM")) { setTimeout(() => { generarGraficoCasosOM(); analizarCasosOM(); }, 50); }
+});
+
+// ===== GRÁFICOS DE PENDIENTES =====
+function generarGraficoPendientesPorHora(datos) {
+    const canvas = document.getElementById("graficoPendientesPorHora");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const horas = {};
+    datos.forEach(row => {
+        const partes = (row.Fecha || "").split(" ");
+        const horaTexto = partes.length >= 2 ? partes[1].substring(0, 2) : "";
+        if (!horaTexto || isNaN(parseInt(horaTexto))) return;
+        if (!horas[horaTexto]) horas[horaTexto] = { manual: 0, auto: 0, cerrados: 0 };
+        const texto = (row.Texto || "").toLowerCase();
+        if (texto.includes("cierra caso agente")) { horas[horaTexto].cerrados++; }
+        else if (texto.includes("caso marcado pendiente auto")) { horas[horaTexto].auto++; }
+        else if (texto.includes("caso marcado pendiente")) { horas[horaTexto].manual++; }
+    });
+
+    const labels = Object.keys(horas).sort();
+    const manuales = labels.map(h => horas[h].manual);
+    const autos = labels.map(h => horas[h].auto);
+    const cerrados = labels.map(h => horas[h].cerrados);
+
+    if (window.graficoPendientesPorHoraInstance) window.graficoPendientesPorHoraInstance.destroy();
+
+    window.graficoPendientesPorHoraInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels.map(h => h + ":00"),
+            datasets: [
+                { label: "Manuales", data: manuales, backgroundColor: "#E32636", borderRadius: 4 },
+                { label: "Automáticos", data: autos, backgroundColor: "#6f42c1", borderRadius: 4 },
+                { label: "Cerrados", data: cerrados, backgroundColor: "#28a745", borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "top", labels: { font: { size: 11, weight: "600" } } },
+                datalabels: { color: "#000", anchor: "end", align: "end", font: { weight: "bold", size: 10 }, formatter: v => v > 0 ? v : "" }
+            },
+            scales: {
+                x: { title: { display: true, text: "Hora" }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Cantidad" } }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+}
+
+function generarGraficoTopAsesoresPendientes(datos) {
+    const canvas = document.getElementById("graficoTopAsesoresPendientes");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    const conteo = {};
+    datos.forEach(row => {
+        const texto = (row.Texto || "").toLowerCase();
+        if (!texto.includes("caso marcado pendiente") || texto.includes("caso marcado pendiente auto")) return;
+        const asesor = row.AsesorReconocido || "";
+        if (!asesor) return;
+        conteo[asesor] = (conteo[asesor] || 0) + 1;
+    });
+
+    const sorted = Object.entries(conteo).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const labels = sorted.map(x => x[0]), valores = sorted.map(x => x[1]);
+
+    if (window.graficoTopAsesoresPendientesInstance) window.graficoTopAsesoresPendientesInstance.destroy();
+
+    window.graficoTopAsesoresPendientesInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: labels.length ? labels : ["Sin datos"],
+            datasets: [{ label: "Pendientes manuales", data: valores.length ? valores : [0], backgroundColor: "#0396a6", borderRadius: 6 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, indexAxis: "y",
+            plugins: {
+                legend: { display: false },
+                datalabels: { color: "#fff", anchor: "center", align: "center", font: { weight: "bold", size: 11 }, formatter: v => v > 0 ? v : "" }
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0 } },
+                y: { grid: { display: false }, ticks: { font: { size: 11, weight: "600" } } }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+}
+
+// ===== PENDIENTES =====
+function cerrarReporteAgentes() { document.getElementById("modalReporteAgentes").style.display = "none"; }
+
+function renderReporteAgentes() {
+    const tbody = document.querySelector("#tablaReporteAgentes tbody");
+    tbody.innerHTML = "";
+    reporteAgentesData.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${row.Agente}</strong></td><td>${row.Pendientes}</td><td>${row.Auto}</td><td>${row.Cerrados}</td><td>${row.Total}</td><td>${row.Interacciones}</td><td>${row.Ratio}</td><td>${row.Supervisor || ""}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+function ordenarReporteAgentes(columna) {
+    if (reporteSortColumn === columna) { reporteSortDirection *= -1; } 
+    else { reporteSortColumn = columna; reporteSortDirection = 1; }
+    reporteAgentesData.sort((a, b) => {
+        const valorA = a[columna], valorB = b[columna];
+        if (typeof valorA === "string") { return valorA.localeCompare(valorB) * reporteSortDirection; }
+        return (valorA - valorB) * reporteSortDirection;
+    });
+    renderReporteAgentes();
+}
+
+function mostrarReporteAgentes() {
+    const resumen = {};
+    pendientesResultados.forEach(row => {
+        const texto = (row.Texto || "").toLowerCase();
+        const asesorReconocido = row.AsesorReconocido || "";
+        if (!asesorReconocido) return;
+
+        if (!resumen[asesorReconocido]) { resumen[asesorReconocido] = { Agente: asesorReconocido, Pendientes: 0, Auto: 0, Cerrados: 0, Moviles: new Set() }; }
+        if (texto.includes("cierra caso agente")) { resumen[asesorReconocido].Cerrados++; }
+        else if (texto.includes("caso marcado pendiente auto")) { resumen[asesorReconocido].Auto++; }
+        else if (texto.includes("caso marcado pendiente")) { resumen[asesorReconocido].Pendientes++; }
+        if (!texto.includes("cierra caso agente")) resumen[asesorReconocido].Moviles.add(row.Movil || "");
+    });
+
+    reporteAgentesData = Object.values(resumen).map(item => {
+        const total = item.Pendientes + item.Auto;
+        const interacciones = item.Moviles.size;
+        const licencia = buscarLicenciaAsesor(item.Agente);
+        return {
+            Agente: item.Agente, Supervisor: licencia.Supervisor || "",
+            Pendientes: item.Pendientes, Auto: item.Auto, Cerrados: item.Cerrados, Total: total, Interacciones: interacciones,
+            Ratio: interacciones > 0 ? (total / interacciones).toFixed(2) : "0.00"
+        };
+    }).sort((a, b) => b.Total - a.Total);
+    renderReporteAgentes();
+    document.getElementById("modalReporteAgentes").style.display = "block";
+}
+
+function descargarReporteAgentes() {
+    if (reporteAgentesData.length === 0) { alert("No hay datos para exportar"); return; }
+    const ws = XLSX.utils.json_to_sheet(reporteAgentesData.map(row => ({
+        Agente: row.Agente, Pendientes: row.Pendientes, "Transferencias Auto": row.Auto,
+        Cerrados: row.Cerrados, Total: row.Total, Interacciones: row.Interacciones,
+        Ratio: row.Ratio, Supervisor: row.Supervisor
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Reporte");
+    XLSX.writeFile(wb, "Reporte_Agentes_Pendientes.xlsx");
+}
+
+// ===== EVENTO PARA CARGAR ARCHIVOS DE PENDIENTES =====
+window.addEventListener("load", function() {
+    const inputPendientes = document.getElementById("pendientesFileInput");
+    if (!inputPendientes) return;
+    inputPendientes.addEventListener("change", function(e) {
+        const files = e.target.files;
+        window.archivosPendientesSeleccionados = files;
+        if (!files.length) return;
+        document.getElementById("loadingSpinner").style.display = "block";
+        document.getElementById("loadingOverlay").style.display = "block";
+        document.getElementById("estadoPendientes").innerHTML = "⏳ Cargando archivos...";
+        pendientesData = [];
+        const promises = [];
+        for (let i = 0; i < files.length; i++) {
+            promises.push(
+                new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const lines = ev.target.result.split(/\r?\n/);
+                        const resultados = [];
+                        lines.forEach(line => {
+                            const cols = line.split(";");
+                            if (cols.length >= 6) { resultados.push({ Fecha: cols[0], Agente: cols[1], Movil: cols[2], Texto: cols[5] }); }
+                        });
+                        resolve(resultados);
+                    };
+                    reader.readAsText(files[i], "ISO-8859-1");
+                })
+            );
+        }
+        Promise.all(promises).then(data => {
+            document.getElementById("estadoPendientes").innerHTML = "✅ Registros cargados";
+            pendientesData = data.flat().map(row => {
+                const texto = (row.Texto || "").toLowerCase();
+                const asesorReconocido = extraerAsesorReconocido(row.Texto);
+                const licencia = buscarLicenciaAsesor(asesorReconocido);
+                return { Fecha: row.Fecha, Agente: row.Agente, Movil: row.Movil, Texto: row.Texto, AsesorReconocido: asesorReconocido, Supervisor: licencia.Supervisor || "", Site: licencia.Site || "", Area: licencia.Area || "" };
+            }).filter(row => {
+                if (!row.Texto || !/caso marcado pendiente|cierra caso agente/i.test(row.Texto)) return false;
+                return (row.Area || "").trim().toUpperCase() === "SAC";
+            }).sort((a, b) => (a.Movil || "").localeCompare(b.Movil || "", undefined, { numeric: true }));
+            
+            pendientesResultados = [...pendientesData];
+            const fechasUnicas = new Set();
+            pendientesData.forEach(row => {
+                const fechaTexto = (row.Fecha || "").split(" ")[0];
+                if (fechaTexto) fechasUnicas.add(fechaTexto);
+            });
+            fechasDisponiblesPendientes = Array.from(fechasUnicas).map(fecha => {
+                const partes = fecha.trim().split("/");
+                if (partes.length !== 3) return null;
+                const dia = parseInt(partes[0], 10), mes = parseInt(partes[1], 10), anio = parseInt(partes[2], 10);
+                if (isNaN(dia) || isNaN(mes) || isNaN(anio)) return null;
+                return new Date(anio, mes - 1, dia);
+            }).filter(f => f instanceof Date && !isNaN(f));
+            
+            if (document.getElementById("fechaInicioPendienteFiltro")?._flatpickr) { document.getElementById("fechaInicioPendienteFiltro")._flatpickr.destroy(); }
+            flatpickr("#fechaInicioPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+            if (document.getElementById("fechaFinPendienteFiltro")?._flatpickr) { document.getElementById("fechaFinPendienteFiltro")._flatpickr.destroy(); }
+            flatpickr("#fechaFinPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+            
+            renderPendientesTable();
+            generarGraficoPendientesPorHora(pendientesResultados);
+            generarGraficoTopAsesoresPendientes(pendientesResultados);
+            document.getElementById("loadingSpinner").style.display = "none";
+            document.getElementById("loadingOverlay").style.display = "none";
+        }).catch(error => {
+            console.error(error);
+            document.getElementById("loadingSpinner").style.display = "none";
+            document.getElementById("loadingOverlay").style.display = "none";
+            alert("Error al cargar los archivos.");
+        });
+    });
+});
+
+function buscarPendientes() {
+    const agentes = document.getElementById("pendienteAgente").value.toLowerCase().split(/[;,]+/).map(x => x.trim()).filter(Boolean);
+    const movil = document.getElementById("pendienteMovil").value.toLowerCase().trim();
+    const texto = document.getElementById("pendienteTexto").value.toLowerCase().trim();
+    const fechaInicio = document.getElementById("fechaInicioPendienteFiltro").value;
+    const fechaFin = document.getElementById("fechaFinPendienteFiltro").value;
+    const horaInicio = document.getElementById("horaInicioPendienteFiltro").value;
+    const horaFin = document.getElementById("horaFinPendienteFiltro").value;
+
+    pendientesResultados = pendientesData.filter(row => {
+        const matchAgente = agentes.length === 0 || agentes.some(nombre => (row.Agente || "").toLowerCase().includes(nombre) || (row.AsesorReconocido || "").toLowerCase().includes(nombre));
+        const matchMovil = movil === "" || (row.Movil || "").toLowerCase().includes(movil);
+        const matchTexto = texto === "" || (row.Texto || "").toLowerCase().includes(texto);
+
+        let matchFecha = true;
+        if (fechaInicio && fechaFin) {
+            const fechaTexto = (row.Fecha || "").split(" ")[0];
+            const partes = fechaTexto.split("/");
+            if (partes.length === 3) {
+                const fechaRegistro = new Date(partes[2], partes[1] - 1, partes[0]);
+                const inicio = flatpickr.parseDate(fechaInicio, "d/m/Y");
+                const fin = flatpickr.parseDate(fechaFin, "d/m/Y");
+                fin.setHours(23, 59, 59, 999);
+                matchFecha = fechaRegistro >= inicio && fechaRegistro <= fin;
+            }
+        }
+        let matchHora = true;
+        if (horaInicio || horaFin) {
+            const partes = (row.Fecha || "").split(" ");
+            const horaTexto = partes.length >= 2 ? partes[1].substring(0, 5) : "";
+            if (!horaTexto) { matchHora = false; } 
+            else {
+                const cumpleInicio = !horaInicio || horaTexto >= horaInicio;
+                const cumpleFin = !horaFin || horaTexto <= horaFin;
+                matchHora = cumpleInicio && cumpleFin;
+            }
+        }
+        return matchAgente && matchMovil && matchTexto && matchFecha && matchHora;
+    });
+    renderPendientesTable();
+    generarGraficoPendientesPorHora(pendientesResultados);
+    generarGraficoTopAsesoresPendientes(pendientesResultados);
+}
+
+function limpiarPendientes() {
+    document.getElementById("pendienteAgente").value = "";
+    document.getElementById("pendienteMovil").value = "";
+    document.getElementById("pendienteTexto").value = "";
+    document.getElementById("fechaInicioPendienteFiltro").value = "";
+    document.getElementById("fechaFinPendienteFiltro").value = "";
+    document.getElementById("horaInicioPendienteFiltro").value = "";
+    document.getElementById("horaFinPendienteFiltro").value = "";
+    pendientesResultados = [...pendientesData];
+    renderPendientesTable();
+    generarGraficoPendientesPorHora(pendientesResultados);
+    generarGraficoTopAsesoresPendientes(pendientesResultados);
+}
+
+document.addEventListener("keydown", function(e) {
+    if (document.getElementById("pendientesPage").style.display === "block" && e.key === "Enter") { buscarPendientes(); }
+});
+
+function renderPendientesTable() {
+    const tbody = document.querySelector("#tablaPendientes tbody");
+    tbody.innerHTML = "";
+    const LIMITE = 300;
+    const datosMostrar = pendientesResultados.slice(0, LIMITE);
+    datosMostrar.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${row.Fecha || ""}</td><td>${row.Agente || ""}</td><td><strong>${row.AsesorReconocido || ""}</strong></td>
+            <td>${row.Supervisor || ""}</td><td>${row.Site || ""}</td><td>${row.Area || ""}</td><td>${row.Movil || ""}</td><td>${row.Texto || ""}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    document.getElementById("contadorPendientes").innerHTML = `<b>Total encontrados:</b> ${pendientesResultados.length}`;
+    if (pendientesResultados.length > LIMITE) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="8" style="text-align:center;font-weight:bold;background:#f3f3f3;">Mostrando solamente ${LIMITE} registros de un total de ${pendientesResultados.length} resultados</td>`;
+        tbody.appendChild(tr);
+    }
+    document.getElementById("tablaPendientes").style.display = pendientesResultados.length > 0 ? "table" : "none";
+}
+
+// ===== INICIALIZACIÓN =====
+window.onload = function() {
+    setupEnterKey();
+};
+</script>
+<script>
+/* Puente de carga del portal: no modifica la lógica de análisis existente. */
+(function(){
+ const targetId='fileInput';
+ window.addEventListener('message',function(event){
+  const m=event.data;
+  if(!m || m.type!=='CLARO_PORTAL_FILES' || m.target!=='om')return;
+  const input=document.getElementById(targetId);
+  if(!input)return;
+  try{
+   const dt=new DataTransfer();
+   for(const f of m.files||[])dt.items.add(f);
+   if(!dt.files.length)return;
+   input.files=dt.files;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   event.source.postMessage({type:'CLARO_PORTAL_ACK',target:'om',count:dt.files.length},'*');
+  }catch(e){event.source.postMessage({type:'CLARO_PORTAL_ERROR',target:'om',message:e.message},'*');}
+ });
+ window.parent.postMessage({type:'CLARO_PORTAL_READY',target:'om'},'*');
+})();
+</script>
+</body>
+</html>

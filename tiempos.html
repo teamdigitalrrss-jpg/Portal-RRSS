@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/teamdigitalrrss-jpg/Imagenes/main/Tiempos.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría de Respuestas</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <style>
+        :root { --color-primario:#EBD59B; --color-primario-oscuro:#c9b57a; --color-texto:#333; --color-fondo:#f9f5eb; --color-blanco:#fff; --color-borde:#ddd; --color-rojo:#e74c3c; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:var(--color-fondo); color:var(--color-texto); padding:30px 20px; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; }
+        .container { width:100%; max-width:1200px; background:var(--color-blanco); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1); padding:30px; }
+        h1 { color:var(--color-primario-oscuro); font-size:2rem; margin-bottom:10px; border-bottom:3px solid var(--color-primario); padding-bottom:10px; }
+        .subtitulo { color:#666; margin-bottom:25px; }
+        .tabs { display:flex; gap:10px; margin-bottom:25px; border-bottom:2px solid var(--color-primario); padding-bottom:10px; flex-wrap:wrap; }
+        .tab { background:none; border:none; padding:10px 20px; font-size:1rem; font-weight:600; color:#666; cursor:pointer; border-radius:8px 8px 0 0; transition:all 0.3s; }
+        .tab:hover { background-color:#f0ead6; }
+        .tab.active { background-color:var(--color-primario); color:#5a4a1f; border-bottom:2px solid var(--color-primario-oscuro); }
+        .zona-carga { display:flex; flex-direction:column; align-items:center; margin-bottom:25px; }
+        .boton-carga { background-color:var(--color-primario); color:#5a4a1f; border:none; padding:14px 28px; font-size:1.1rem; font-weight:600; border-radius:50px; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 8px rgba(0,0,0,0.1); display:inline-flex; align-items:center; gap:8px; }
+        .boton-carga:hover { background-color:var(--color-primario-oscuro); }
+        .boton-carga svg { width:20px; height:20px; fill:currentColor; }
+        input[type="file"] { display:none; }
+        .estado-carga { margin-top:15px; font-size:0.9rem; color:#666; min-height:24px; }
+        .barra-progreso { width:100%; height:8px; background:#e0e0e0; border-radius:10px; overflow:hidden; margin-top:15px; display:none; }
+        .barra-progreso .progreso { height:100%; width:0%; background:var(--color-primario-oscuro); border-radius:10px; transition:width 0.3s ease; }
+        .spinner { display:inline-block; width:20px; height:20px; border:3px solid rgba(0,0,0,0.1); border-radius:50%; border-top-color:var(--color-primario-oscuro); animation:spin 1s linear infinite; margin-right:8px; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .filtro-hora { margin:15px 0; display:flex; align-items:center; gap:10px; }
+        .filtro-hora select { padding:8px 12px; border-radius:8px; border:1px solid var(--color-borde); background:var(--color-blanco); min-width:200px; font-size:1rem; }
+        .tabla-contenedor { max-height:450px; overflow-y:auto; margin-top:20px; }
+        table { width:100%; border-collapse:collapse; background:var(--color-blanco); border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+        th { background:var(--color-primario); color:#5a4a1f; font-weight:600; padding:14px 12px; text-align:left; border-bottom:2px solid var(--color-primario-oscuro); white-space:nowrap; position:sticky; top:0; z-index:2; cursor:pointer; user-select:none; }
+        th:hover { background:#e0d2a7; }
+        th .indicador { font-size:0.8rem; margin-left:5px; color:#5a4a1f; }
+        td { padding:12px; border-bottom:1px solid var(--color-borde); vertical-align:middle; }
+        tr:nth-child(even) { background-color:#fcf9f2; }
+        tr:hover { background-color:#f5efdd; }
+        .rojo { color:var(--color-rojo); font-weight:bold; }
+        #resumen,#resumenChat,#resumenCierre,#resumenMensajes { margin-top:20px; font-size:1.1rem; font-weight:600; background:#f0ead6; padding:12px 20px; border-radius:8px; display:inline-block; }
+        .mensaje-vacio { text-align:center; padding:30px; font-size:1.2rem; color:#999; }
+        #graficosContainer,#graficosContainerChat { margin-top:40px; border-top:2px solid var(--color-primario); padding-top:20px; }
+        #graficosContainer h3,#graficosContainerChat h3 { color:var(--color-primario-oscuro); margin-bottom:20px; text-align:center; }
+        .graficos-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+        @media (min-width:700px) { .graficos-grid { grid-template-columns:repeat(3,1fr); } }
+        .grafico-card { background:var(--color-blanco); border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.08); padding:15px; transition:all 0.3s; }
+        .grafico-card:hover { box-shadow:0 8px 20px rgba(0,0,0,0.12); transform:translateY(-3px); }
+        .grafico-card canvas { width:100% !important; height:280px !important; max-height:280px; }
+        .dashboard-acciones { display:flex; justify-content:center; gap:15px; margin-top:25px; flex-wrap:wrap; }
+        .btn-dashboard { padding:12px 24px; border:none; border-radius:8px; font-weight:600; font-size:1rem; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+        .btn-copiar-texto { background-color:#25D366; color:white; }
+        .btn-copiar-texto:hover { background-color:#1ebe5b; }
+        .btn-descargar-tabla { background-color:#6c757d; color:white; }
+        .btn-descargar-tabla:hover { background-color:#5a6268; }
+    
+/* CLARO EL SALVADOR: línea gráfica compartida con los demás dashboards.
+   Cambios de presentación, sin alterar funciones de auditoría. */
+:root { --color-primario:#E32636; --color-primario-oscuro:#BE1E2D;
+ --color-texto:#192332; --color-fondo:#F0F1F3; --color-blanco:#fff;
+ --color-borde:#E1E4E8; --color-rojo:#E32636; }
+body { background:var(--color-fondo); color:var(--color-texto); padding:0 20px 44px; }
+.container { max-width:1400px; padding:0 24px 36px; border-radius:0 0 14px 14px;
+ border:1px solid #E1E4E8; border-top:0; box-shadow:0 4px 16px rgba(22,34,48,.075); }
+.claro-header { margin:0 -24px 24px; padding:14px 24px; background:#fff;
+ border-bottom:3px solid #E32636; box-shadow:0 2px 12px rgba(18,27,40,.04); }
+.claro-brand { display:flex; align-items:center; gap:18px; min-height:55px; }
+.claro-logo { display:block; height:48px; max-width:160px; width:auto; object-fit:contain; flex-shrink:0; }
+.claro-divider { height:39px; width:1px; background:#DDE1E5; flex-shrink:0; }
+.claro-heading h1 { color:#192332; font-size:21px; font-weight:750;
+ letter-spacing:-.35px; margin:0; padding:0; border:0; }
+.claro-heading p { font-size:11px; color:#697586; font-weight:600;
+ letter-spacing:.55px; margin:4px 0 0; }
+.subtitulo { color:#697586; font-size:14px; margin-bottom:22px; }
+.tabs { gap:8px; border-bottom:1px solid #E1E4E8; padding-bottom:0; }
+.tab { background:#fff; color:#BE1E2D; border:1px solid #E9B4B9;
+ border-radius:8px 8px 0 0; font-size:14px; padding:12px 16px; }
+.tab:hover { background:#FFF1F2; }
+.tab.active { background:#E32636; color:#fff; border:1px solid #E32636;
+ border-bottom:3px solid #BE1E2D; }
+.zona-carga { padding:20px; background:#FCFCFD; border:1px solid #E1E4E8;
+ border-radius:12px; margin-bottom:22px; }
+.boton-carga { background:#E32636; color:#fff; border-radius:8px;
+ padding:12px 22px; box-shadow:0 3px 9px rgba(227,38,54,.19); font-size:15px; }
+.boton-carga:hover { background:#BE1E2D; }
+.barra-progreso .progreso { background:linear-gradient(90deg,#E32636,#BE1E2D); }
+.spinner { border-top-color:#E32636; }
+.filtro-hora { background:#fff; border:1px solid #E1E4E8; border-radius:10px;
+ padding:14px 18px; flex-wrap:wrap; }
+.filtro-hora select { border:1px solid #DCE1E6; border-radius:7px; }
+.filtro-hora select:focus { outline:3px solid rgba(227,38,54,.12); border-color:#E32636; }
+.tabla-contenedor { border:1px solid #E1E4E8; border-radius:10px; }
+table { box-shadow:none; border-radius:0; }
+th { background:#252A31; color:#fff; border-bottom:2px solid #E32636; }
+th:hover { background:#373D46; }
+th .indicador { color:#fff; }
+tr:nth-child(even) { background:#FAFAFB; }
+tr:hover { background:#FFF1F2; }
+#resumen,#resumenChat,#resumenCierre,#resumenMensajes {
+ background:#FFF1F2; border:1px solid #F2C8CD; border-left:4px solid #E32636;
+ color:#8D1D2A; border-radius:9px; font-size:15px; }
+#graficosContainer,#graficosContainerChat,#graficosContainerMensajes {
+ border-top:2px solid #E32636 !important; }
+#graficosContainer h3,#graficosContainerChat h3,#graficosContainerMensajes h3,
+#graficosContainerMensajes h4 { color:#192332 !important; }
+.grafico-card { border:1px solid #E1E4E8; box-shadow:0 4px 16px rgba(22,34,48,.075); }
+.grafico-card:hover { box-shadow:0 8px 20px rgba(22,34,48,.12); }
+.btn-dashboard { border-radius:8px; box-shadow:0 3px 9px rgba(227,38,54,.13); }
+.btn-copiar-texto { background:#E32636; color:#fff; }
+.btn-copiar-texto:hover { background:#BE1E2D; }
+.btn-descargar-tabla { background:#fff; color:#BE1E2D; border:1px solid #E9B4B9; }
+.btn-descargar-tabla:hover { background:#FFF1F2; }
+button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3px solid rgba(227,38,54,.3); outline-offset:2px; }
+@media(max-width:640px) { body { padding:0 10px 24px; } .container { padding:0 12px 24px; }
+ .claro-header { margin:0 -12px 20px; padding:12px 14px; }
+ .claro-brand { gap:10px; } .claro-logo { height:38px; max-width:110px; }
+ .claro-divider { height:34px; } .claro-heading h1 { font-size:16px; }
+ .claro-heading p { font-size:9px; } .tab { padding:10px 12px; }
+ .graficos-grid { grid-template-columns:1fr !important; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <header class="claro-header"><div class="claro-brand"><img class="claro-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48"><span class="claro-divider" aria-hidden="true"></span><div class="claro-heading"><h1>Auditoría de Respuestas</h1><p>ANÁLISIS DE TIEMPOS DE ATENCIÓN</p></div></div></header>
+    <p class="subtitulo">Analice conversaciones con tiempos altos en primera respuesta de asesor, en chat y cierres sin respuesta.</p>
+    <div class="tabs">
+        <button class="tab active" data-tab="tab1">Auditoría Primera Respuesta</button>
+        <button class="tab" data-tab="tab2">Tiempos de respuesta en CHAT</button>
+        <button class="tab" data-tab="tab3">Cierre sin respuesta</button>
+        <button class="tab" data-tab="tab4">Mensajes cortos asesor</button>
+    </div>
+
+    <!-- Pestaña 1 -->
+    <div id="tab1" class="tab-content">
+        <div class="zona-carga">
+            <label for="archivos1" class="boton-carga" id="botonCarga1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                Cargar CHAT
+            </label>
+            <input type="file" id="archivos1" multiple accept=".csv">
+            <div class="estado-carga" id="estadoCarga1">Cargando datos de supervisores...</div>
+            <div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
+        </div>
+        <div class="filtro-hora">
+            <label for="filtroHora1"><strong>Filtrar por Hora:</strong></label>
+            <select id="filtroHora1" multiple size="5"></select>
+        </div>
+        <div id="resumen"></div>
+        <div class="tabla-contenedor">
+            <table id="tabla1">
+                <thead>
+                    <tr>
+                        <th data-col="0">Asignado <span class="indicador"></span></th>
+                        <th data-col="1">Móvil <span class="indicador"></span></th>
+                        <th data-col="2">Asesor <span class="indicador"></span></th>
+                        <th data-col="3">Supervisor <span class="indicador"></span></th>
+                        <th data-col="4">Skill <span class="indicador"></span></th>
+                        <th data-col="5">Fecha Primera Respuesta <span class="indicador"></span></th>
+                        <th data-col="6">Tiempo Espera (Min) <span class="indicador"></span></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div id="graficosContainer">
+            <h3>📊 Estadísticas de Tiempos Altos Primeras respuestas</h3>
+            <div class="graficos-grid">
+                <div class="grafico-card"><canvas id="grafico1"></canvas></div>
+                <div class="grafico-card"><canvas id="grafico3"></canvas></div>
+                <div class="grafico-card"><canvas id="grafico4"></canvas></div>
+            </div>
+            <div class="dashboard-acciones">
+                <button class="btn-dashboard btn-copiar-texto" id="btnCopiarTexto1">📋 Copiar texto WhatsApp (todo)</button>
+                <button class="btn-dashboard btn-descargar-tabla" id="btnDescargarTabla1">📥 Descargar Excel de la tabla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestaña 2 -->
+    <div id="tab2" class="tab-content" style="display:none;">
+        <div id="mensajeChat" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
+        <div id="contenidoChat" style="display:none;">
+            <div class="filtro-hora">
+                <label for="filtroHora2"><strong>Filtrar por Hora:</strong></label>
+                <select id="filtroHora2" multiple size="5"></select>
+            </div>
+            <div id="resumenChat"></div>
+            <div class="tabla-contenedor">
+                <table id="tabla2">
+                    <thead>
+                        <tr>
+                            <th data-col="0">Hora de respuesta de cliente <span class="indicador"></span></th>
+                            <th data-col="1">Móvil <span class="indicador"></span></th>
+                            <th data-col="2">Asesor <span class="indicador"></span></th>
+                            <th data-col="3">Supervisor <span class="indicador"></span></th>
+                            <th data-col="4">Skill <span class="indicador"></span></th>
+                            <th data-col="5">Fecha Respuesta Asesor <span class="indicador"></span></th>
+                            <th data-col="6">Tiempo Espera (Min) <span class="indicador"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="graficosContainerChat">
+                <h3>📊 Estadísticas de Tiempos Altos en Chat</h3>
+                <div class="graficos-grid">
+                    <div class="grafico-card"><canvas id="grafico1Chat"></canvas></div>
+                    <div class="grafico-card"><canvas id="grafico3Chat"></canvas></div>
+                    <div class="grafico-card"><canvas id="grafico4Chat"></canvas></div>
+                </div>
+                <div class="dashboard-acciones">
+                    <button class="btn-dashboard btn-copiar-texto" id="btnCopiarTexto2">📋 Copiar texto WhatsApp (todo)</button>
+                    <button class="btn-dashboard btn-descargar-tabla" id="btnDescargarTabla2">📥 Descargar Excel de la tabla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestaña 3 -->
+    <div id="tab3" class="tab-content" style="display:none;">
+        <div id="mensajeCierre" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
+        <div id="contenidoCierre" style="display:none;">
+            <div class="filtro-hora">
+                <label for="filtroHora3"><strong>Filtrar por Hora:</strong></label>
+                <select id="filtroHora3" multiple size="5"></select>
+            </div>
+            <div id="resumenCierre"></div>
+            <div class="tabla-contenedor">
+                <table id="tabla3">
+                    <thead>
+                        <tr>
+                            <th data-col="0">Asignado <span class="indicador"></span></th>
+                            <th data-col="1">Móvil <span class="indicador"></span></th>
+                            <th data-col="2">Asesor <span class="indicador"></span></th>
+                            <th data-col="3">Supervisor <span class="indicador"></span></th>
+                            <th data-col="4">Skill <span class="indicador"></span></th>
+                            <th data-col="5">Comentario Cliente <span class="indicador"></span></th>
+                            <th data-col="6">Fecha Cierre <span class="indicador"></span></th>
+                            <th data-col="7">Tiempo (Min) <span class="indicador"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="dashboard-acciones">
+                <button class="btn-dashboard btn-descargar-tabla" id="btnDescargarTabla3">📥 Descargar Excel de la tabla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pestaña 4 -->
+    <div id="tab4" class="tab-content" style="display:none;">
+        <div id="mensajeMensajes" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
+        <div id="contenidoMensajes" style="display:none;">
+            <div class="filtro-hora">
+                <label for="filtroHora4"><strong>Filtrar por Hora:</strong></label>
+                <select id="filtroHora4" multiple size="5"></select>
+            </div>
+            <div id="resumenMensajes"></div>
+            <div class="tabla-contenedor">
+                <table id="tabla4">
+                    <thead>
+                        <tr>
+                            <th data-col="0">Fecha <span class="indicador"></span></th>
+                            <th data-col="1">Móvil <span class="indicador"></span></th>
+                            <th data-col="2">Asesor <span class="indicador"></span></th>
+                            <th data-col="3">Supervisor <span class="indicador"></span></th>
+                            <th data-col="5">Cantidad <span class="indicador"></span></th>
+                            <th data-col="4">Mensajes <span class="indicador"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="graficosContainerMensajes" style="margin-top:40px;border-top:2px solid var(--color-primario);padding-top:20px;">
+                <h3 style="color:var(--color-primario-oscuro);margin-bottom:20px;text-align:center;">🔔 Alertas optimización de mensajes</h3>
+                <div class="graficos-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="grafico-card"><h4 style="text-align:center;color:var(--color-primario-oscuro);margin-bottom:10px;font-size:1rem;">Mensajes cortos por asesor</h4><canvas id="graficoMensajes"></canvas></div>
+                    <div class="grafico-card"><h4 style="text-align:center;color:var(--color-primario-oscuro);margin-bottom:10px;font-size:1rem;">Varios mensajes seguidos por asesor</h4><canvas id="graficoMensajesSeguidos"></canvas></div>
+                    <div class="grafico-card"><h4 style="text-align:center;color:var(--color-primario-oscuro);margin-bottom:10px;font-size:1rem;">Incidencias por supervisor</h4><canvas id="graficoMensajesSupervisor"></canvas></div>
+                    <div class="grafico-card"><h4 style="text-align:center;color:var(--color-primario-oscuro);margin-bottom:10px;font-size:1rem;">Distribución por Site</h4><canvas id="graficoMensajesSite"></canvas></div>
+                </div>
+            </div>
+            <div class="dashboard-acciones">
+                <button class="btn-dashboard btn-copiar-texto" id="btnCopiarTextoMensajes">📋 Copiar texto WhatsApp (todo)</button>
+                <button class="btn-dashboard btn-descargar-tabla" id="btnDescargarTabla4">📥 Descargar Excel de la tabla</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    Chart.register(ChartDataLabels);
+
+    let datosSupervisores = [];
+    let supervisoresCargados = false;
+    let procesando1 = false;
+    let registrosGlobales = [];
+    let datosCargados = false;
+    let resultadosTabla1 = [], resultadosTabla2 = [], resultadosTabla3 = [], resultadosTabla4 = [];
+
+    let sortState = { tabla1:{col:6,dir:'desc'}, tabla2:{col:6,dir:'desc'}, tabla3:{col:7,dir:'desc'}, tabla4:{col:0,dir:'desc'} };
+    let filtrosActivosTabla1 = { agentes:new Set(), supervisores:new Set() };
+    let filtrosActivosTabla2 = { agentes:new Set(), supervisores:new Set() };
+    let filtrosActivosTabla4 = { agentes:new Set(), supervisores:new Set() };
+    
+    let chart1, chart3, chart4;
+    let chart1Chat, chart3Chat, chart4Chat;
+    let chartMensajes, chartMensajesSeguidos, chartMensajesSupervisor, chartMensajesSite;
+    let datosGrafico1 = [], datosGrafico3 = [], datosGrafico4 = [];
+    let datosGrafico1Chat = [], datosGrafico3Chat = [], datosGrafico4Chat = [];
+    let datosGraficoMensajes = [], datosGraficoMensajesSeguidos = [], datosGraficoMensajesSupervisor = [];
+    
+    let currentFilteredTable1 = [], currentFilteredTable2 = [], currentFilteredTable3 = [], currentFilteredTable4 = [];
+
+    async function cargarSupervisores() {
+        const url = "https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx";
+        const estado = document.getElementById("estadoCarga1");
+        try {
+            estado.innerHTML = '<span class="spinner"></span> Cargando datos de supervisores...';
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("No se pudo descargar el archivo Excel");
+            const arrayBuffer = await response.arrayBuffer();
+            const workbook = XLSX.read(arrayBuffer, { type:"array" });
+            const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
+            datosSupervisores = XLSX.utils.sheet_to_json(primeraHoja, { defval:"" });
+            supervisoresCargados = true;
+            estado.textContent = `Datos de supervisores cargados (${datosSupervisores.length} registros).`;
+        } catch (error) {
+            estado.textContent = "Error al cargar datos de supervisores: " + error.message;
+            console.error(error);
+        }
+    }
+    cargarSupervisores();
+
+    function obtenerSkill(asesor) {
+        const asesorNormalizado = asesor.trim().toLowerCase();
+        for (let fila of datosSupervisores) {
+            const claves = Object.keys(fila);
+            for (let clave of claves) {
+                const valor = fila[clave].toString().trim().toLowerCase();
+                if (valor === asesorNormalizado) {
+                    for (let k of claves) {
+                        const kLower = k.toLowerCase();
+                        if (kLower === 'area' || kLower === 'área') return fila[k].toString().trim() || 'Sin skill';
+                    }
+                    for (let k of claves) {
+                        const kLower = k.toLowerCase();
+                        if (kLower.includes('skill') || kLower.includes('área')) return fila[k].toString().trim() || 'Sin skill';
+                    }
+                    for (let k of claves) {
+                        const valorCelda = fila[k].toString().trim();
+                        if (valorCelda && valorCelda.toLowerCase() !== asesorNormalizado) return valorCelda;
+                    }
+                    return 'Sin skill';
+                }
+            }
+        }
+        return 'No encontrado';
+    }
+
+    function obtenerSupervisor(asesor) {
+        const asesorNormalizado = asesor.trim().toLowerCase();
+        for (let fila of datosSupervisores) {
+            const claves = Object.keys(fila);
+            for (let clave of claves) {
+                const valor = fila[clave].toString().trim().toLowerCase();
+                if (valor === asesorNormalizado) {
+                    for (let k of claves) {
+                        const kLower = k.toLowerCase();
+                        if (kLower.includes('supervisor') || kLower.includes('jefe') || kLower.includes('manager')) return fila[k].toString().trim() || 'Sin asignar';
+                    }
+                    for (let k of claves) {
+                        const valorCelda = fila[k].toString().trim();
+                        if (valorCelda && valorCelda.toLowerCase() !== asesorNormalizado) return valorCelda;
+                    }
+                    return 'Sin asignar';
+                }
+            }
+        }
+        return 'No encontrado';
+    }
+
+    function obtenerValor(obj, nombre) {
+        let clave = Object.keys(obj).find(k => k.trim().toLowerCase() === nombre.toLowerCase());
+        return clave ? obj[clave] : "";
+    }
+
+    function convertirFecha(fechaTexto) {
+        if (!fechaTexto) return null;
+        fechaTexto = String(fechaTexto).trim();
+        if (!fechaTexto) return null;
+        let fecha = new Date(fechaTexto);
+        if (!isNaN(fecha.getTime())) return fecha;
+        const partes = fechaTexto.split(' ');
+        if (partes.length >= 2) {
+            const fechaParte = partes[0].split('/');
+            const horaParte = partes[1].split(':');
+            if (fechaParte.length === 3 && horaParte.length >= 2) {
+                const dia = parseInt(fechaParte[0]);
+                const mes = parseInt(fechaParte[1]) - 1;
+                const anio = parseInt(fechaParte[2]);
+                const hh = parseInt(horaParte[0]);
+                const mm = parseInt(horaParte[1]);
+                if (!isNaN(dia) && !isNaN(mes) && !isNaN(anio) && !isNaN(hh) && !isNaN(mm)) return new Date(anio, mes, dia, hh, mm);
+            }
+        }
+        return null;
+    }
+
+    function extraerHora(fechaTexto) {
+        if (!fechaTexto) return '';
+        const partes = String(fechaTexto).trim().split(' ');
+        if (partes.length >= 2) {
+            const horaParte = partes[1].split(':');
+            return horaParte[0] || '';
+        }
+        const match = String(fechaTexto).match(/(\d{1,2}):/);
+        return match ? match[1] : '';
+    }
+
+    function contarPalabras(texto) {
+        if (!texto) return 0;
+        const limpio = texto.trim();
+        if (limpio === "") return 0;
+        return limpio.split(/\s+/).filter(p => p !== "").length;
+    }
+
+    function esMensajeMultimedia(texto) {
+        if (!texto) return true;
+        const t = texto.trim().toLowerCase();
+        if (t === "") return true;
+        const palabrasReservadas = ['image', 'audio', 'video', 'document', 'sticker', 'gif', 'location', 'contact', 'file', 'attachment', 'imagen', 'archivo', 'documento', 'ubicación', 'contacto', 'multimedia', 'media', 'photo', 'foto'];
+        if (palabrasReservadas.includes(t)) return true;
+        const palabras = t.split(/\s+/);
+        if (palabras.length <= 2 && palabras.some(p => palabrasReservadas.includes(p))) return true;
+        return false;
+    }
+
+    function aplicarFiltroYOrden(tablaId, resultados, filtroHoraId, filtrosActivos) {
+        let filtrados = resultados.filter(r => r.skill === 'SAC');
+        if (filtrosActivos) {
+            if (filtrosActivos.agentes && filtrosActivos.agentes.size > 0) filtrados = filtrados.filter(r => filtrosActivos.agentes.has(r.asesor));
+            if (filtrosActivos.supervisores && filtrosActivos.supervisores.size > 0) filtrados = filtrados.filter(r => filtrosActivos.supervisores.has(r.supervisor));
+        }
+        const selectHora = document.getElementById(filtroHoraId);
+        if (selectHora) {
+            const horasSeleccionadas = Array.from(selectHora.selectedOptions).map(opt => opt.value);
+            if (horasSeleccionadas.length > 0) {
+                filtrados = filtrados.filter(r => {
+                    let fechaTexto = '';
+                    if (tablaId === 'tabla1') fechaTexto = r.fechaRespuesta;
+                    else if (tablaId === 'tabla2') fechaTexto = r.fechaAsesor;
+                    else if (tablaId === 'tabla3') fechaTexto = r.fechaCierre;
+                    else if (tablaId === 'tabla4') fechaTexto = r.fecha;
+                    const hora = extraerHora(fechaTexto);
+                    return horasSeleccionadas.includes(hora);
+                });
+            }
+        }
+        const state = sortState[tablaId];
+        if (state.col !== null) {
+            filtrados.sort((a, b) => {
+                let valA, valB;
+                if (tablaId === 'tabla4') {
+                    switch(state.col) {
+                        case 0: valA = a.fecha || ''; valB = b.fecha || ''; break;
+                        case 1: valA = a.movil; valB = b.movil; break;
+                        case 2: valA = a.asesor; valB = b.asesor; break;
+                        case 3: valA = a.supervisor; valB = b.supervisor; break;
+                        case 4: valA = a.mensajes ? a.mensajes.join(' ') : ''; valB = b.mensajes ? b.mensajes.join(' ') : ''; break;
+                        case 5: valA = (a.mensajes ? a.mensajes.length : 0); valB = (b.mensajes ? b.mensajes.length : 0); break;
+                        default: valA = ''; valB = '';
+                    }
+                    if (state.col === 5) { valA = Number(valA) || 0; valB = Number(valB) || 0; }
+                    else if (state.col === 0) { valA = convertirFecha(valA) || new Date(0); valB = convertirFecha(valB) || new Date(0); }
+                    else { valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase(); }
+                } else if (tablaId === 'tabla1') {
+                    switch(state.col) {
+                        case 0: valA = a.fechaAsignacion || ''; valB = b.fechaAsignacion || ''; break;
+                        case 1: valA = a.movil; valB = b.movil; break;
+                        case 2: valA = a.asesor; valB = b.asesor; break;
+                        case 3: valA = a.supervisor; valB = b.supervisor; break;
+                        case 4: valA = a.skill; valB = b.skill; break;
+                        case 5: valA = a.fechaRespuesta || ''; valB = b.fechaRespuesta || ''; break;
+                        case 6: valA = a.minutos; valB = b.minutos; break;
+                        default: valA = ''; valB = '';
+                    }
+                    if (state.col === 6) { valA = Number(valA) || 0; valB = Number(valB) || 0; }
+                    else if (state.col === 0 || state.col === 5) { valA = convertirFecha(valA) || new Date(0); valB = convertirFecha(valB) || new Date(0); }
+                    else { valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase(); }
+                } else if (tablaId === 'tabla3') {
+                    switch(state.col) {
+                        case 0: valA = a.fechaAsignacion || ''; valB = b.fechaAsignacion || ''; break;
+                        case 1: valA = a.movil; valB = b.movil; break;
+                        case 2: valA = a.asesor; valB = b.asesor; break;
+                        case 3: valA = a.supervisor; valB = b.supervisor; break;
+                        case 4: valA = a.skill; valB = b.skill; break;
+                        case 5: valA = a.comentarioCliente || ''; valB = b.comentarioCliente || ''; break;
+                        case 6: valA = a.fechaCierre || ''; valB = b.fechaCierre || ''; break;
+                        case 7: valA = a.minutos; valB = b.minutos; break;
+                        default: valA = ''; valB = '';
+                    }
+                    if (state.col === 7) { valA = Number(valA) || 0; valB = Number(valB) || 0; }
+                    else if (state.col === 0 || state.col === 6) { valA = convertirFecha(valA) || new Date(0); valB = convertirFecha(valB) || new Date(0); }
+                    else { valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase(); }
+                } else {
+                    switch(state.col) {
+                        case 0: valA = a.horaCliente || ''; valB = b.horaCliente || ''; break;
+                        case 1: valA = a.movil; valB = b.movil; break;
+                        case 2: valA = a.asesor; valB = b.asesor; break;
+                        case 3: valA = a.supervisor; valB = b.supervisor; break;
+                        case 4: valA = a.skill; valB = b.skill; break;
+                        case 5: valA = a.fechaAsesor || ''; valB = b.fechaAsesor || ''; break;
+                        case 6: valA = a.minutos; valB = b.minutos; break;
+                        default: valA = ''; valB = '';
+                    }
+                    if (state.col === 6) { valA = Number(valA) || 0; valB = Number(valB) || 0; }
+                    else if (state.col === 0 || state.col === 5) { valA = convertirFecha(valA) || new Date(0); valB = convertirFecha(valB) || new Date(0); }
+                    else { valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase(); }
+                }
+                return state.dir === 'asc' ? (valA > valB ? 1 : valA < valB ? -1 : 0) : (valA < valB ? 1 : valA > valB ? -1 : 0);
+            });
+        }
+        return filtrados;
+    }
+
+    function actualizarIndicadores(tablaId) {
+        const tabla = document.getElementById(tablaId);
+        if (!tabla) return;
+        const ths = tabla.querySelectorAll('th');
+        const state = sortState[tablaId];
+        ths.forEach(th => {
+            const col = parseInt(th.getAttribute('data-col'));
+            const indicador = th.querySelector('.indicador');
+            if (indicador) indicador.textContent = state.col === col ? (state.dir === 'asc' ? '▲' : '▼') : '';
+        });
+    }
+
+    function truncarNombreAgente(nombre) { return nombre.split('@')[0]; }
+
+    function colorDegradado(valor, maxValor, seleccionado = false) {
+        if (seleccionado) return 'rgba(255, 165, 0, 0.9)';
+        const alpha = 0.3 + (0.6 * (valor / maxValor));
+        return `rgba(238, 35, 35, ${alpha})`;
+    }
+
+    function colorKhaki(valor, maxValor, seleccionado = false) {
+        if (seleccionado) return 'rgba(190, 30, 45, 0.95)';
+        const alpha = 0.35 + (0.55 * (valor / maxValor));
+        return `rgba(227, 38, 54, ${alpha})`;
+    }
+        function actualizarGraficosTabla1(resultadosFiltrados, filtrosActivos) {
+        if (chart1) chart1.destroy(); if (chart3) chart3.destroy(); if (chart4) chart4.destroy();
+        const freq = {}; resultadosFiltrados.forEach(r => freq[r.asesor] = (freq[r.asesor] || 0) + 1);
+        const freqArray = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+        datosGrafico1 = freqArray.map(([asesor,cantidad])=>({Agente:asesor,Veces:cantidad}));
+        const labels1 = freqArray.map(item => truncarNombreAgente(item[0])); const data1 = freqArray.map(item=>item[1]); const max1 = Math.max(...data1, 1);
+        const topTiempo = [...resultadosFiltrados].sort((a,b)=>b.minutos-a.minutos).slice(0,5);
+        datosGrafico3 = topTiempo.map(r=>({Agente:r.asesor,TiempoMin:r.minutos}));
+        const labels3 = topTiempo.map(r => truncarNombreAgente(r.asesor)); const data3 = topTiempo.map(r=>r.minutos); const max3 = Math.max(...data3, 1);
+        const freqSup = {}; resultadosFiltrados.forEach(r => freqSup[r.supervisor] = (freqSup[r.supervisor]||0)+1);
+        const supArray = Object.entries(freqSup).sort((a,b)=>b[1]-a[1]).slice(0,5);
+        datosGrafico4 = supArray.map(([supervisor,cantidad])=>({Supervisor:supervisor,Veces:cantidad}));
+        const labels4 = supArray.map(item=>item[0]); const data4 = supArray.map(item=>item[1]); const max4 = Math.max(...data4, 1);
+        const dl = { anchor:'center', align:'center', color:'#fff', font:{weight:'bold', size:12} };
+        function gc(tipo, label, valor, maxValor) {
+            if (tipo === 'agente' && filtrosActivos.agentes.has(label)) return colorDegradado(valor, maxValor, true);
+            if (tipo === 'supervisor' && filtrosActivos.supervisores.has(label)) return colorDegradado(valor, maxValor, true);
+            return colorDegradado(valor, maxValor, false);
+        }
+        const co = { responsive: true, maintainAspectRatio: false, borderRadius: 8, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false } }, onClick: null };
+        chart1 = new Chart(document.getElementById('grafico1'), { type:'bar', data:{ labels:labels1, datasets:[{ label:'Número de respuestas', data:data1, backgroundColor:labels1.map((l,i)=>gc('agente', l, data1[i], max1)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla1('agentes', datosGrafico1[el[0].index].Agente); }, plugins:{ ...co.plugins, title:{ display:true, text:'Respuestas fuera de tiempo por agente' } } } });
+        chart3 = new Chart(document.getElementById('grafico3'), { type:'bar', data:{ labels:labels3, datasets:[{ label:'Tiempo (min)', data:data3, backgroundColor:labels3.map((l,i)=>gc('agente', l, data3[i], max3)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla1('agentes', datosGrafico3[el[0].index].Agente); }, plugins:{ ...co.plugins, title:{ display:true, text:'Respuestas con más minutos de espera (Minutos)' } } } });
+        chart4 = new Chart(document.getElementById('grafico4'), { type:'bar', data:{ labels:labels4, datasets:[{ label:'Número de respuestas', data:data4, backgroundColor:labels4.map((l,i)=>gc('supervisor', l, data4[i], max4)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla1('supervisores', datosGrafico4[el[0].index].Supervisor); }, plugins:{ ...co.plugins, title:{ display:true, text:'Total de respuestas fuera de tiempo por equipo' } } } });
+    }
+
+    function toggleFiltroTabla1(tipo, valor) { const set = filtrosActivosTabla1[tipo]; set.has(valor) ? set.delete(valor) : set.add(valor); filtrarTabla1(); }
+
+    function actualizarGraficosTabla2(resultadosFiltrados, filtrosActivos) {
+        if (chart1Chat) chart1Chat.destroy(); if (chart3Chat) chart3Chat.destroy(); if (chart4Chat) chart4Chat.destroy();
+        const freq = {}; resultadosFiltrados.forEach(r => freq[r.asesor] = (freq[r.asesor] || 0) + 1);
+        const freqArray = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+        datosGrafico1Chat = freqArray.map(([asesor,cantidad])=>({Agente:asesor,Veces:cantidad}));
+        const labels1 = freqArray.map(item => truncarNombreAgente(item[0])); const data1 = freqArray.map(item=>item[1]); const max1 = Math.max(...data1, 1);
+        const topTiempo = [...resultadosFiltrados].sort((a,b)=>b.minutos-a.minutos).slice(0,5);
+        datosGrafico3Chat = topTiempo.map(r=>({Agente:r.asesor,TiempoMin:r.minutos}));
+        const labels3 = topTiempo.map(r => truncarNombreAgente(r.asesor)); const data3 = topTiempo.map(r=>r.minutos); const max3 = Math.max(...data3, 1);
+        const freqSup = {}; resultadosFiltrados.forEach(r => freqSup[r.supervisor] = (freqSup[r.supervisor]||0)+1);
+        const supArray = Object.entries(freqSup).sort((a,b)=>b[1]-a[1]).slice(0,5);
+        datosGrafico4Chat = supArray.map(([supervisor,cantidad])=>({Supervisor:supervisor,Veces:cantidad}));
+        const labels4 = supArray.map(item=>item[0]); const data4 = supArray.map(item=>item[1]); const max4 = Math.max(...data4, 1);
+        const dl = { anchor:'center', align:'center', color:'#fff', font:{weight:'bold', size:12} };
+        function gc(tipo, label, valor, maxValor) {
+            if (tipo === 'agente' && filtrosActivos.agentes.has(label)) return colorDegradado(valor, maxValor, true);
+            if (tipo === 'supervisor' && filtrosActivos.supervisores.has(label)) return colorDegradado(valor, maxValor, true);
+            return colorDegradado(valor, maxValor, false);
+        }
+        const co = { responsive: true, maintainAspectRatio: false, borderRadius: 8, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false } }, onClick: null };
+        chart1Chat = new Chart(document.getElementById('grafico1Chat'), { type:'bar', data:{ labels:labels1, datasets:[{ label:'Número de respuestas', data:data1, backgroundColor:labels1.map((l,i)=>gc('agente', l, data1[i], max1)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla2('agentes', datosGrafico1Chat[el[0].index].Agente); }, plugins:{ ...co.plugins, title:{ display:true, text:'Respuestas fuera de tiempo por agente' } } } });
+        chart3Chat = new Chart(document.getElementById('grafico3Chat'), { type:'bar', data:{ labels:labels3, datasets:[{ label:'Tiempo (min)', data:data3, backgroundColor:labels3.map((l,i)=>gc('agente', l, data3[i], max3)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla2('agentes', datosGrafico3Chat[el[0].index].Agente); }, plugins:{ ...co.plugins, title:{ display:true, text:'Respuestas con más minutos de espera (Minutos)' } } } });
+        chart4Chat = new Chart(document.getElementById('grafico4Chat'), { type:'bar', data:{ labels:labels4, datasets:[{ label:'Número de respuestas', data:data4, backgroundColor:labels4.map((l,i)=>gc('supervisor', l, data4[i], max4)), borderWidth:0, borderRadius:8 }] }, options:{ ...co, onClick:(e,el)=>{ if(el.length) toggleFiltroTabla2('supervisores', datosGrafico4Chat[el[0].index].Supervisor); }, plugins:{ ...co.plugins, title:{ display:true, text:'Total de respuestas fuera de tiempo por equipo' } } } });
+    }
+
+    function toggleFiltroTabla2(tipo, valor) { const set = filtrosActivosTabla2[tipo]; set.has(valor) ? set.delete(valor) : set.add(valor); filtrarTabla2(); }
+    function toggleFiltroTabla4(tipo, valor) { const set = filtrosActivosTabla4[tipo]; set.has(valor) ? set.delete(valor) : set.add(valor); filtrarTabla4(); }
+
+    function actualizarGraficoMensajes(resultadosFiltrados) {
+        if (chartMensajes) chartMensajes.destroy();
+        const casosCortos = resultadosFiltrados.filter(r => r.tipos && r.tipos.includes('corto'));
+        const freqCortos = {}; casosCortos.forEach(r => freqCortos[r.asesor] = (freqCortos[r.asesor] || 0) + 1);
+        const arrCortos = Object.entries(freqCortos).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        if (arrCortos.length === 0) {
+            chartMensajes = new Chart(document.getElementById('graficoMensajes'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Sin datos para mostrar' } } } });
+        } else {
+            datosGraficoMensajes = arrCortos.map(([asesor, cantidad]) => ({ Agente: asesor, Veces: cantidad }));
+            const labels = arrCortos.map(item => truncarNombreAgente(item[0])); const data = arrCortos.map(item => item[1]); const maxVal = Math.max(...data, 1);
+            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            chartMensajes = new Chart(document.getElementById('graficoMensajes'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrCortos.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.agentes.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Asesores con mensajes cortos', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('agentes', datosGraficoMensajes[elements[0].index].Agente); } } });
+        }
+        if (chartMensajesSeguidos) chartMensajesSeguidos.destroy();
+        const casosSeguidos = resultadosFiltrados.filter(r => r.tipos && r.tipos.includes('seguido'));
+        const freqSeguidos = {}; casosSeguidos.forEach(r => freqSeguidos[r.asesor] = (freqSeguidos[r.asesor] || 0) + 1);
+        const arrSeguidos = Object.entries(freqSeguidos).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        if (arrSeguidos.length === 0) {
+            chartMensajesSeguidos = new Chart(document.getElementById('graficoMensajesSeguidos'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Sin datos para mostrar' } } } });
+        } else {
+            datosGraficoMensajesSeguidos = arrSeguidos.map(([asesor, cantidad]) => ({ Agente: asesor, Veces: cantidad }));
+            const labels = arrSeguidos.map(item => truncarNombreAgente(item[0])); const data = arrSeguidos.map(item => item[1]); const maxVal = Math.max(...data, 1);
+            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            chartMensajesSeguidos = new Chart(document.getElementById('graficoMensajesSeguidos'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrSeguidos.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.agentes.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Asesores con varios mensajes seguidos', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('agentes', datosGraficoMensajesSeguidos[elements[0].index].Agente); } } });
+        }
+        if (chartMensajesSupervisor) chartMensajesSupervisor.destroy();
+        const freqSup = {}; resultadosFiltrados.forEach(r => freqSup[r.supervisor] = (freqSup[r.supervisor] || 0) + 1);
+        const arrSup = Object.entries(freqSup).sort((a, b) => b[1] - a[1]).slice(0, 10);
+        if (arrSup.length === 0) {
+            chartMensajesSupervisor = new Chart(document.getElementById('graficoMensajesSupervisor'), { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Sin datos para mostrar' } } } });
+        } else {
+            datosGraficoMensajesSupervisor = arrSup.map(([supervisor, cantidad]) => ({ Supervisor: supervisor, Veces: cantidad }));
+            const labels = arrSup.map(item => item[0]); const data = arrSup.map(item => item[1]); const maxVal = Math.max(...data, 1);
+            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            chartMensajesSupervisor = new Chart(document.getElementById('graficoMensajesSupervisor'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrSup.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.supervisores.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Incidencias por supervisor', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('supervisores', datosGraficoMensajesSupervisor[elements[0].index].Supervisor); } } });
+        }
+        if (chartMensajesSite) chartMensajesSite.destroy();
+        const SUPERVISORES_SANTA_ELENA = ['jaime flores', 'soporte', 'erika martinez', 'erika martínez'];
+        let countSE = 0, countSA = 0;
+        resultadosFiltrados.forEach(r => { const sup = String(r.supervisor || '').trim().toLowerCase(); if (SUPERVISORES_SANTA_ELENA.includes(sup)) countSE++; else countSA++; });
+        const totalSite = countSE + countSA;
+        if (totalSite === 0) {
+            chartMensajesSite = new Chart(document.getElementById('graficoMensajesSite'), { type: 'doughnut', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Sin datos para mostrar' } } } });
+        } else {
+            const dl = { color: '#192332', font: { weight: 'bold', size: 13 }, formatter: (value, ctx) => { const total = ctx.dataset.data.reduce((a, b) => a + b, 0); return Math.round((value / total) * 100) + '%'; } };
+            chartMensajesSite = new Chart(document.getElementById('graficoMensajesSite'), { type: 'doughnut', data: { labels: ['Santa Elena', 'Santa Ana'], datasets: [{ data: [countSE, countSA], backgroundColor: ['#E32636', '#252A31'], borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { datalabels: dl, legend: { position: 'bottom', labels: { color: '#192332', font: { weight: 'bold' } } }, title: { display: true, text: `Distribución por Site (Total: ${totalSite} incidencias)`, color: '#192332' } } } });
+        }
+    }
+
+    function construirTituloWhatsApp(tablaId, total) {
+        const selectHora = document.getElementById(tablaId === 'tabla1' ? 'filtroHora1' : 'filtroHora2');
+        if (!selectHora) return '';
+        const horasSeleccionadas = Array.from(selectHora.selectedOptions).map(opt => opt.value);
+        let horasTexto = '';
+        if (horasSeleccionadas.length === 0) horasTexto = 'todas las horas';
+        else if (horasSeleccionadas.length === 1) horasTexto = `las ${horasSeleccionadas[0]} hrs`;
+        else horasTexto = `las ${horasSeleccionadas.join(', ')} hrs`;
+        const tipo = tablaId === 'tabla1' ? 'primeras respuestas' : 'chat';
+        return `📢 Compartimos el detalle de los tiempos elevados en ${tipo}, se visualizan *${total} respuestas fuera de tiempo* (Mayores a 10 minutos desde ${horasTexto}):`;
+    }
+
+    function copiarTextoMensajes() {
+        const secciones = [];
+        const topCortos = (datosGraficoMensajes || []).slice(0, 2);
+        if (topCortos.length > 0) { const lineas = topCortos.map(d => ` • *${d.Agente}*: ${d.Veces} incidencias`); secciones.push("📩 Top 2 agentes con mensajes cortos\n" + lineas.join('\n')); }
+        const topSeguidos = (datosGraficoMensajesSeguidos || []).slice(0, 2);
+        if (topSeguidos.length > 0) { const lineas = topSeguidos.map(d => ` • *${d.Agente}*: ${d.Veces} incidencias`); secciones.push("📩 Top 2 con varios mensajes\n" + lineas.join('\n')); }
+        if (secciones.length === 0) { alert('No hay datos para generar el texto'); return; }
+        let sesionMax = null;
+        (currentFilteredTable4 || []).forEach(r => { if (!sesionMax || (r.cantidadTotal || 0) > (sesionMax.cantidadTotal || 0)) sesionMax = r; });
+        let lineaMax = '';
+        if (sesionMax && sesionMax.cantidadTotal > 1) lineaMax = `\n\nAgente *${sesionMax.asesor}* tiene envío de ${sesionMax.cantidadTotal} mensajes consecutivos en el chat ${sesionMax.movil}.`;
+        const horas = Array.from(document.getElementById('filtroHora4').selectedOptions).map(opt => opt.value);
+        const horasTexto = horas.length === 0 ? 'todas las horas' : `las ${horas.join(', ')} hrs`;
+        const titulo = `*Optimización de mensajes*\n\n🔴 Compartimos el dato de mensajes enviados por asesor y que pueden optimizarse (Incidencias desde ${horasTexto}):`;
+        const texto = titulo + "\n\n" + secciones.join('\n\n') + lineaMax + "\n\n✅ Quedamos atentos al seguimiento.";
+        navigator.clipboard.writeText(texto).then(() => alert('Texto copiado al portapapeles')).catch(err => { console.error('Error al copiar texto: ', err); alert('No se pudo copiar el texto'); });
+    }
+
+    function copiarTextoCombinado(datos1, datos3, tituloGeneral) {
+        const secciones = [];
+        if (datos1 && datos1.length > 0) { const top2 = datos1.slice(0,2); const lineas = top2.map(d => ` • *${d.Agente}*: ${d.Veces} respuestas`); secciones.push("📊 Top 2 agentes con más respuestas fuera de tiempo\n" + lineas.join('\n')); }
+        if (datos3 && datos3.length > 0) { const top2 = datos3.slice(0,2); const lineas = top2.map(d => ` • *${d.Agente}*: ${d.TiempoMin} min`); secciones.push("📊 Top 2 mayores tiempos registrados\n" + lineas.join('\n')); }
+        if (secciones.length === 0) { alert('No hay datos para generar el texto'); return; }
+        const texto = tituloGeneral + "\n\n" + secciones.join('\n\n') + "\n\n✅ Quedamos atentos al seguimiento.";
+        navigator.clipboard.writeText(texto).then(() => alert('Texto copiado al portapapeles')).catch(err => { console.error('Error al copiar texto: ', err); alert('No se pudo copiar el texto'); });
+    }
+
+    document.getElementById('btnCopiarTexto1').addEventListener('click', () => { const total = currentFilteredTable1.length; const titulo = construirTituloWhatsApp('tabla1', total); copiarTextoCombinado(datosGrafico1, datosGrafico3, titulo); });
+    document.getElementById('btnDescargarTabla1').addEventListener('click', () => descargarExcel(currentFilteredTable1, 'tabla_primera_respuesta.xlsx'));
+    document.getElementById('btnCopiarTexto2').addEventListener('click', () => { const total = currentFilteredTable2.length; const titulo = construirTituloWhatsApp('tabla2', total); copiarTextoCombinado(datosGrafico1Chat, datosGrafico3Chat, titulo); });
+    document.getElementById('btnDescargarTabla2').addEventListener('click', () => descargarExcel(currentFilteredTable2, 'tabla_chat.xlsx'));
+    document.getElementById('btnDescargarTabla3').addEventListener('click', () => descargarExcel(currentFilteredTable3, 'tabla_cierre_sin_respuesta.xlsx'));
+    document.getElementById('btnCopiarTextoMensajes').addEventListener('click', () => { copiarTextoMensajes(); });
+    document.getElementById('btnDescargarTabla4').addEventListener('click', () => descargarExcel(currentFilteredTable4, 'tabla_mensajes_cortos.xlsx'));
+
+    function descargarExcel(datos, nombreArchivo) {
+        if (!datos || datos.length === 0) { alert('No hay datos para exportar'); return; }
+        const datosPlano = datos.map(fila => {
+            const filaPlana = {};
+            Object.keys(fila).forEach(clave => {
+                if (clave.startsWith('_')) return;
+                const valor = fila[clave];
+                if (Array.isArray(valor)) filaPlana[clave] = valor.join('\n');
+                else filaPlana[clave] = valor;
+            });
+            return filaPlana;
+        });
+        const ws = XLSX.utils.json_to_sheet(datosPlano);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Tabla');
+        XLSX.writeFile(wb, nombreArchivo);
+    }
+
+    document.getElementById('archivos1').addEventListener('change', function(e) { if (this.files.length) procesarArchivos(this.files); });
+
+    async function procesarArchivos(archivos) {
+        if (!supervisoresCargados) { alert("Los datos de supervisores aún no se han cargado."); return; }
+        if (procesando1) return;
+        procesando1 = true;
+        const barra = document.getElementById('barraProgreso1');
+        const progreso = document.getElementById('progreso1');
+        const estadoCarga = document.getElementById('estadoCarga1');
+        barra.style.display = 'block';
+        progreso.style.width = '0%';
+        estadoCarga.innerHTML = '<span class="spinner"></span> Procesando archivos...';
+        try {
+            let registros = [];
+            const MAX_FILAS = 500000;
+            for (let i = 0; i < archivos.length; i++) {
+                const archivo = archivos[i];
+                const texto = await archivo.text();
+                let resultado;
+                try { resultado = Papa.parse(texto, { header:true, skipEmptyLines:true, delimitersToGuess:[",",";","\t","|"] }); }
+                catch (parseError) { throw new Error(`Error al parsear ${archivo.name}: ${parseError.message}`); }
+                if (resultado.data.length > MAX_FILAS) throw new Error(`El archivo ${archivo.name} tiene demasiadas filas (${resultado.data.length}). Máximo permitido: ${MAX_FILAS}.`);
+                registros = registros.concat(resultado.data);
+                progreso.style.width = `${Math.round(((i + 1) / archivos.length) * 100)}%`;
+            }
+            await new Promise(resolve => setTimeout(resolve, 300));
+            registrosGlobales = registros;
+            datosCargados = true;
+            
+            registros.forEach(fila => fila._fechaParseada = convertirFecha(obtenerValor(fila, "Fecha")));
+            registros.sort((a, b) => (a._fechaParseada?.getTime() || 0) - (b._fechaParseada?.getTime() || 0));
+
+            analizarDatosPrimeraRespuesta(registros);
+            analizarDatosChat(registros);
+            analizarDatosCierre(registros);
+            analizarMensajesCortos(registros);
+            
+            poblarFiltrosHora();
+            filtrarTabla1();
+            filtrarTabla2();
+            filtrarTabla3();
+            filtrarTabla4();
+            estadoCarga.textContent = `Procesamiento completado. Archivos cargados: ${archivos.length}`;
+        } catch (error) {
+            estadoCarga.textContent = "Error al procesar archivos: " + error.message;
+            console.error(error);
+        } finally {
+            procesando1 = false;
+            setTimeout(() => { barra.style.display = 'none'; progreso.style.width = '0%'; }, 1500);
+        }
+    }
+
+    function poblarFiltrosHora() {
+        const horas1 = new Set(); resultadosTabla1.forEach(r => { const h = extraerHora(r.fechaRespuesta); if (h) horas1.add(h); });
+        const horas2 = new Set(); resultadosTabla2.forEach(r => { const h = extraerHora(r.fechaAsesor); if (h) horas2.add(h); });
+        const horas3 = new Set(); resultadosTabla3.forEach(r => { const h = extraerHora(r.fechaCierre); if (h) horas3.add(h); });
+        const horas4 = new Set(); resultadosTabla4.forEach(r => { const h = extraerHora(r.fecha); if (h) horas4.add(h); });
+        llenarSelectHora('filtroHora1', horas1);
+        llenarSelectHora('filtroHora2', horas2);
+        llenarSelectHora('filtroHora3', horas3);
+        llenarSelectHora('filtroHora4', horas4);
+        document.getElementById('filtroHora1').addEventListener('change', filtrarTabla1);
+        document.getElementById('filtroHora2').addEventListener('change', filtrarTabla2);
+        document.getElementById('filtroHora3').addEventListener('change', filtrarTabla3);
+        document.getElementById('filtroHora4').addEventListener('change', filtrarTabla4);
+    }
+
+    function llenarSelectHora(selectId, horasSet) {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        select.innerHTML = '';
+        const horasOrdenadas = Array.from(horasSet).sort((a,b) => parseInt(a)-parseInt(b));
+        horasOrdenadas.forEach(hora => {
+            const option = document.createElement('option');
+            option.value = hora;
+            option.textContent = hora + ':00';
+            select.appendChild(option);
+        });
+        Array.from(select.options).forEach(opt => opt.selected = true);
+    }
+
+    // ====== LÓGICA ORIGINAL INTACTA (TABLA 1) ======
+    function analizarDatosPrimeraRespuesta(datos) {
+        resultadosTabla1 = [];
+        for (let i = 0; i < datos.length; i++) {
+            const fila = datos[i];
+            const agente = obtenerValor(fila, "Agente").trim();
+            const movil = obtenerValor(fila, "Movil").trim();
+            const texto = obtenerValor(fila, "Texto");
+            if (movil.includes("@")) continue;
+            if (agente.toLowerCase() !== "system") continue;
+            if (!texto.toLowerCase().includes("caso recibido por")) continue;
+            const fechaAsignacion = fila._fechaParseada;
+            if (!fechaAsignacion) continue;
+            
+            let conversacionValida = true;
+            let primeraRespuesta = null;
+            let asesor = "";
+            let fechaRespuestaTexto = "";
+
+            for (let j = i + 1; j < datos.length; j++) {
+                const siguiente = datos[j];
+                const movil2 = obtenerValor(siguiente, "Movil").trim();
+                if (movil2 !== movil) continue;
+                
+                const agente2 = obtenerValor(siguiente, "Agente").trim();
+                const agente2Lower = agente2.toLowerCase();
+                const remoto2 = obtenerValor(siguiente, "Remoto").trim();
+                
+                if (agente2Lower === "na" || agente2Lower === "system") { conversacionValida = false; break; }
+                if (agente2Lower === "admin@clarosv") continue;
+                
+                if (agente2Lower.includes("@clarosv") && remoto2 === "0") {
+                    primeraRespuesta = siguiente._fechaParseada;
+                    asesor = agente2;
+                    fechaRespuestaTexto = obtenerValor(siguiente, "Fecha");
+                    break;
+                }
+            }
+            if (!conversacionValida) continue;
+            if (primeraRespuesta) {
+                const minutos = Math.round((primeraRespuesta - fechaAsignacion) / 60000);
+                if (minutos > 10) {
+                    const supervisor = obtenerSupervisor(asesor);
+                    const skill = obtenerSkill(asesor);
+                    resultadosTabla1.push({ fechaAsignacion: obtenerValor(fila, "Fecha"), movil, asesor, supervisor, skill, fechaRespuesta: fechaRespuestaTexto, minutos });
+                }
+            }
+        }
+        filtrarTabla1();
+    }
+
+    function filtrarTabla1() {
+        const filtrados = aplicarFiltroYOrden('tabla1', resultadosTabla1, 'filtroHora1', filtrosActivosTabla1);
+        currentFilteredTable1 = filtrados;
+        mostrarResultadosPrimeraRespuesta(filtrados);
+        actualizarIndicadores('tabla1');
+        actualizarGraficosTabla1(filtrados, filtrosActivosTabla1);
+    }
+
+    function mostrarResultadosPrimeraRespuesta(resultados) {
+        const tbody = document.querySelector("#tabla1 tbody");
+        tbody.innerHTML = "";
+        resultados.forEach(r => {
+            const fila = document.createElement("tr");
+            fila.innerHTML = `<td>${r.fechaAsignacion}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.fechaRespuesta}</td><td class="rojo">${r.minutos}</td>`;
+            tbody.appendChild(fila);
+        });
+        document.getElementById("resumen").innerHTML = "✅ Casos encontrados: " + resultados.length;
+    }
+
+    // ====== LÓGICA ORIGINAL INTACTA (TABLA 2) ======
+    function analizarDatosChat(datos) {
+        const resultados = [];
+        for (let i = 0; i < datos.length; i++) {
+            const fila = datos[i];
+            const remoto = obtenerValor(fila, "Remoto").trim();
+            if (remoto !== "1") continue;
+            const movil = obtenerValor(fila, "Movil").trim();
+            if (movil.includes("@")) continue;
+            const agenteCliente = obtenerValor(fila, "Agente").trim();
+            if (agenteCliente.toLowerCase() === "na" || agenteCliente.toLowerCase() === "system") continue;
+            const fechaCliente = fila._fechaParseada;
+            if (!fechaCliente) continue;
+
+            let conversacionValida = true;
+            for (let j = i + 1; j < datos.length; j++) {
+                const siguiente = datos[j];
+                const movil2 = obtenerValor(siguiente, "Movil").trim();
+                if (movil2 !== movil) continue;
+                
+                const agenteIntermedio = obtenerValor(siguiente, "Agente").trim().toLowerCase();
+                if (agenteIntermedio === "na" || agenteIntermedio === "system") { conversacionValida = false; break; }
+                const remoto2 = obtenerValor(siguiente, "Remoto").trim();
+                if (remoto2 !== "0") continue;
+                
+                const agenteAsesor = obtenerValor(siguiente, "Agente").trim();
+                if (agenteAsesor.toLowerCase() === "na" || agenteAsesor.toLowerCase() === "system") { conversacionValida = false; break; }
+                const fechaAsesor = siguiente._fechaParseada;
+                if (!fechaAsesor) { conversacionValida = false; break; }
+                
+                const minutos = Math.round((fechaAsesor - fechaCliente) / 60000);
+                if (minutos > 10) {
+                    const supervisor = obtenerSupervisor(agenteAsesor);
+                    const skill = obtenerSkill(agenteAsesor);
+                    resultados.push({ horaCliente: obtenerValor(fila, "Fecha"), movil, asesor: agenteAsesor, supervisor, skill, fechaAsesor: obtenerValor(siguiente, "Fecha"), minutos });
+                }
+                break;
+            }
+            if (!conversacionValida) continue;
+        }
+        const vistos = new Set();
+        resultadosTabla2 = resultados.filter(r => {
+            const clave = `${r.horaCliente}|${r.movil}|${r.asesor}|${r.supervisor}|${r.skill}|${r.fechaAsesor}|${r.minutos}`;
+            if (vistos.has(clave)) return false;
+            vistos.add(clave);
+            return true;
+        });
+        filtrarTabla2();
+    }
+
+    function filtrarTabla2() {
+        if (!datosCargados) return;
+        const filtrados = aplicarFiltroYOrden('tabla2', resultadosTabla2, 'filtroHora2', filtrosActivosTabla2);
+        currentFilteredTable2 = filtrados;
+        mostrarResultadosChat(filtrados);
+        actualizarIndicadores('tabla2');
+        actualizarGraficosTabla2(filtrados, filtrosActivosTabla2);
+    }
+
+    function mostrarResultadosChat(resultados) {
+        const tbody = document.querySelector("#tabla2 tbody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        resultados.forEach(r => {
+            const fila = document.createElement("tr");
+            fila.innerHTML = `<td>${r.horaCliente}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.fechaAsesor}</td><td class="rojo">${r.minutos}</td>`;
+            tbody.appendChild(fila);
+        });
+        document.getElementById("resumenChat").innerHTML = "✅ Casos de chat encontrados: " + resultados.length;
+    }
+
+    // ====== TABLA 3: CON COMENTARIO HACIA ATRÁS Y AGRUPADO POR MÓVIL ======
+    function analizarDatosCierre(datos) {
+        const porMovil = {};
+        datos.forEach(fila => {
+            let movilStr = obtenerValor(fila, "Movil").trim();
+            if (!movilStr) return;
+            // Normalizar el móvil para agrupar (quitar letras y símbolos como @ o |)
+            let movilLimpio = movilStr.split('@')[0].split('|')[0].replace(/\D/g, '');
+            if (!movilLimpio) return;
+            
+            if (!porMovil[movilLimpio]) porMovil[movilLimpio] = [];
+            porMovil[movilLimpio].push(fila);
+        });
+
+        resultadosTabla3 = [];
+        
+        for (const movilLimpio in porMovil) {
+            const mensajes = porMovil[movilLimpio];
+            
+            for (let i = 0; i < mensajes.length; i++) {
+                const fila = mensajes[i];
+                const agente = obtenerValor(fila, "Agente").trim();
+                const texto = obtenerValor(fila, "Texto");
+                
+                if (agente.toLowerCase() !== "system") continue;
+                if (!texto.toLowerCase().includes("caso recibido por")) continue;
+                const fechaAsignacion = fila._fechaParseada;
+                if (!fechaAsignacion) continue;
+
+                let hayRespuestaAsesor = false;
+                let agenteCierre = "";
+                let fechaCierre = null;
+                let fechaCierreTexto = "";
+                let indexCierre = -1;
+
+                for (let j = i + 1; j < mensajes.length; j++) {
+                    const siguiente = mensajes[j];
+                    const agente2 = obtenerValor(siguiente, "Agente").trim();
+                    const remoto2 = obtenerValor(siguiente, "Remoto").trim();
+                    const texto2 = obtenerValor(siguiente, "Texto").trim();
+
+                    if (agente2.toLowerCase().includes("@clarosv") && remoto2 === "0") {
+                        hayRespuestaAsesor = true;
+                        break;
+                    }
+
+                    if (agente2.toLowerCase() === "system" && texto2.toLowerCase().includes("cierra caso agente")) {
+                        agenteCierre = extraerAgenteCierre(texto2);
+                        fechaCierre = siguiente._fechaParseada;
+                        fechaCierreTexto = obtenerValor(siguiente, "Fecha");
+                        indexCierre = j;
+                        break;
+                    }
+                }
+
+                if (hayRespuestaAsesor) continue;
+                if (!agenteCierre || !fechaCierre) continue;
+
+                // ⚡ Buscar el último comentario del cliente (Remoto = 1) sin importar el Agente
+                let comentarioCliente = "";
+                
+                // 1. Buscar hacia atrás desde el cierre
+                if (indexCierre !== -1) {
+                    for (let k = indexCierre - 1; k >= 0; k--) {
+                        const prev = mensajes[k];
+                        const remotoPrev = obtenerValor(prev, "Remoto").trim();
+                        if (remotoPrev === "1") {
+                            comentarioCliente = obtenerValor(prev, "Texto").trim();
+                            if (comentarioCliente !== "") break;
+                        }
+                    }
+                }
+                
+                // 2. Si no encuentra hacia atrás, buscar hacia adelante
+                if (comentarioCliente === "") {
+                    for (let k = indexCierre + 1; k < mensajes.length; k++) {
+                        const next = mensajes[k];
+                        const remotoNext = obtenerValor(next, "Remoto").trim();
+                        if (remotoNext === "1") {
+                            comentarioCliente = obtenerValor(next, "Texto").trim();
+                            if (comentarioCliente !== "") break;
+                        }
+                    }
+                }
+
+                // 3. Si aún así no encuentra, buscar en TODO el grupo del móvil
+                if (comentarioCliente === "") {
+                    for (let k = 0; k < mensajes.length; k++) {
+                        const anyMsg = mensajes[k];
+                        const remotoAny = obtenerValor(anyMsg, "Remoto").trim();
+                        if (remotoAny === "1") {
+                            comentarioCliente = obtenerValor(anyMsg, "Texto").trim();
+                            if (comentarioCliente !== "") break;
+                        }
+                    }
+                }
+
+                const minutos = Math.round((fechaCierre - fechaAsignacion) / 60000);
+                const supervisor = obtenerSupervisor(agenteCierre);
+                const skill = obtenerSkill(agenteCierre);
+                
+                resultadosTabla3.push({
+                    fechaAsignacion: obtenerValor(fila, "Fecha"),
+                    movil: obtenerValor(fila, "Movil").trim(),
+                    asesor: agenteCierre,
+                    supervisor,
+                    skill,
+                    comentarioCliente: comentarioCliente || "Sin comentario",
+                    fechaCierre: fechaCierreTexto,
+                    minutos
+                });
+            }
+        }
+        filtrarTabla3();
+    }
+
+    function filtrarTabla3() {
+        if (!datosCargados) return;
+        const filtrados = aplicarFiltroYOrden('tabla3', resultadosTabla3, 'filtroHora3');
+        currentFilteredTable3 = filtrados;
+        mostrarResultadosCierre(filtrados);
+        actualizarIndicadores('tabla3');
+    }
+
+    function mostrarResultadosCierre(resultados) {
+        const tbody = document.querySelector("#tabla3 tbody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        resultados.forEach(r => {
+            const fila = document.createElement("tr");
+            fila.innerHTML = `<td>${r.fechaAsignacion}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.comentarioCliente || ''}</td><td>${r.fechaCierre}</td><td class="rojo">${r.minutos}</td>`;
+            tbody.appendChild(fila);
+        });
+        document.getElementById("resumenCierre").innerHTML = "✅ Casos de cierre sin respuesta: " + resultados.length;
+    }
+
+    // ====== LÓGICA ORIGINAL INTACTA (TABLA 4) ======
+    function analizarMensajesCortos(datos) {
+        const porMovil = {};
+        datos.forEach(fila => {
+            const movil = obtenerValor(fila, "Movil").trim();
+            if (!movil || movil.includes("@")) return;
+            if (!porMovil[movil]) porMovil[movil] = [];
+            porMovil[movil].push(fila);
+        });
+        const resultados = [];
+        for (const movil in porMovil) {
+            const mensajes = porMovil[movil];
+            let sesionAsesor = null;
+            for (const fila of mensajes) {
+                const remoto = obtenerValor(fila, "Remoto").trim();
+                const agente = obtenerValor(fila, "Agente").trim();
+                const texto = obtenerValor(fila, "Texto").trim();
+                if (remoto === "1") { if (sesionAsesor && esSesionValida(sesionAsesor)) resultados.push(sesionAsesor); sesionAsesor = null; continue; }
+                if (remoto === "0" && agente.toLowerCase().includes("@clarosv")) {
+                    if (!sesionAsesor || sesionAsesor.asesor !== agente) {
+                        if (sesionAsesor && esSesionValida(sesionAsesor)) resultados.push(sesionAsesor);
+                        sesionAsesor = { fecha: obtenerValor(fila, "Fecha"), movil: movil, asesor: agente, supervisor: obtenerSupervisor(agente), skill: obtenerSkill(agente), cortos: [], muyCortos: [], todos: [] };
+                    }
+                    if (!esMensajeMultimedia(texto)) {
+                        const palabras = contarPalabras(texto);
+                        sesionAsesor.todos.push(texto);
+                        if (palabras >= 1 && palabras <= 4) sesionAsesor.cortos.push(texto);
+                        if (palabras >= 1 && palabras <= 3) sesionAsesor.muyCortos.push(texto);
+                    }
+                    continue;
+                }
+                if (sesionAsesor && esSesionValida(sesionAsesor)) resultados.push(sesionAsesor);
+                sesionAsesor = null;
+            }
+            if (sesionAsesor && esSesionValida(sesionAsesor)) resultados.push(sesionAsesor);
+        }
+        function esSesionValida(s) { return s.cortos.length >= 2 || s.todos.length > 3 || s.muyCortos.length >= 1; }
+        function tiposAplicables(s) { const t = []; if (s.cortos.length >= 2 || s.muyCortos.length >= 1) t.push('corto'); if (s.todos.length > 3) t.push('seguido'); return t; }
+        resultadosTabla4 = resultados.map(r => {
+            const tipos = tiposAplicables(r);
+            const mensajesMostrar = (r.cortos.length >= 2) ? r.cortos : r.todos;
+            return { fecha: r.fecha, movil: r.movil, asesor: r.asesor, supervisor: r.supervisor, skill: r.skill, mensajes: mensajesMostrar, cantidadTotal: r.todos.length, tipos };
+        });
+        const vistos = new Set();
+        resultadosTabla4 = resultadosTabla4.filter(r => {
+            const clave = `${r.fecha}|${r.movil}|${r.asesor}|${r.mensajes.join('||')}`;
+            if (vistos.has(clave)) return false;
+            vistos.add(clave);
+            return true;
+        });
+        filtrarTabla4();
+    }
+
+    function filtrarTabla4() {
+        if (!datosCargados) return;
+        const filtrados = aplicarFiltroYOrden('tabla4', resultadosTabla4, 'filtroHora4', filtrosActivosTabla4);
+        currentFilteredTable4 = filtrados;
+        mostrarResultadosMensajesCortos(filtrados);
+        actualizarIndicadores('tabla4');
+        actualizarGraficoMensajes(filtrados);
+    }
+
+    function mostrarResultadosMensajesCortos(resultados) {
+        const tbody = document.querySelector("#tabla4 tbody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        resultados.forEach(r => {
+            const fila = document.createElement("tr");
+            const mensajesHtml = r.mensajes.map(m => `• ${m}`).join('<br>');
+            fila.innerHTML = `<td>${r.fecha}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.mensajes.length}</td><td>${mensajesHtml}</td>`;
+            tbody.appendChild(fila);
+        });
+        document.getElementById("resumenMensajes").innerHTML = "✅ Casos de mensajes cortos o seguidos: " + resultados.length;
+    }
+
+    function extraerAgenteCierre(texto) {
+        const emailRegex = /[\w.-]+@[\w.-]+\.\w+/;
+        const match = texto.match(emailRegex);
+        if (match) return match[0];
+        const partes = texto.toLowerCase().split("agente");
+        if (partes.length > 1) {
+            const resto = partes[1].trim();
+            const palabras = resto.split(/\s+/);
+            if (palabras.length > 0 && palabras[0] !== "") return palabras[0];
+        }
+        return "";
+    }
+
+    document.querySelectorAll('th[data-col]').forEach(th => {
+        th.addEventListener('click', function() {
+            const tabla = this.closest('table');
+            if (!tabla) return;
+            const tablaId = tabla.id;
+            const col = parseInt(this.getAttribute('data-col'));
+            const state = sortState[tablaId];
+            if (!state) return;
+            if (state.col === col) state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+            else { state.col = col; state.dir = 'asc'; }
+            if (tablaId === 'tabla1') filtrarTabla1();
+            else if (tablaId === 'tabla2') filtrarTabla2();
+            else if (tablaId === 'tabla3') filtrarTabla3();
+            else if (tablaId === 'tabla4') filtrarTabla4();
+        });
+    });
+
+    document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId).style.display = 'block';
+            if (tabId === 'tab2') {
+                if (datosCargados) { document.getElementById('mensajeChat').style.display = 'none'; document.getElementById('contenidoChat').style.display = 'block'; }
+                else { document.getElementById('mensajeChat').style.display = 'block'; document.getElementById('contenidoChat').style.display = 'none'; }
+            }
+            if (tabId === 'tab3') {
+                if (datosCargados) { document.getElementById('mensajeCierre').style.display = 'none'; document.getElementById('contenidoCierre').style.display = 'block'; }
+                else { document.getElementById('mensajeCierre').style.display = 'block'; document.getElementById('contenidoCierre').style.display = 'none'; }
+            }
+            if (tabId === 'tab4') {
+                if (datosCargados) { document.getElementById('mensajeMensajes').style.display = 'none'; document.getElementById('contenidoMensajes').style.display = 'block'; }
+                else { document.getElementById('mensajeMensajes').style.display = 'block'; document.getElementById('contenidoMensajes').style.display = 'none'; }
+            }
+        });
+    });
+</script>
+<script>
+/* Puente de carga del portal: no modifica la lógica de análisis existente. */
+(function(){
+ const targetId='archivos1';
+ window.addEventListener('message',function(event){
+  const m=event.data;
+  if(!m || m.type!=='CLARO_PORTAL_FILES' || m.target!=='tiempos')return;
+  const input=document.getElementById(targetId);
+  if(!input)return;
+  try{
+   const dt=new DataTransfer();
+   for(const f of m.files||[])dt.items.add(f);
+   if(!dt.files.length)return;
+   input.files=dt.files;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   event.source.postMessage({type:'CLARO_PORTAL_ACK',target:'tiempos',count:dt.files.length},'*');
+  }catch(e){event.source.postMessage({type:'CLARO_PORTAL_ERROR',target:'tiempos',message:e.message},'*');}
+ });
+ window.parent.postMessage({type:'CLARO_PORTAL_READY',target:'tiempos'},'*');
+})();
+</script>
+</body>
+</html>

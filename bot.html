@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fallas BOT</title>
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/teamdigitalrrss-jpg/Imagenes/main/BOT.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.0.0/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        :root { --bg:#f8f9fa; --card-bg:#fff; --text:#333;
+            --header-bg:linear-gradient(135deg,#ee2323 0%,#c41c1c 100%);
+            --header-text:white; --accent:#f3e9be; --table-even:#fff;
+            --table-odd:#faf7f2; --chart-text:#333; --grid-color:#FFF5F5; }
+        body.dark { --bg:#1e1e2f; --card-bg:#2a2a3d; --text:#f0f0f0;
+            --header-bg:linear-gradient(135deg,#8b0000 0%,#5a0000 100%);
+            --header-text:#fff; --accent:#f3e9be; --table-even:#2a2a3d;
+            --table-odd:#3a3a4d; --chart-text:#f0f0f0; --grid-color:#FFF5F5; }
+        body { background-color:var(--bg); color:var(--text);
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            transition:background-color .3s,color .3s; }
+        .dashboard-header { background:var(--header-bg); color:var(--header-text);
+            padding:20px; border-radius:12px; margin-bottom:25px;
+            box-shadow:0 8px 20px rgba(0,0,0,.15); }
+        .dashboard-header h2 { margin:0; font-weight:700; }
+        .card { border:none; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,.1);
+            background-color:var(--card-bg); color:var(--text); }
+        .card-header { background-color:var(--accent)!important; color:#333;
+            font-weight:600; border-bottom:none; border-radius:12px 12px 0 0!important;
+            padding:12px 20px; }
+        body.dark .card-header { color:#fff; }
+        .btn-custom { background-color:var(--accent); color:#000; border:none;
+            border-radius:8px; font-weight:600; transition:all .2s; }
+        .btn-custom:hover { background-color:#fff; color:#000;
+            box-shadow:0 4px 8px rgba(0,0,0,.1); }
+        .table thead th { background-color:var(--accent); color:#333;
+            border-color:var(--accent); font-weight:600; position:sticky;
+            top:0; z-index:2; }
+        body.dark .table thead th { color:#fff; }
+        .table-striped tbody tr:nth-of-type(odd) { background-color:var(--table-odd); }
+        .table-striped tbody tr:nth-of-type(even) { background-color:var(--table-even); }
+        #csvFileInput { display:none; }
+        .filter-select { width:auto; min-width:150px; display:inline-block; }
+        .guide-note { background-color:#fff3cd; border-left:5px solid #f3e9be;
+            padding:10px 15px; border-radius:8px; color:#333; margin-bottom:15px; }
+        body.dark .guide-note { background-color:#444; color:#fff;
+            border-left-color:#f3e9be; }
+        .btn-dark-toggle { background-color:#333; color:#fff; border:none;
+            border-radius:8px; padding:6px 12px; cursor:pointer; }
+        body.dark .btn-dark-toggle { background-color:#f3e9be; color:#000; }
+        .nav-tabs .nav-link { color:var(--text); font-weight:600; border:none;
+            border-bottom:3px solid transparent; }
+        .nav-tabs .nav-link.active { color:#ee2323; border-bottom:3px solid #ee2323;
+            background-color:transparent; }
+        .nav-tabs .nav-link:hover { border-bottom:3px solid #ee2323;
+            background-color:transparent; }
+        body.dark .nav-tabs .nav-link.active { color:#f3e9be;
+            border-bottom-color:#f3e9be; }
+        body.dark .nav-tabs .nav-link:hover { border-bottom-color:#f3e9be; }
+        .opciones-table-scroll { max-height:240px; overflow-y:auto;
+            border:1px solid rgba(0,0,0,.06); border-radius:8px; }
+        .opciones-table-scroll::-webkit-scrollbar { width:8px; }
+        .opciones-table-scroll::-webkit-scrollbar-track { background:transparent; }
+        .opciones-table-scroll::-webkit-scrollbar-thumb { background:#ee2323;
+            border-radius:4px; }
+        body.dark .opciones-table-scroll { border-color:rgba(255,255,255,.1); }
+        .total-resultados-badge { background-color:#ee2323; color:#fff;
+            padding:8px 14px; border-radius:8px; font-weight:600;
+            font-size:.95rem; display:inline-block; }
+        #opcionCategoriaFilter { min-width:250px; max-width:100%; }
+        body.dark #opcionCategoriaFilter { background-color:#3a3a4d;
+            color:#f0f0f0; border-color:#555; }
+        body.dark #opcionCategoriaFilter option { background-color:#3a3a4d;
+            color:#f0f0f0; }
+        .supervisor-col { font-size:.85rem; color:#555; }
+        body.dark .supervisor-col { color:#ccc; }
+        body.dark .form-select { background-color:#3a3a4d; color:#f0f0f0; border-color:#555; }
+    
+/* Claro El Salvador | Identidad corporativa común a tNPS y Buscador OM.
+   Solo estilos y marca: se mantienen eventos, cálculos y series de gráficas. */
+:root { --bg:#F0F1F3; --card-bg:#fff; --text:#192332;
+ --header-bg:#fff; --header-text:#192332; --accent:#E32636;
+ --table-even:#fff; --table-odd:#FAFAFB; --chart-text:#192332;
+ --grid-color:#E9EDF1; --claro-red:#E32636; --claro-dark:#BE1E2D; }
+body.dark { --bg:#1e1e2f; --card-bg:#2a2a3d; --text:#f0f0f0;
+ --header-bg:#2a2a3d; --header-text:#fff; --accent:#E32636;
+ --table-even:#2a2a3d; --table-odd:#333348; --chart-text:#f0f0f0;
+ --grid-color:#424254; }
+body { background:var(--bg); color:var(--text); }
+body > .container { max-width:1400px; }
+.dashboard-header { background:var(--header-bg); color:var(--header-text);
+ border-radius:0; border-bottom:3px solid var(--claro-red);
+ box-shadow:0 2px 12px rgba(18,27,40,.04); padding:15px 22px;
+ margin-bottom:25px; gap:15px; text-align:left !important; }
+.claro-brand { display:flex; align-items:center; gap:18px; min-width:0; }
+.claro-logo { display:block; height:48px; width:auto; max-width:160px; object-fit:contain; flex-shrink:0; }
+.claro-divider { height:39px; width:1px; background:#DDE1E5; flex-shrink:0; }
+.claro-heading h2 { font-size:21px; font-weight:750; letter-spacing:-.35px; color:var(--header-text); }
+.claro-heading p { margin:4px 0 0; font-size:11px; letter-spacing:.55px; font-weight:600; color:#697586; }
+body.dark .claro-heading p { color:#BAC3D0; }
+.card { border:1px solid #E1E4E8; border-radius:12px; box-shadow:0 4px 16px rgba(22,34,48,.075); overflow:hidden; }
+body.dark .card { border-color:#454559; }
+.card-header { background:var(--card-bg) !important; color:var(--text) !important;
+ border-bottom:1px solid #E1E4E8; border-left:4px solid var(--claro-red);
+ border-radius:0 !important; padding:14px 18px; font-weight:700; }
+body.dark .card-header { border-bottom-color:#454559; }
+/* Mantener encabezado rojo con texto blanco del resumen de clientes */
+#urSummaryCardBody + * { color:inherit; }
+.btn-custom { background:var(--claro-red); color:#fff; border:1px solid var(--claro-red);
+ box-shadow:0 3px 9px rgba(227,38,54,.19); padding:9px 16px; }
+.btn-custom:hover, .btn-custom:focus { background:var(--claro-dark); color:#fff; border-color:var(--claro-dark); }
+.btn-custom:disabled { background:#E32636; color:#fff; opacity:.48; }
+.btn-outline-secondary { background:#fff; color:var(--claro-dark); border:1px solid #E9B4B9; border-radius:8px; font-weight:600; }
+.btn-outline-secondary:hover { background:#FFF1F2; color:var(--claro-dark); border-color:var(--claro-red); }
+body.dark .btn-outline-secondary { background:#343449; color:#fff; border-color:#66667C; }
+.table thead th { background:#252A31; color:#fff; border-color:#3B424B; border-bottom:2px solid var(--claro-red); }
+body.dark .table thead th { background:#171721; color:#fff; }
+.table-hover tbody tr:hover { --bs-table-hover-bg:#FFF1F2; }
+body.dark .table-hover tbody tr:hover { --bs-table-hover-bg:#38384F; }
+.guide-note { background:#FFF5F6; border-left:4px solid var(--claro-red); color:#7C2631; }
+body.dark .guide-note { background:#373344; color:#F7DADD; border-left-color:var(--claro-red); }
+.nav-tabs { border-bottom:1px solid #DDE2E8; gap:5px; }
+.nav-tabs .nav-link { color:var(--text); border:1px solid transparent; border-radius:8px 8px 0 0; padding:11px 16px; }
+.nav-tabs .nav-link.active { color:var(--claro-dark); background:#fff; border:1px solid #E1E4E8; border-bottom:3px solid var(--claro-red); }
+.nav-tabs .nav-link:hover { color:var(--claro-dark); background:#FFF5F6; border-bottom:3px solid var(--claro-red); }
+body.dark .nav-tabs .nav-link.active { background:#2a2a3d; color:#fff; border-bottom-color:var(--claro-red); }
+body.dark .nav-tabs .nav-link:hover { background:#343449; color:#fff; border-bottom-color:var(--claro-red); }
+.total-resultados-badge { background:var(--claro-red); }
+.btn-dark-toggle { background:#252A31; color:#fff; border:1px solid #252A31; font-weight:600; }
+body.dark .btn-dark-toggle { background:#fff; color:#20252C; }
+.form-select, .form-control { border-color:#DCE1E6; border-radius:7px; }
+.form-select:focus, .form-control:focus { border-color:var(--claro-red); box-shadow:0 0 0 3px rgba(227,38,54,.12); }
+.opciones-table-scroll { border-color:#E1E4E8; }
+.opciones-table-scroll::-webkit-scrollbar-thumb { background:var(--claro-red); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid rgba(227,38,54,.28); outline-offset:2px; }
+@media(max-width:640px) { .dashboard-header { padding:13px 12px; flex-wrap:wrap; }
+ .claro-brand { gap:10px; } .claro-logo { height:38px; max-width:110px; }
+ .claro-divider { height:34px; } .claro-heading h2 { font-size:16px; }
+ .claro-heading p { font-size:9px; } .nav-tabs .nav-link { padding:9px 11px; font-size:13px; } }
+</style>
+</head>
+<body>
+
+<div class="container mt-4">
+    <div class="dashboard-header text-center d-flex justify-content-between align-items-center">
+        <div class="claro-brand"><img class="claro-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48"><span class="claro-divider" aria-hidden="true"></span><div class="claro-heading"><h2>Fallas BOT</h2><p>ANÁLISIS DE CASOS DE USO Y CONVERSACIONES</p></div></div>
+        <button class="btn-dark-toggle" id="darkModeToggle">🌙 Modo oscuro</button>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">1. Cargar Chat</div>
+        <div class="card-body text-center">
+            <div class="guide-note"><strong>Guía:</strong> Cargar (Descarga Chats "Guardar")</div>
+            <button class="btn btn-custom btn-lg" id="loadChatBtn">📁 Cargar Chat</button>
+            <input type="file" class="form-control" id="csvFileInput" accept=".csv" multiple>
+            <div id="fileListContainer" style="margin-top:10px;font-size:.9rem;display:none;">
+                <strong>Archivos seleccionados:</strong>
+                <ul id="fileList" class="list-unstyled"></ul>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboardTab" type="button" role="tab">📊 Dashboard</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="opciones-tab" data-bs-toggle="tab" data-bs-target="#opcionesTab" type="button" role="tab">📋 Opciones elegidas</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="transferencias-tab" data-bs-toggle="tab" data-bs-target="#transferenciasTab" type="button" role="tab">🔀 Transferencias</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" id="transferencias-asesores-tab" data-bs-toggle="tab" data-bs-target="#transferenciasAsesoresTab" type="button" role="tab">👥 Transferencias asesores</button></li>
+    </ul>
+
+    <div class="tab-content" id="mainTabsContent">
+        <!-- DASHBOARD -->
+        <div class="tab-pane fade show active" id="dashboardTab" role="tabpanel">
+            <div class="card mb-4">
+                <div class="card-header">2. Resultados (máx. 5 filas; descarga incluye todos)</div>
+                <div class="card-body">
+                    <div class="filter-indicator" id="filterIndicator" style="display:none;"></div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="redSocialFilter" class="form-label fw-bold">Red Social</label>
+                            <select id="redSocialFilter" class="form-select filter-select">
+                                <option value="">Todos</option><option value="WhatsApp">WhatsApp</option><option value="Messenger">Messenger</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8 d-flex align-items-end gap-2">
+                            <button class="btn btn-custom" id="downloadBtn" disabled>⬇️ Descargar Excel</button>
+                            <button class="btn btn-outline-secondary" id="clearFilterBtn" disabled>🔄 Limpiar filtro</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead><tr><th>Fecha</th><th>Hora</th><th>Móvil</th><th>Red Social</th><th>Categoría</th><th>Texto</th><th>Error</th><th>Time Out</th></tr></thead>
+                            <tbody id="resultTableBody"><tr><td colspan="8" class="text-center text-muted">Cargue un archivo para ver los resultados...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 mb-4"><div class="card"><div class="card-header">3. Gráfico de Barras (Total, Errores, Time Out y Activaciones)</div><div class="card-body"><canvas id="myChart"></canvas></div></div></div>
+                <div class="col-12 mb-4"><div class="card"><div class="card-header">Errores encontrados por hora (clic para filtrar)</div><div class="card-body"><canvas id="errorsHourlyChart"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Activa tu Chip por Hora</div><div class="card-body"><canvas id="hourlyChartChip"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Soporte Hogar por Hora</div><div class="card-body"><canvas id="hourlyChartSoporte"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Consulta de factura por Hora</div><div class="card-body"><canvas id="hourlyChartFactura"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Consumo móvil por Hora</div><div class="card-body"><canvas id="hourlyChartConsumo"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Suspensión por robo por Hora</div><div class="card-body"><canvas id="hourlyChartSuspension"></canvas></div></div></div>
+            </div>
+        </div>
+
+        <!-- OPCIONES -->
+        <div class="tab-pane fade" id="opcionesTab" role="tabpanel">
+            <div class="card mb-4">
+                <div class="card-header">Opciones seleccionadas tras el mensaje de bienvenida del BOT</div>
+                <div class="card-body"><canvas id="botOptionsChart"></canvas>
+                    <p class="text-muted mt-2 mb-0" style="font-size:.85rem;">💡 Puedes hacer clic en varias barras para seleccionar varias categorías a la vez.</p>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Casos por categoría a lo largo del día (clic en los puntos para filtrar)</div>
+                <div class="card-body"><canvas id="botOptionsHourlyChart"></canvas></div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Detalle de opciones elegidas</div>
+                <div class="card-body">
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-3 mb-2 mb-md-0"><span class="total-resultados-badge" id="totalOpcionesBadge">Total de resultados: 0</span></div>
+                        <div class="col-md-5 mb-2 mb-md-0">
+                            <label class="form-label fw-bold mb-1">Filtrar por categoría (selección múltiple):</label>
+                            <select id="opcionCategoriaFilter" class="form-select" multiple size="6"></select>
+                        </div>
+                        <div class="col-md-4 d-flex flex-column align-items-start gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="clearBotOptionFilter">🧹 Limpiar selección</button>
+                            <button class="btn btn-custom" id="downloadOpcionesBtn" disabled>⬇️ Descargar Excel</button>
+                        </div>
+                    </div>
+                    <div class="opciones-table-scroll">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead><tr><th>Fecha</th><th>Hora</th><th>Móvil</th><th>Red Social</th><th>Saludo BOT</th><th>Opción ingresada</th><th>Categoría asignada</th></tr></thead>
+                            <tbody id="opcionesTableBody"><tr><td colspan="7" class="text-center text-muted">Cargue un archivo para ver las opciones...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSFERENCIAS -->
+        <div class="tab-pane fade" id="transferenciasTab" role="tabpanel">
+            <div class="card mb-4">
+                <div class="card-header">Total de transferencias por Skill</div>
+                <div class="card-body"><canvas id="transfersBySkillChart"></canvas>
+                    <p class="text-muted mt-2 mb-0" style="font-size:.85rem;">💡 Puedes hacer clic en varias barras para seleccionar varias Skills a la vez.</p>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Total de transferencias a cada Skill según la hora del día (clic en los puntos para filtrar)</div>
+                <div class="card-body"><canvas id="transfersHourlyChart"></canvas></div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Interacciones transferidas por hora - WhatsApp Multimedia y WhatsApp Móvil (Única vs Reincidente)</div>
+                <div class="card-body">
+                    <div class="row mb-3 g-2 align-items-end">
+                        <div class="col-6 col-md-3">
+                            <label for="urHourFromFilter" class="form-label fw-bold mb-1" style="font-size:.85rem;">🕐 Hora desde</label>
+                            <select id="urHourFromFilter" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label for="urHourToFilter" class="form-label fw-bold mb-1" style="font-size:.85rem;">🕐 Hora hasta</label>
+                            <select id="urHourToFilter" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-12 col-md-6 d-flex align-items-end gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="clearURHourRange">🧹 Limpiar rango de horas</button>
+                            <span id="urRangeIndicator" style="font-size:.8rem; color:#ee2323; font-weight:600; display:none;"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12 col-lg-8 mb-3 mb-lg-0">
+                            <canvas id="transfersUniqueReincidenteChart"></canvas>
+                            <p class="text-muted mt-2 mb-0" style="font-size:.85rem;">
+                                💡 <strong>Única</strong> = primera transferencia del día para el mismo móvil+Skill. <strong>Reincidente</strong> = siguientes.
+                                <br>🖱️ <strong>Haz clic en un punto</strong> y la gráfica mostrará SOLO esa serie. Clic de nuevo en el mismo punto para quitar el filtro.
+                                <br>🕐 Usa los selectores <strong>"Hora desde/hasta"</strong> para limitar el rango horario.
+                            </p>
+                            <p id="uniqueReincidenteDebug" class="mt-2 mb-0" style="font-size:.85rem;color:#555;"></p>
+                        </div>
+                        <div class="col-12 col-lg-4">
+                            <div class="card h-100" style="box-shadow:none; border:1px solid rgba(0,0,0,.08);">
+                                <div class="card-header" style="background-color:#ee2323 !important; color:#fff;">
+                                    <strong>📊 Resumen de Clientes</strong>
+                                </div>
+                                <div class="card-body" id="urSummaryCardBody" style="font-size:.9rem;">
+                                    <p class="text-muted mb-0">Sin datos para mostrar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Detalle de Transferencias del BOT</div>
+                <div class="card-body">
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-3 mb-2 mb-md-0"><span class="total-resultados-badge" id="totalTransfersBadge">Total de resultados: 0</span></div>
+                        <div class="col-md-5 mb-2 mb-md-0">
+                            <label class="form-label fw-bold mb-1">Filtrar por Skill (selección múltiple):</label>
+                            <select id="transferSkillFilter" class="form-select" multiple size="6"></select>
+                        </div>
+                        <div class="col-md-4 d-flex flex-column align-items-start gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="clearTransferFilter">🧹 Limpiar selección</button>
+                            <button class="btn btn-custom" id="downloadTransfersBtn" disabled>⬇️ Descargar Excel</button>
+                        </div>
+                    </div>
+                    <div class="opciones-table-scroll">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead><tr><th>Fecha</th><th>Hora</th><th>Móvil</th><th>Texto</th><th>Skill</th></tr></thead>
+                            <tbody id="transfersTableBody"><tr><td colspan="5" class="text-center text-muted">Cargue un archivo para ver las transferencias...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRANSFERENCIAS ASESORES -->
+        <div class="tab-pane fade" id="transferenciasAsesoresTab" role="tabpanel">
+            <div class="card mb-4">
+                <div class="card-header">Total de transferencias por Asesor (que transfiere)</div>
+                <div class="card-body"><canvas id="advisorTransfersBarChart"></canvas>
+                    <p class="text-muted mt-2 mb-0" style="font-size:.85rem;">💡 Puedes hacer clic en varias barras para seleccionar varios asesores a la vez.</p>
+                </div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Transferencias por Asesor según la hora del día (clic en los puntos para filtrar)</div>
+                <div class="card-body"><canvas id="advisorTransfersHourlyChart"></canvas></div>
+            </div>
+            <div class="card mb-4">
+                <div class="card-header">Detalle de Transferencias Asesor → Asesor</div>
+                <div class="card-body">
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-3 mb-2 mb-md-0"><span class="total-resultados-badge" id="totalAdvisorTransfersBadge">Total de resultados: 0</span></div>
+                        <div class="col-md-5 mb-2 mb-md-0">
+                            <label class="form-label fw-bold mb-1">Filtrar por Asesor (selección múltiple):</label>
+                            <select id="advisorTransferFilter" class="form-select" multiple size="6"></select>
+                        </div>
+                        <div class="col-md-4 d-flex flex-column align-items-start gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="clearAdvisorTransferFilter">🧹 Limpiar selección</button>
+                            <button class="btn btn-custom" id="downloadAdvisorTransfersBtn" disabled>⬇️ Descargar Excel</button>
+                        </div>
+                    </div>
+                    <div class="opciones-table-scroll">
+                        <table class="table table-striped table-hover mb-0">
+                            <thead><tr><th>Fecha</th><th>Hora</th><th>Móvil</th><th>Texto</th><th>Asesor que transfiere</th><th>Supervisor del que transfiere</th><th>Asesor que recibe</th><th>Supervisor del que recibe</th></tr></thead>
+                            <tbody id="advisorTransfersTableBody"><tr><td colspan="8" class="text-center text-muted">Cargue un archivo para ver las transferencias asesor...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ VARIABLES GLOBALES ============
+    let allResults = [], allBotOptions = [], allTransfers = [], allAdvisorTransfers = [], allDataRows = [];
+    let myChart = null, errorsHourlyChartInstance = null, botOptionsChartInstance = null;
+    let botOptionsHourlyChartInstance = null, transfersBySkillChartInstance = null;
+    let transfersHourlyChartInstance = null, transfersUniqueReincidenteChartInstance = null;
+    let advisorTransfersBarChartInstance = null, advisorTransfersHourlyChartInstance = null;
+    let hourlyCharts = {}, columnInfo = null, selectedFileNames = [];
+
+    let currentFilterCategory = null, currentFilterError = null, currentFilterActivation = null;
+    let currentFilterTimeOut = null, currentFilterHour = null, currentFilterHourSeries = null;
+    let currentFilterHourCase = null, currentFilterRedSocial = '';
+    let currentFilterBotOptions = new Set();
+    let currentTransferSkillFilter = new Set();
+    let currentAdvisorFilter = new Set();
+    let currentTransferHourFilter = null;
+    let currentUniqueReincidenteFilter = null;
+    let currentURHourFrom = 0;
+    let currentURHourTo = 23;
+
+    let supervisorMap = new Map();
+    const FILTER_CASE_ERRORS_HOURLY = 'Errores por hora';
+
+    const CATEGORIES = [
+        { category: "Soporte Hogar", phrases: ["Claro TV 3"], condition: "OR" },
+        { category: "Soporte Móvil", phrases: ["Llamadas 3", "necesitas asistencia 1"], condition: "AND" },
+        { category: "Suspensión por robo", phrases: ["Robo 2"], condition: "OR" },
+        { category: "Consulta de factura", phrases: ["Consultar factura 2"], condition: "OR" },
+        { category: "Renovación", phrases: ["que deseas renovar sin guiones y sin espacios"], condition: "OR" },
+        { category: "Activa tu Chip", phrases: ["tu Chip Claro", "completa tu documento"], condition: "AND" },
+        { category: "Reactivación 1", phrases: ["n puede durar 5 minutos agradezco tu comprensi"], condition: "OR" },
+        { category: "Reactivación 2", phrases: ["n se encuentra en proceso, agradezco"], condition: "OR" },
+        { category: "Full Claro", phrases: ["(Ejemplo: 030303030)", "favor ingresa"], condition: "AND" },
+        { category: "Consumo móvil", phrases: ["n con la que deseas continuar", "Consumo"], condition: "AND" }
+    ];
+
+    const ERROR_PHRASE_1 = "Ha ocurrido", ERROR_PHRASE_2 = "ejecutar la";
+    const ERROR_PHRASE_3 = "producido un error", ERROR_PHRASE_4 = "mas tarde";
+    const EFFECTIVE_PHRASE1 = "Bienvenido a Claro", EFFECTIVE_PHRASE2 = "El proceso de activaci";
+    const TIMEOUT_PHRASE1 = "Lo sentimos", TIMEOUT_PHRASE2 = "el tiempo de espera ha finalizado";
+    const BOT_GREETING = "¡Hola! Soy ClaroBot";
+    const DUI_ILEGIBLE_PHRASE = "Parece que la foto de tu DUI frontal es ilegible";
+    const SUSPENSION_PROCESO_PHRASE = "La solicitud de suspensión";
+    const SUSPENDIDO_PHRASE = "queda suspendido exitosamente.";
+
+    const TRANSFER_PATTERNS = [
+        /Bot\s+transfiere\s+a\s+Skill\s*:?\s*([^\n\r]+)/i,
+        /ITR\s+has\s+transferred\s+case\s+to\s+Skill\s*:?\s*([^\n\r]+)/i
+    ];
+    const TRANSFER_MARKERS = ["Bot transfiere a Skill", "ITR has transferred case to Skill"];
+    const ADVISOR_TRANSFER_REGEX = /Case\s+transferred\s+from\s+(\S+)\s+to\s+(\S+)/i;
+
+    const OPTION_LABELS = {
+        '1':'FULL CLARO','2':'Contrata, Renueva o compra','3':'Consulta tu factura / realiza pagos',
+        '4':'Compra recargas y paquetes','5':'Servicios Residenciales','6':'Consumos y detalles móviles',
+        '7':'Servicios Móviles','8':'Suspende tu número por robo o extravío','9':'Ayuda adicional',
+        '0':'Activa tu chip','corporativo':'Corporativo','sin_opcion':'Sin opción válida','timeout':'Time Out'
+    };
+    const OPTION_COLORS = {
+        '1':'#1E90FF','2':'#FF6347','3':'#FFB300','4':'#8E44AD','5':'#16A085',
+        '6':'#E91E63','7':'#3498DB','8':'#95A5A6','9':'#27AE60','0':'#D35400',
+        'corporativo':'#2C3E50','sin_opcion':'#7F8C8D','timeout':'#C0392B'
+    };
+    const SKILL_COLORS = ['#1E90FF','#FF6347','#FFB300','#8E44AD','#16A085',
+        '#E91E63','#3498DB','#95A5A6','#27AE60','#D35400',
+        '#2C3E50','#C0392B','#7F8C8D','#9B59B6','#F39C12',
+        '#2ECC71','#E67E22','#34495E','#1ABC9C','#E74C3C'];
+
+    let skillColorMap = {}, advisorColorMap = {};
+
+    function getSkillColor(skill) {
+        if (!skillColorMap[skill]) {
+            const idx = Object.keys(skillColorMap).length;
+            skillColorMap[skill] = SKILL_COLORS[idx % SKILL_COLORS.length];
+        }
+        return skillColorMap[skill];
+    }
+    function getAdvisorColor(a) {
+        if (!advisorColorMap[a]) {
+            const idx = Object.keys(advisorColorMap).length;
+            advisorColorMap[a] = SKILL_COLORS[idx % SKILL_COLORS.length];
+        }
+        return advisorColorMap[a];
+    }
+
+    // ============ UTILIDADES ============
+    function normalizeForSearch(str) {
+        if (!str) return '';
+        return str.toString().toLowerCase().normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()¿?¡!]/g, ' ')
+            .replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function normalizeMobile(m) { return m.replace(/\D/g, ''); }
+    function getRedSocial(m) {
+        const t = m.trim();
+        if (!isNaN(Number(t)) && t !== '') return 'WhatsApp';
+        return 'Messenger';
+    }
+    function isBotRemoto(v) {
+        const s = String(v || '').trim().toLowerCase();
+        return ['0','0.0','false','no','n'].includes(s);
+    }
+    function extractBotOption(texto) {
+        if (!texto) return null;
+        const n = normalizeForSearch(texto).trim();
+        if (/^[0-9]$/.test(n)) return n;
+        return null;
+    }
+    function extractHour(f) {
+        if (!f) return -1;
+        const p = f.split(' ');
+        if (p.length < 2) return -1;
+        const h = parseInt(p[1].split(':')[0]);
+        return isNaN(h) ? -1 : h;
+    }
+    function hexToRgba(hex, a) {
+        const h = hex.replace('#','');
+        const b = parseInt(h.length === 3 ? h.split('').map(c => c+c).join('') : h, 16);
+        return `rgba(${(b>>16)&255}, ${(b>>8)&255}, ${b&255}, ${a})`;
+    }
+    function limpiarSkill(skill) {
+        if (!skill) return '(Sin skill)';
+        let s = String(skill);
+        s = s.replace(/m\s*[? ]\s*vil/gi, 'Móvil');
+        s = s.replace(/m\s+vil/gi, 'Móvil');
+        s = s.replace(/\bmovil\b/gi, 'Móvil');
+        s = s.replace(/\bmóvil\b/gi, 'Móvil');
+        return s.replace(/\s+/g, ' ').trim() || '(Sin skill)';
+    }
+
+    function isURRangeActive() {
+        return currentURHourFrom !== 0 || currentURHourTo !== 23;
+    }
+    function passesURRange(hora) {
+        if (hora < 0 || hora >= 24) return false;
+        return hora >= currentURHourFrom && hora <= currentURHourTo;
+    }
+
+    const COLUMN_ALIASES = {
+        'remoto': ['remoto','esbot','bot','origen','remoto?','tiporemoto'],
+        'agente': ['agente','nombreagente','atendidopor','agente?'],
+        'movil': ['movil','móvil','telefono','teléfono','celular','numero','número','cliente','movilcliente'],
+        'fecha': ['fecha','fechahora','fechayhora','dia','createdat','timestamp'],
+        'texto': ['texto','mensaje','comentario','descripcion','conversacion','conversación','textomensaje','contenido']
+    };
+    function findColumn(headers, aliases) {
+        if (!headers || !headers.length) return null;
+        const nh = headers.map(h => normalizeForSearch(h));
+        for (let a of aliases) {
+            const i = nh.findIndex(h => h.includes(a));
+            if (i !== -1) return headers[i];
+        }
+        return null;
+    }
+
+    // ============ SUPERVISORES ============
+    async function loadSupervisors() {
+        try {
+            const url = 'https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx';
+            const r = await fetch(url);
+            if (!r.ok) throw new Error('fetch fail');
+            const ab = await r.arrayBuffer();
+            const wb = XLSX.read(ab, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+            if (!data || data.length < 2) return;
+            const hs = data[0].map(h => String(h || '').toLowerCase().trim());
+            let cU = -1, cS = -1;
+            hs.forEach((h, i) => {
+                if (cU === -1 && (h.includes('usuario') || h.includes('email') || h.includes('licencia') || h.includes('correo') || h.includes('user'))) cU = i;
+                if (cS === -1 && (h.includes('supervisor') || h.includes('jefe') || h.includes('superior'))) cS = i;
+            });
+            if (cU === -1 || cS === -1) return;
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i]; if (!row) continue;
+                const u = String(row[cU] || '').trim().toLowerCase();
+                const s = String(row[cS] || '').trim();
+                if (u) supervisorMap.set(u, s);
+            }
+        } catch (e) { console.error('Error Licencias:', e); }
+    }
+    loadSupervisors();
+
+    // ============ POBLAR SELECTS DEL RANGO DE HORAS ============
+    function populateURHourSelects() {
+        const fromSel = document.getElementById('urHourFromFilter');
+        const toSel = document.getElementById('urHourToFilter');
+        if (!fromSel || !toSel) return;
+        fromSel.innerHTML = '';
+        toSel.innerHTML = '';
+        for (let h = 0; h < 24; h++) {
+            const optFrom = document.createElement('option');
+            optFrom.value = h; optFrom.textContent = `${h}:00`;
+            if (h === currentURHourFrom) optFrom.selected = true;
+            fromSel.appendChild(optFrom);
+
+            const optTo = document.createElement('option');
+            optTo.value = h; optTo.textContent = `${h}:00`;
+            if (h === currentURHourTo) optTo.selected = true;
+            toSel.appendChild(optTo);
+        }
+    }
+    populateURHourSelects();
+
+    function updateURRangeIndicator() {
+        const ind = document.getElementById('urRangeIndicator');
+        if (!ind) return;
+        if (isURRangeActive()) {
+            ind.textContent = `Rango activo: ${currentURHourFrom}:00 → ${currentURHourTo}:00`;
+            ind.style.display = 'inline';
+        } else {
+            ind.style.display = 'none';
+        }
+    }
+
+    // ============ LISTENERS ============
+    document.getElementById('loadChatBtn').addEventListener('click', () => document.getElementById('csvFileInput').click());
+    document.getElementById('csvFileInput').addEventListener('change', handleFiles);
+    document.getElementById('clearFilterBtn').addEventListener('click', clearFilter);
+
+    document.getElementById('urHourFromFilter').addEventListener('change', e => {
+        currentURHourFrom = parseInt(e.target.value);
+        if (currentURHourFrom > currentURHourTo) {
+            currentURHourTo = currentURHourFrom;
+            document.getElementById('urHourToFilter').value = currentURHourTo;
+        }
+        updateURRangeIndicator();
+        renderTransfersUniqueReincidenteChart(allTransfers);
+    });
+    document.getElementById('urHourToFilter').addEventListener('change', e => {
+        currentURHourTo = parseInt(e.target.value);
+        if (currentURHourTo < currentURHourFrom) {
+            currentURHourFrom = currentURHourTo;
+            document.getElementById('urHourFromFilter').value = currentURHourFrom;
+        }
+        updateURRangeIndicator();
+        renderTransfersUniqueReincidenteChart(allTransfers);
+    });
+    document.getElementById('clearURHourRange').addEventListener('click', () => {
+        currentURHourFrom = 0;
+        currentURHourTo = 23;
+        document.getElementById('urHourFromFilter').value = 0;
+        document.getElementById('urHourToFilter').value = 23;
+        updateURRangeIndicator();
+        renderTransfersUniqueReincidenteChart(allTransfers);
+    });
+
+    document.getElementById('redSocialFilter').addEventListener('change', e => {
+        currentFilterRedSocial = e.target.value;
+        updateFilterIndicator(); updateTable(); renderAllCharts();
+    });
+    document.getElementById('darkModeToggle').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        renderAllCharts();
+        if (allBotOptions.length > 0) { renderBotOptionsChart(allBotOptions); renderBotOptionsHourlyChart(allBotOptions); }
+        if (allTransfers.length > 0) {
+            renderTransfersBySkillChart(allTransfers);
+            renderTransfersHourlyChart(allTransfers);
+            renderTransfersUniqueReincidenteChart(allTransfers);
+        }
+        if (allAdvisorTransfers.length > 0) {
+            renderAdvisorTransfersBarChart(allAdvisorTransfers);
+            renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+        }
+    });
+    document.getElementById('opcionCategoriaFilter').addEventListener('change', e => {
+        currentFilterBotOptions = new Set();
+        Array.from(e.target.options).forEach(o => { if (o.selected) currentFilterBotOptions.add(o.value); });
+        renderOpcionesTable(); renderBotOptionsHourlyChart(allBotOptions); renderBotOptionsChart(allBotOptions);
+    });
+    document.getElementById('clearBotOptionFilter').addEventListener('click', () => {
+        currentFilterBotOptions = new Set();
+        syncSelectFromSet(); renderOpcionesTable();
+        renderBotOptionsHourlyChart(allBotOptions); renderBotOptionsChart(allBotOptions);
+    });
+    document.getElementById('downloadOpcionesBtn').addEventListener('click', downloadOpcionesExcel);
+
+    document.getElementById('transferSkillFilter').addEventListener('change', e => {
+        currentTransferSkillFilter = new Set();
+        Array.from(e.target.options).forEach(o => { if (o.selected) currentTransferSkillFilter.add(o.value); });
+        currentUniqueReincidenteFilter = null;
+        renderTransfersTable(); renderTransfersHourlyChart(allTransfers);
+        renderTransfersBySkillChart(allTransfers); renderTransfersUniqueReincidenteChart(allTransfers);
+    });
+    document.getElementById('clearTransferFilter').addEventListener('click', () => {
+        currentTransferSkillFilter = new Set();
+        currentTransferHourFilter = null;
+        currentUniqueReincidenteFilter = null;
+        syncTransferSelectFromSet();
+        renderTransfersTable(); renderTransfersHourlyChart(allTransfers);
+        renderTransfersBySkillChart(allTransfers); renderTransfersUniqueReincidenteChart(allTransfers);
+    });
+    document.getElementById('downloadTransfersBtn').addEventListener('click', downloadTransfersExcel);
+
+    document.getElementById('advisorTransferFilter').addEventListener('change', e => {
+        currentAdvisorFilter = new Set();
+        Array.from(e.target.options).forEach(o => { if (o.selected) currentAdvisorFilter.add(o.value); });
+        renderAdvisorTransfersTable(); renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+        renderAdvisorTransfersBarChart(allAdvisorTransfers);
+    });
+    document.getElementById('clearAdvisorTransferFilter').addEventListener('click', () => {
+        currentAdvisorFilter = new Set();
+        syncAdvisorSelectFromSet(); renderAdvisorTransfersTable();
+        renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+        renderAdvisorTransfersBarChart(allAdvisorTransfers);
+    });
+    document.getElementById('downloadAdvisorTransfersBtn').addEventListener('click', downloadAdvisorTransfersExcel);
+
+    // ============ CARGA DE ARCHIVOS ============
+    async function handleFiles(event) {
+        const files = event.target.files;
+        if (!files.length) return;
+        selectedFileNames = Array.from(files).map(f => f.name);
+        updateFileListDisplay();
+        let allRows = [];
+        columnInfo = null;
+        for (let file of files) {
+            const ab = await file.arrayBuffer();
+            let text = new TextDecoder('utf-8', { fatal: false }).decode(ab);
+            if (text.includes('\uFFFD')) text = new TextDecoder('windows-1252').decode(ab);
+            const cleaned = text.replace(/^\uFEFF/, '');
+            const res = Papa.parse(cleaned, { header: true, skipEmptyLines: true, delimiter: "", encoding: "UTF-8" });
+            if (res.data.length > 0) {
+                if (!columnInfo) {
+                    const rh = res.meta.fields || [];
+                    columnInfo = {
+                        remoto: findColumn(rh, COLUMN_ALIASES.remoto),
+                        agente: findColumn(rh, COLUMN_ALIASES.agente),
+                        movil:  findColumn(rh, COLUMN_ALIASES.movil),
+                        fecha:  findColumn(rh, COLUMN_ALIASES.fecha),
+                        texto:  findColumn(rh, COLUMN_ALIASES.texto),
+                        rawHeaders: rh
+                    };
+                }
+                allRows = allRows.concat(res.data);
+            }
+        }
+        allDataRows = allRows;
+        if (!columnInfo || !columnInfo.remoto || !columnInfo.movil || !columnInfo.fecha || !columnInfo.texto) {
+            alert('Error: No se encontraron todas las columnas necesarias.');
+            return;
+        }
+        processData(allRows, columnInfo);
+        processBotOptions(allRows, columnInfo);
+        processTransfers(allRows, columnInfo);
+        processAdvisorTransfers(allRows, columnInfo);
+        event.target.value = '';
+    }
+    function updateFileListDisplay() {
+        const c = document.getElementById('fileListContainer'), l = document.getElementById('fileList');
+        l.innerHTML = '';
+        if (selectedFileNames.length > 0) {
+            c.style.display = 'block';
+            selectedFileNames.forEach(n => { const li = document.createElement('li'); li.textContent = '📄 ' + n; l.appendChild(li); });
+        } else c.style.display = 'none';
+    }
+
+    // ============ PROCESAMIENTO DASHBOARD ============
+    function processData(allRows, colInfo) {
+        const eN1 = normalizeForSearch(ERROR_PHRASE_1), eN2 = normalizeForSearch(ERROR_PHRASE_2);
+        const eN3 = normalizeForSearch(ERROR_PHRASE_3), eN4 = normalizeForSearch(ERROR_PHRASE_4);
+        const ef1 = normalizeForSearch(EFFECTIVE_PHRASE1), ef2 = normalizeForSearch(EFFECTIVE_PHRASE2);
+        const duiN = normalizeForSearch(DUI_ILEGIBLE_PHRASE);
+        const suspProcesoN = normalizeForSearch(SUSPENSION_PROCESO_PHRASE);
+        const suspendidoN = normalizeForSearch(SUSPENDIDO_PHRASE);
+        const mIM = new Map();
+        allRows.forEach(row => {
+            const mR = String(row[colInfo.movil] || '').trim();
+            if (!mR) return;
+            const k = normalizeMobile(mR);
+            if (!mIM.has(k)) mIM.set(k, {
+                effectiveByBotCount:0, effectiveByAsesorCount:0, hasTimeOut:false,
+                isActivaChip:false, hasError:false, activationText:'',
+                firstFechaCompleta:'', redSocial: getRedSocial(mR), hasDuiIlegible:false,
+                hasSuspensionProceso:false, hasSuspendido:false
+            });
+            const info = mIM.get(k);
+            const ag = String(row[colInfo.agente] || '').trim().toUpperCase();
+            const isNA = ['NA','N/A','NINGUNO','SIN AGENTE','SINAGENTE','NO','NULL',''].includes(ag);
+            const txt = String(row[colInfo.texto] || '');
+            const nT = normalizeForSearch(txt);
+            const fC = String(row[colInfo.fecha] || '').trim();
+            if (!info.firstFechaCompleta) info.firstFechaCompleta = fC;
+            if ((nT.includes(eN1) && nT.includes(eN2)) || (nT.includes(eN3) && nT.includes(eN4))) info.hasError = true;
+            if (nT.includes(ef1) && nT.includes(ef2)) {
+                if (isNA) info.effectiveByBotCount++;
+                else { info.effectiveByAsesorCount++; if (!info.activationText) info.activationText = txt; }
+            }
+            if (nT.includes(normalizeForSearch(TIMEOUT_PHRASE1)) && nT.includes(normalizeForSearch(TIMEOUT_PHRASE2))) info.hasTimeOut = true;
+            if (nT.includes(normalizeForSearch("tu Chip Claro")) && nT.includes(normalizeForSearch("completa tu documento"))) info.isActivaChip = true;
+            if (nT.includes(duiN)) info.hasDuiIlegible = true;
+            if (nT.includes(suspProcesoN)) info.hasSuspensionProceso = true;
+            if (nT.includes(suspendidoN)) info.hasSuspendido = true;
+        });
+        const botRows = allRows.filter(row => isBotRemoto(row[colInfo.remoto]));
+        const cM = new Map();
+        botRows.forEach(row => {
+            const mR = String(row[colInfo.movil] || '').trim();
+            if (!mR) return;
+            const k = normalizeMobile(mR);
+            const fC = String(row[colInfo.fecha] || '').trim();
+            if (!cM.has(k)) cM.set(k, { movil: mR, fechaCompleta: fC, textos: [] });
+            else if (!cM.get(k).fechaCompleta) cM.get(k).fechaCompleta = fC;
+            cM.get(k).textos.push(String(row[colInfo.texto] || ''));
+        });
+        let tR = [];
+        cM.forEach((conv, k) => {
+            const mI = mIM.get(k) || { effectiveByBotCount:0, effectiveByAsesorCount:0, hasTimeOut:false, isActivaChip:false, hasError:false, activationText:'', redSocial:'WhatsApp', hasDuiIlegible:false, hasSuspensionProceso:false, hasSuspendido:false };
+            const dC = [];
+            for (let cat of CATEGORIES) {
+                let mT = null;
+                if (cat.condition === 'AND') {
+                    mT = conv.textos.find(t => { const n = normalizeForSearch(t); return cat.phrases.every(p => n.includes(normalizeForSearch(p))); });
+                } else {
+                    for (let p of cat.phrases) {
+                        const pN = normalizeForSearch(p);
+                        mT = conv.textos.find(t => normalizeForSearch(t).includes(pN));
+                        if (mT) break;
+                    }
+                }
+                if (mT) dC.push({ category: cat.category, text: mT });
+            }
+            const catStr = dC.length > 0 ? dC.map(d => d.category).join(' / ') : 'Sin categoría';
+            const tPC = {};
+            dC.forEach(d => tPC[d.category] = d.text);
+            if (dC.length === 0 && mI.activationText) tPC['Sin categoría'] = mI.activationText;
+            let tA = null;
+            if (mI.effectiveByAsesorCount > 0) tA = 'asesor';
+            else if (mI.effectiveByBotCount > 0) tA = 'bot';
+            if (dC.length > 0 || (mI.effectiveByAsesorCount > 0 && !mI.isActivaChip)) {
+                const fC = conv.fechaCompleta || mI.firstFechaCompleta;
+                // NUEVA REGLA: si hubo activación efectiva por BOT, se excluyen Time Out y DUI ilegible
+                const hasEffectiveBot = mI.effectiveByBotCount > 0;
+                tR.push({
+                    fecha: fC.split(' ')[0], hora: extractHour(fC), movil: conv.movil,
+                    redSocial: mI.redSocial, categoria: catStr,
+                    texto: dC.length > 0 ? dC[0].text : mI.activationText,
+                    textosPorCategoria: tPC, error: mI.hasError,
+                    timeOut: hasEffectiveBot ? false : mI.hasTimeOut,
+                    tipoActivacion: tA, esActivaChip: mI.isActivaChip,
+                    effectiveByBotCount: mI.effectiveByBotCount,
+                    effectiveByAsesorCount: mI.effectiveByAsesorCount,
+                    hasDuiIlegible: hasEffectiveBot ? false : mI.hasDuiIlegible,
+                    hasSuspensionProceso: mI.hasSuspensionProceso,
+                    hasSuspendido: mI.hasSuspendido
+                });
+            }
+        });
+        allResults = tR;
+        currentFilterCategory = null; currentFilterError = null; currentFilterActivation = null;
+        currentFilterTimeOut = null; currentFilterHour = null; currentFilterHourSeries = null;
+        currentFilterHourCase = null; currentFilterRedSocial = '';
+        document.getElementById('redSocialFilter').value = '';
+        updateFilterIndicator(); updateTable(); renderAllCharts();
+    }
+
+    // ============ OPCIONES BOT ============
+    function processBotOptions(allRows, colInfo) {
+        const gN = normalizeForSearch(BOT_GREETING);
+        const tN1 = normalizeForSearch(TIMEOUT_PHRASE1), tN2 = normalizeForSearch(TIMEOUT_PHRASE2);
+        const cN = normalizeForSearch('Corporativo'), tplN = normalizeForSearch('template');
+        const mBM = new Map();
+        allRows.forEach((row, idx) => {
+            const mR = String(row[colInfo.movil] || '').trim();
+            if (!mR) return;
+            const k = normalizeMobile(mR);
+            if (!mBM.has(k)) mBM.set(k, []);
+            mBM.get(k).push({
+                texto: String(row[colInfo.texto] || ''),
+                remoto: String(row[colInfo.remoto] || '').trim(),
+                fecha: String(row[colInfo.fecha] || '').trim(), movil: mR, index: idx
+            });
+        });
+        const oR = [];
+        mBM.forEach(msgs => {
+            msgs.sort((a, b) => a.index - b.index);
+            let gIdx = -1, gText = '';
+            for (let i = 0; i < msgs.length; i++) {
+                const m = msgs[i];
+                const nt = normalizeForSearch(m.texto);
+                if (isBotRemoto(m.remoto) && nt.includes(gN)) {
+                    if (nt.includes(tplN)) continue;
+                    gIdx = i; gText = m.texto; break;
+                }
+            }
+            if (gIdx === -1 || gIdx === msgs.length - 1) return;
+            let oKey = 'sin_opcion', oDig = null, oVal = false, hInv = false, hTo = false;
+            for (let i = gIdx + 1; i < msgs.length; i++) {
+                const m = msgs[i], nt = normalizeForSearch(m.texto);
+                if (isBotRemoto(m.remoto)) {
+                    if (nt.includes(tN1) && nt.includes(tN2)) { hTo = true; continue; }
+                    continue;
+                }
+                const opt = extractBotOption(m.texto);
+                if (opt !== null) { oDig = opt; oKey = opt; oVal = true; break; }
+                if (nt === cN) { oKey = 'corporativo'; oVal = true; break; }
+                hInv = true;
+            }
+            if (!oVal) {
+                if (hInv && hTo) oKey = 'sin_opcion';
+                else if (hTo) oKey = 'timeout';
+                else oKey = 'sin_opcion';
+            }
+            const fC = msgs[gIdx].fecha;
+            let oTM;
+            if (oDig !== null) oTM = oDig;
+            else if (oKey === 'timeout') oTM = 'Time Out';
+            else if (oKey === 'corporativo') oTM = 'Corporativo';
+            else oTM = '(ninguna)';
+            oR.push({
+                fecha: fC.split(' ')[0], hora: extractHour(fC),
+                movil: msgs[gIdx].movil, redSocial: getRedSocial(msgs[gIdx].movil),
+                saludo: gText, opcionDigit: oDig, opcionKey: oKey,
+                opcionTexto: oTM, categoria: OPTION_LABELS[oKey]
+            });
+        });
+        oR.sort((a, b) => (b.fecha + ' ' + String(b.hora).padStart(2,'0')).localeCompare(a.fecha + ' ' + String(a.hora).padStart(2,'0')));
+        allBotOptions = oR;
+        currentFilterBotOptions = new Set();
+        populateOpcionFilter(); renderOpcionesTable();
+        renderBotOptionsChart(allBotOptions); renderBotOptionsHourlyChart(allBotOptions);
+        document.getElementById('downloadOpcionesBtn').disabled = allBotOptions.length === 0;
+    }
+
+    // ============ TRANSFERENCIAS BOT→SKILL ============
+    function processTransfers(allRows, colInfo) {
+        const mN = TRANSFER_MARKERS.map(m => normalizeForSearch(m));
+        const transfers = [];
+        allRows.forEach((row, idx) => {
+            const texto = String(row[colInfo.texto] || '');
+            const nT = normalizeForSearch(texto);
+            if (!mN.some(m => nT.includes(m))) return;
+            let skill = '';
+            for (const re of TRANSFER_PATTERNS) {
+                const match = texto.match(re);
+                if (match && match[1]) {
+                    skill = match[1].trim().replace(/[\r\n"'`]+$/g,'').trim().replace(/\.\s*$/,'').trim();
+                    break;
+                }
+            }
+            if (!skill) {
+                const iS = texto.toLowerCase().indexOf('skill');
+                if (iS !== -1) {
+                    let a = texto.substring(iS + 5).trim();
+                    a = a.replace(/^[:\s]+/,'').trim().replace(/[\r\n"'`]+$/g,'').trim().replace(/\.\s*$/,'').trim();
+                    skill = a;
+                }
+            }
+            const fC = String(row[colInfo.fecha] || '').trim();
+            transfers.push({
+                fecha: fC.split(' ')[0], hora: extractHour(fC),
+                movil: String(row[colInfo.movil] || '').trim(),
+                texto, skill: limpiarSkill(skill), index: idx, _ur: null
+            });
+        });
+        transfers.sort((a, b) => (b.fecha + ' ' + String(b.hora).padStart(2,'0')).localeCompare(a.fecha + ' ' + String(a.hora).padStart(2,'0')));
+        skillColorMap = {};
+        transfers.forEach(t => getSkillColor(t.skill));
+        allTransfers = transfers;
+        currentTransferSkillFilter = new Set();
+        currentTransferHourFilter = null;
+        currentUniqueReincidenteFilter = null;
+        populateTransferSkillFilter(); renderTransfersTable();
+        renderTransfersBySkillChart(allTransfers);
+        renderTransfersHourlyChart(allTransfers);
+        renderTransfersUniqueReincidenteChart(allTransfers);
+        document.getElementById('downloadTransfersBtn').disabled = allTransfers.length === 0;
+    }
+
+    // ============ CLASIFICACIÓN ÚNICA vs REINCIDENTE ============
+    function matchTargetSkill(skillNorm) {
+        if (!skillNorm) return null;
+        const c = skillNorm.replace(/[^a-z]/g, '');
+        if (c.includes('whatsapp') && c.includes('multimedia')) return 'whatsapp multimedia';
+        if (c.includes('whatsapp') && (c.includes('movil') || c.includes('mvil'))) return 'whatsapp movil';
+        return null;
+    }
+    function clasificarTransferenciasUnicaReincidente() {
+        allTransfers.forEach(t => { t._ur = null; });
+        const g = new Map();
+        allTransfers.forEach((t, idx) => {
+            const sN = normalizeForSearch(t.skill);
+            const tS = matchTargetSkill(sN);
+            if (!tS) return;
+            const mN = normalizeMobile(t.movil) || t.movil;
+            const key = `${mN}_${t.fecha}_${tS}`;
+            if (!g.has(key)) g.set(key, []);
+            g.get(key).push({ t, idx, targetSkill: tS });
+        });
+        g.forEach(arr => {
+            arr.sort((a, b) => (a.t.hora !== b.t.hora) ? a.t.hora - b.t.hora : a.idx - b.idx);
+            arr.forEach((it, i) => {
+                it.t._ur = { targetSkill: it.targetSkill, tipo: i === 0 ? 'unica' : 'reincidente' };
+            });
+        });
+    }
+    function applyURFilterIfActive(list) {
+        if (!currentUniqueReincidenteFilter) return list;
+        const f = currentUniqueReincidenteFilter;
+        return list.filter(t =>
+            t._ur &&
+            t._ur.targetSkill === f.targetSkill &&
+            t._ur.tipo === f.tipo &&
+            t.hora === f.hora
+        );
+    }
+
+    // ============ RESUMEN DE CLIENTES ÚNICOS vs REINCIDENTES ============
+    function renderURSummaryCard(data) {
+        const body = document.getElementById('urSummaryCardBody');
+        if (!body) return;
+
+        const filtered = currentUniqueReincidenteFilter
+            ? data.filter(t =>
+                t._ur &&
+                t._ur.targetSkill === currentUniqueReincidenteFilter.targetSkill &&
+                t._ur.tipo === currentUniqueReincidenteFilter.tipo &&
+                t.hora === currentUniqueReincidenteFilter.hora
+            )
+            : data;
+
+        const skills = ['whatsapp multimedia', 'whatsapp movil'];
+        const skillNames = { 'whatsapp multimedia': 'WhatsApp Multimedia', 'whatsapp movil': 'WhatsApp Móvil' };
+        const skillColors = { 'whatsapp multimedia': '#1E90FF', 'whatsapp movil': '#27AE60' };
+
+        const stats = {};
+        skills.forEach(s => stats[s] = {
+            uniqueCount: 0, reincidenteCount: 0,
+            uniqueMobiles: new Set(), reincidenteMobiles: new Set()
+        });
+
+        filtered.forEach(t => {
+            if (!t._ur) return;
+            if (!passesURRange(t.hora)) return;
+            const s = t._ur.targetSkill;
+            if (!stats[s]) return;
+            const mov = normalizeMobile(t.movil) || t.movil;
+            if (t._ur.tipo === 'unica') {
+                stats[s].uniqueCount++;
+                stats[s].uniqueMobiles.add(mov);
+            } else {
+                stats[s].reincidenteCount++;
+                stats[s].reincidenteMobiles.add(mov);
+            }
+        });
+
+        const allUniqueMobiles = new Set();
+        const allReincidenteMobiles = new Set();
+        let totalUnique = 0, totalReincidente = 0;
+        skills.forEach(s => {
+            stats[s].uniqueMobiles.forEach(m => allUniqueMobiles.add(s + '|' + m));
+            stats[s].reincidenteMobiles.forEach(m => allReincidenteMobiles.add(s + '|' + m));
+            totalUnique += stats[s].uniqueCount;
+            totalReincidente += stats[s].reincidenteCount;
+        });
+
+        const isDark = document.body.classList.contains('dark');
+        const subtleBorder = isDark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)';
+        const subtleBg = isDark ? '#3a3a4d' : '#f8f9fa';
+        const mutedColor = isDark ? '#bbb' : '#888';
+
+        let html = '';
+
+        if (currentUniqueReincidenteFilter) {
+            const f = currentUniqueReincidenteFilter;
+            html += `<div style="background:#fff3cd; color:#333; padding:6px 10px; border-radius:6px; margin-bottom:8px; font-size:.8rem;">
+                🎯 Filtro punto: <strong>${f.label} @ ${f.hora}:00</strong>
+            </div>`;
+        }
+        if (isURRangeActive()) {
+            html += `<div style="background:#e3f2fd; color:#333; padding:6px 10px; border-radius:6px; margin-bottom:10px; font-size:.8rem;">
+                🕐 Rango de horas: <strong>${currentURHourFrom}:00 → ${currentURHourTo}:00</strong>
+            </div>`;
+        }
+
+        skills.forEach(s => {
+            const st = stats[s];
+            html += `
+                <div style="margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid ${subtleBorder};">
+                    <div style="font-weight:600; color:${skillColors[s]}; margin-bottom:6px;">
+                        ${skillNames[s]}
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                        <span>Transferencias únicas:</span>
+                        <span><strong>${st.uniqueCount}</strong> <span style="color:${mutedColor}; font-size:.8rem;">· ${st.uniqueMobiles.size} clientes</span></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>Transferencias reincidentes:</span>
+                        <span><strong>${st.reincidenteCount}</strong> <span style="color:${mutedColor}; font-size:.8rem;">· ${st.reincidenteMobiles.size} clientes</span></span>
+                    </div>
+                </div>`;
+        });
+
+        html += `
+            <div style="background:${subtleBg}; padding:10px; border-radius:8px;">
+                <div style="font-weight:700; margin-bottom:8px; color:#ee2323;">TOTAL GENERAL</div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>🔵 Transferencias únicas:</span>
+                    <strong>${totalUnique}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span>👤 Clientes únicos:</span>
+                    <strong>${allUniqueMobiles.size}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>🟠 Transferencias reincidentes:</span>
+                    <strong>${totalReincidente}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span>👥 Clientes reincidentes:</span>
+                    <strong>${allReincidenteMobiles.size}</strong>
+                </div>
+            </div>`;
+
+        body.innerHTML = html;
+    }
+
+    // ============ GRÁFICA ÚNICA vs REINCIDENTE ============
+    function renderTransfersUniqueReincidenteChart(data) {
+        const canvasEl = document.getElementById('transfersUniqueReincidenteChart');
+        if (!canvasEl) return;
+        const ctx = canvasEl.getContext('2d');
+        if (transfersUniqueReincidenteChartInstance) transfersUniqueReincidenteChartInstance.destroy();
+
+        clasificarTransferenciasUnicaReincidente();
+
+        const uniqueByHour = { 'whatsapp multimedia': new Array(24).fill(0), 'whatsapp movil': new Array(24).fill(0) };
+        const reincidenteByHour = { 'whatsapp multimedia': new Array(24).fill(0), 'whatsapp movil': new Array(24).fill(0) };
+        const skillsFound = { 'whatsapp multimedia': new Set(), 'whatsapp movil': new Set() };
+        let totalMatched = 0, totalUnique = 0, totalReincidente = 0;
+
+        data.forEach(t => {
+            if (!t._ur) return;
+            totalMatched++;
+            skillsFound[t._ur.targetSkill].add(t.skill);
+            if (t.hora < 0 || t.hora >= 24) return;
+            if (!passesURRange(t.hora)) return;
+            if (t._ur.tipo === 'unica') { uniqueByHour[t._ur.targetSkill][t.hora]++; totalUnique++; }
+            else { reincidenteByHour[t._ur.targetSkill][t.hora]++; totalReincidente++; }
+        });
+
+        const debugEl = document.getElementById('uniqueReincidenteDebug');
+        if (debugEl) {
+            const mmL = Array.from(skillsFound['whatsapp multimedia']).join(' | ') || '(ninguna)';
+            const mvL = Array.from(skillsFound['whatsapp movil']).join(' | ') || '(ninguna)';
+            let extra = '';
+            if (currentUniqueReincidenteFilter) {
+                const f = currentUniqueReincidenteFilter;
+                extra += `<br><span style="color:#ee2323;font-weight:bold;">🎯 Filtro punto: ${f.label} @ ${f.hora}:00 — mostrando solo esa serie</span>`;
+            }
+            if (isURRangeActive()) {
+                extra += `<br><span style="color:#1E90FF;font-weight:bold;">🕐 Rango: ${currentURHourFrom}:00 → ${currentURHourTo}:00</span>`;
+            }
+            debugEl.innerHTML = `
+                <strong>Registros analizados:</strong> ${totalMatched} &nbsp;·&nbsp;
+                <strong>Únicas:</strong> ${totalUnique} &nbsp;·&nbsp;
+                <strong>Reincidentes:</strong> ${totalReincidente}<br>
+                <strong>Skills Multimedia detectados:</strong> ${mmL}<br>
+                <strong>Skills Móvil detectados:</strong> ${mvL}${extra}
+            `;
+        }
+
+        const textColor = getChartTextColor();
+        const gridColor = getChartGridColor();
+
+        const DATASET_DEFS = [
+            { targetSkill: 'whatsapp multimedia', tipo: 'unica', label: 'WhatsApp Multimedia - Única', color: '#1E90FF', dash: [], data: uniqueByHour['whatsapp multimedia'] },
+            { targetSkill: 'whatsapp multimedia', tipo: 'reincidente', label: 'WhatsApp Multimedia - Reincidente', color: '#1E90FF', dash: [6,4], data: reincidenteByHour['whatsapp multimedia'] },
+            { targetSkill: 'whatsapp movil', tipo: 'unica', label: 'WhatsApp Móvil - Única', color: '#27AE60', dash: [], data: uniqueByHour['whatsapp movil'] },
+            { targetSkill: 'whatsapp movil', tipo: 'reincidente', label: 'WhatsApp Móvil - Reincidente', color: '#27AE60', dash: [6,4], data: reincidenteByHour['whatsapp movil'] }
+        ];
+
+        const f = currentUniqueReincidenteFilter;
+        const defsToShow = f
+            ? DATASET_DEFS.filter(d => d.targetSkill === f.targetSkill && d.tipo === f.tipo)
+            : DATASET_DEFS;
+
+        const datasets = defsToShow.map(def => {
+            const horaSel = f ? f.hora : -1;
+            const pointRadius = def.data.map((v, i) => {
+                if (horaSel === i) return 11;
+                if (isURRangeActive() && !passesURRange(i)) return 0;
+                return 3;
+            });
+            const pointBg = def.data.map((_, i) => (horaSel === i) ? '#000' : def.color);
+            const pointBd = def.data.map((_, i) => (horaSel === i) ? '#fff' : def.color);
+            const pointBw = def.data.map((_, i) => (horaSel === i) ? 3 : 1);
+            return {
+                label: def.label,
+                data: def.data,
+                borderColor: def.color,
+                backgroundColor: hexToRgba(def.color, 0.15),
+                borderDash: def.dash,
+                fill: false, tension: 0.3, borderWidth: 2,
+                pointRadius, pointBackgroundColor: pointBg,
+                pointBorderColor: pointBd, pointBorderWidth: pointBw,
+                pointHitRadius: 15
+            };
+        });
+
+        let titulo = 'Interacciones transferidas por hora - Única vs Reincidente (clic en un punto para filtrar)';
+        if (f) {
+            titulo = `🎯 SOLO ${f.label} @ ${f.hora}:00 — clic de nuevo en el punto para quitar`;
+        } else if (isURRangeActive()) {
+            titulo = `Interacciones transferidas por hora — Rango: ${currentURHourFrom}:00 → ${currentURHourTo}:00`;
+        }
+
+        transfersUniqueReincidenteChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Array.from({length: 24}, (_, i) => `${i}:00`), datasets },
+            options: {
+                responsive: true,
+                interaction: { mode: 'nearest', intersect: true },
+                onClick: (event, elements, chart) => {
+                    const points = chart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, true);
+                    if (points.length === 0) return;
+                    const el = points[0];
+                    const def = defsToShow[el.datasetIndex];
+                    if (!def) return;
+                    const hora = el.index;
+                    if (isURRangeActive() && !passesURRange(hora)) return;
+                    const cf = currentUniqueReincidenteFilter;
+                    if (cf && cf.targetSkill === def.targetSkill && cf.tipo === def.tipo && cf.hora === hora) {
+                        currentUniqueReincidenteFilter = null;
+                    } else {
+                        currentUniqueReincidenteFilter = { targetSkill: def.targetSkill, tipo: def.tipo, hora, label: def.label };
+                    }
+                    renderTransfersTable();
+                    renderTransfersBySkillChart(allTransfers);
+                    renderTransfersHourlyChart(allTransfers);
+                    renderTransfersUniqueReincidenteChart(allTransfers);
+                },
+                plugins: {
+                    title: { display: true, text: titulo, color: textColor, font: { size: 13 } },
+                    tooltip: {
+                        mode: 'nearest', intersect: true,
+                        callbacks: {
+                            afterBody: function(items) {
+                                const def = defsToShow[items[0].datasetIndex];
+                                if (!def) return '';
+                                const h = items[0].dataIndex;
+                                const cf = currentUniqueReincidenteFilter;
+                                if (cf && cf.targetSkill === def.targetSkill && cf.tipo === def.tipo && cf.hora === h) return '✓ Filtro activo (clic para quitar)';
+                                if (isURRangeActive() && !passesURRange(h)) return '⚠️ Fuera del rango activo';
+                                return '🖱️ Clic para mostrar SOLO este dato';
+                            }
+                        }
+                    },
+                    legend: { position: 'top', labels: { color: textColor, boxWidth: 12, font: { size: 11 } } },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: textColor }, grid: { color: gridColor, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: textColor }, ticks: { color: textColor, maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+
+        renderURSummaryCard(data);
+    }
+
+    // ============ TRANSFERENCIAS ASESOR→ASESOR ============
+    function processAdvisorTransfers(allRows, colInfo) {
+        const transfers = [];
+        allRows.forEach(row => {
+            const texto = String(row[colInfo.texto] || '');
+            const match = texto.match(ADVISOR_TRANSFER_REGEX);
+            if (!match) return;
+            let fromA = (match[1] || '').trim().replace(/[\r\n"'`.,;]+$/g,'').trim();
+            let toA = (match[2] || '').trim().replace(/[\r\n"'`.,;]+$/g,'').trim();
+            if (!fromA) return;
+            const fS = supervisorMap.get(fromA.toLowerCase()) || '(Sin supervisor)';
+            const tS = supervisorMap.get(toA.toLowerCase()) || '(Sin supervisor)';
+            const fC = String(row[colInfo.fecha] || '').trim();
+            transfers.push({
+                fecha: fC.split(' ')[0], hora: extractHour(fC),
+                movil: String(row[colInfo.movil] || '').trim(), texto,
+                fromAdvisor: fromA, toAdvisor: toA,
+                fromSupervisor: fS, toSupervisor: tS
+            });
+        });
+        transfers.sort((a, b) => (b.fecha + ' ' + String(b.hora).padStart(2,'0')).localeCompare(a.fecha + ' ' + String(a.hora).padStart(2,'0')));
+        advisorColorMap = {};
+        transfers.forEach(t => getAdvisorColor(t.fromAdvisor));
+        allAdvisorTransfers = transfers;
+        currentAdvisorFilter = new Set();
+        populateAdvisorFilter(); renderAdvisorTransfersTable();
+        renderAdvisorTransfersBarChart(allAdvisorTransfers);
+        renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+        document.getElementById('downloadAdvisorTransfersBtn').disabled = allAdvisorTransfers.length === 0;
+    }
+    function populateAdvisorFilter() {
+        const s = document.getElementById('advisorTransferFilter');
+        s.innerHTML = '';
+        const c = {};
+        allAdvisorTransfers.forEach(t => { if (!c[t.fromAdvisor]) c[t.fromAdvisor] = 0; c[t.fromAdvisor]++; });
+        Object.keys(c).sort((a,b) => c[b]-c[a]).forEach(a => {
+            const o = document.createElement('option'); o.value = a; o.textContent = `${a} (${c[a]})`; s.appendChild(o);
+        });
+        syncAdvisorSelectFromSet();
+    }
+    function syncAdvisorSelectFromSet() {
+        const s = document.getElementById('advisorTransferFilter');
+        Array.from(s.options).forEach(o => { o.selected = currentAdvisorFilter.has(o.value); });
+    }
+    function renderAdvisorTransfersTable() {
+        const tb = document.getElementById('advisorTransfersTableBody');
+        tb.innerHTML = '';
+        const filtered = currentAdvisorFilter.size === 0 ? allAdvisorTransfers : allAdvisorTransfers.filter(t => currentAdvisorFilter.has(t.fromAdvisor));
+        document.getElementById('totalAdvisorTransfersBadge').textContent = `Total de resultados: ${filtered.length}`;
+        if (filtered.length === 0) { tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No se encontraron transferencias.</td></tr>'; return; }
+        filtered.forEach(t => {
+            const tr = document.createElement('tr');
+            const tc = t.texto.length > 80 ? t.texto.substring(0,80)+'...' : t.texto;
+            tr.innerHTML = `
+                <td>${t.fecha}</td><td>${t.hora>=0?t.hora+':00':'--'}</td><td>${t.movil}</td>
+                <td class="text-truncate" style="max-width:220px;" title="${t.texto.replace(/"/g,'&quot;')}">${tc}</td>
+                <td><span class="badge bg-primary">${t.fromAdvisor}</span></td>
+                <td class="supervisor-col">${t.fromSupervisor}</td>
+                <td><span class="badge bg-secondary">${t.toAdvisor}</span></td>
+                <td class="supervisor-col">${t.toSupervisor}</td>`;
+            tb.appendChild(tr);
+        });
+    }
+    function renderAdvisorTransfersBarChart(data) {
+        const cE = document.getElementById('advisorTransfersBarChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (advisorTransfersBarChartInstance) advisorTransfersBarChartInstance.destroy();
+        const c = {};
+        data.forEach(t => { if (!c[t.fromAdvisor]) c[t.fromAdvisor] = 0; c[t.fromAdvisor]++; });
+        let e = Object.entries(c).sort((a,b) => b[1]-a[1]);
+        if (e.length === 0) e = [['Sin datos', 0]];
+        const labels = e.map(([k])=>k), values = e.map(([,v])=>v), keys = e.map(([k])=>k);
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const bgs = keys.map(k => (currentAdvisorFilter.size > 0 && !currentAdvisorFilter.has(k)) ?
+hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
+        const bds = keys.map(k => currentAdvisorFilter.has(k) ? '#000' : getAdvisorColor(k));
+        const bws = keys.map(k => currentAdvisorFilter.has(k) ? 3 : 1);
+        advisorTransfersBarChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label: 'Transferencias', data: values, backgroundColor: bgs, borderColor: bds, borderWidth: bws, borderRadius: 6 }] },
+            options: {
+                indexAxis: 'y', responsive: true,
+                onClick: (ev, els) => {
+                    if (els.length > 0) {
+                        const k = keys[els[0].index];
+                        if (currentAdvisorFilter.has(k)) currentAdvisorFilter.delete(k); else currentAdvisorFilter.add(k);
+                        syncAdvisorSelectFromSet(); renderAdvisorTransfersTable();
+                        renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+                        renderAdvisorTransfersBarChart(allAdvisorTransfers);
+                    }
+                },
+                plugins: {
+                    title: { display: true, text: 'Total de transferencias por Asesor (que transfiere)', color: tC },
+                    legend: { display: false },
+                    datalabels: { anchor:'end', align:'end', color: tC==='#f0f0f0'?'#fff':'#000', font:{weight:'bold',size:11}, formatter: v => v>0?v:'' },
+                    tooltip: { callbacks: { afterLabel: c2 => currentAdvisorFilter.has(keys[c2.dataIndex]) ? '✓ Seleccionada' : 'Clic para seleccionar' } }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC } },
+                    y: { ticks: { color: tC, font: { size: 11 } }, grid: { display: false } }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+    function renderAdvisorTransfersHourlyChart(data) {
+        const cE = document.getElementById('advisorTransfersHourlyChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (advisorTransfersHourlyChartInstance) advisorTransfersHourlyChartInstance.destroy();
+        const dF = currentAdvisorFilter.size === 0 ? data : data.filter(t => currentAdvisorFilter.has(t.fromAdvisor));
+        const sS = new Set(), sC = {};
+        dF.forEach(t => {
+            if (!sS.has(t.fromAdvisor)) { sS.add(t.fromAdvisor); sC[t.fromAdvisor] = new Array(24).fill(0); }
+            if (t.hora >= 0 && t.hora < 24) sC[t.fromAdvisor][t.hora]++;
+        });
+        const ord = Array.from(sS).sort((a,b) => sC[b].reduce((s,v)=>s+v,0) - sC[a].reduce((s,v)=>s+v,0));
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const datasets = ord.map(a => ({
+            label: a, data: sC[a],
+            borderColor: getAdvisorColor(a),
+            backgroundColor: hexToRgba(getAdvisorColor(a), 0.15),
+            fill: currentAdvisorFilter.size > 0,
+            tension: 0.3,
+            pointRadius: currentAdvisorFilter.has(a) ? 7 : (currentAdvisorFilter.size > 0 ? 4 : 3),
+            pointBackgroundColor: currentAdvisorFilter.has(a) ? '#000' : getAdvisorColor(a),
+            pointBorderColor: currentAdvisorFilter.has(a) ? '#fff' : getAdvisorColor(a),
+            pointBorderWidth: currentAdvisorFilter.has(a) ? 2 : 1,
+            pointHitRadius: 12, borderWidth: 2
+        }));
+        if (datasets.length === 0) datasets.push({ label:'Sin datos', data: new Array(24).fill(0), borderColor:'#888', fill:false, tension:0.3, pointRadius:0, borderWidth:1 });
+        let titulo = 'Transferencias por Asesor según la hora del día';
+        if (currentAdvisorFilter.size === 1) titulo = `Transferencias de "${Array.from(currentAdvisorFilter)[0]}" a lo largo del día`;
+        else if (currentAdvisorFilter.size > 1) titulo = `Transferencias de ${currentAdvisorFilter.size} asesores seleccionados a lo largo del día`;
+        advisorTransfersHourlyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Array.from({length:24},(_,i)=>`${i}:00`), datasets },
+            options: {
+                responsive: true, interaction: { mode: 'nearest', intersect: true },
+                onClick: (ev, els, chart) => {
+                    const pts = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                    if (pts.length === 0) return;
+                    const a = ord[pts[0].datasetIndex];
+                    if (!a) return;
+                    if (currentAdvisorFilter.has(a)) currentAdvisorFilter.delete(a); else currentAdvisorFilter.add(a);
+                    syncAdvisorSelectFromSet(); renderAdvisorTransfersTable();
+                    renderAdvisorTransfersHourlyChart(allAdvisorTransfers);
+                    renderAdvisorTransfersBarChart(allAdvisorTransfers);
+                },
+                plugins: {
+                    title: { display: true, text: titulo, color: tC },
+                    tooltip: { mode: 'nearest', intersect: true, callbacks: { afterBody: items => currentAdvisorFilter.has(ord[items[0].datasetIndex]) ? '✓ Asesor filtrado (clic para quitar)' : 'Clic para filtrar por este asesor' } },
+                    legend: { position: 'top', labels: { color: tC, boxWidth: 12, font: { size: 11 } } },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: tC }, ticks: { color: tC, maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    }
+    function downloadAdvisorTransfersExcel() {
+        const f = currentAdvisorFilter.size === 0 ? allAdvisorTransfers : allAdvisorTransfers.filter(t => currentAdvisorFilter.has(t.fromAdvisor));
+        if (!f.length) { alert('No hay datos.'); return; }
+        const data = f.map(t => ({
+            Fecha: t.fecha, Hora: t.hora>=0?t.hora+':00':'--',
+            Movil: t.movil, Texto: t.texto,
+            Asesor_que_transfiere: t.fromAdvisor, Supervisor_del_que_transfiere: t.fromSupervisor,
+            Asesor_que_recibe: t.toAdvisor, Supervisor_del_que_recibe: t.toSupervisor
+        }));
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "TransferenciasAsesores");
+        XLSX.writeFile(wb, "transferencias_asesores.xlsx");
+    }
+
+    // ============ FILTROS TABLA TRANSFERENCIAS ============
+    function populateTransferSkillFilter() {
+        const s = document.getElementById('transferSkillFilter');
+        s.innerHTML = '';
+        const c = {};
+        allTransfers.forEach(t => { if (!c[t.skill]) c[t.skill] = 0; c[t.skill]++; });
+        Object.keys(c).sort((a,b) => c[b]-c[a]).forEach(sk => {
+            const o = document.createElement('option'); o.value = sk; o.textContent = `${sk} (${c[sk]})`; s.appendChild(o);
+        });
+        syncTransferSelectFromSet();
+    }
+    function syncTransferSelectFromSet() {
+        const s = document.getElementById('transferSkillFilter');
+        Array.from(s.options).forEach(o => { o.selected = currentTransferSkillFilter.has(o.value); });
+    }
+    function renderTransfersTable() {
+        const tb = document.getElementById('transfersTableBody');
+        tb.innerHTML = '';
+        let filtered;
+        if (currentUniqueReincidenteFilter) {
+            filtered = applyURFilterIfActive(allTransfers);
+        } else {
+            filtered = currentTransferSkillFilter.size === 0
+                ? allTransfers
+                : allTransfers.filter(t => currentTransferSkillFilter.has(t.skill));
+            if (currentTransferHourFilter !== null) filtered = filtered.filter(t => t.hora === currentTransferHourFilter);
+        }
+        const badge = document.getElementById('totalTransfersBadge');
+        if (currentUniqueReincidenteFilter) {
+            const f = currentUniqueReincidenteFilter;
+            badge.textContent = `Total: ${filtered.length} — 🎯 ${f.label} @ ${f.hora}:00`;
+        } else {
+            badge.textContent = `Total de resultados: ${filtered.length}` + (currentTransferHourFilter !== null ? ` (Hora ${currentTransferHourFilter}:00)` : '');
+        }
+        if (filtered.length === 0) {
+            tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No se encontraron transferencias.</td></tr>';
+            return;
+        }
+        filtered.forEach(t => {
+            const tr = document.createElement('tr');
+            const tc = t.texto.length > 80 ? t.texto.substring(0,80)+'...' : t.texto;
+            tr.innerHTML = `
+                <td>${t.fecha}</td><td>${t.hora>=0?t.hora+':00':'--'}</td>
+                <td>${t.movil}</td>
+                <td class="text-truncate" style="max-width:320px;" title="${t.texto.replace(/"/g,'&quot;')}">${tc}</td>
+                <td><span class="badge bg-secondary">${t.skill}</span></td>`;
+            tb.appendChild(tr);
+        });
+    }
+    function renderTransfersBySkillChart(data) {
+        const cE = document.getElementById('transfersBySkillChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (transfersBySkillChartInstance) transfersBySkillChartInstance.destroy();
+        const dF = applyURFilterIfActive(data);
+        const c = {};
+        dF.forEach(t => { if (!c[t.skill]) c[t.skill] = 0; c[t.skill]++; });
+        let e = Object.entries(c).sort((a,b) => b[1]-a[1]);
+        if (e.length === 0) e = [['Sin datos', 0]];
+        const labels = e.map(([k])=>k), values = e.map(([,v])=>v), keys = e.map(([k])=>k);
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const bgs = keys.map(k => (currentTransferSkillFilter.size > 0 && !currentTransferSkillFilter.has(k)) ? hexToRgba(getSkillColor(k),0.25) : getSkillColor(k));
+        const bds = keys.map(k => currentTransferSkillFilter.has(k) ? '#000' : getSkillColor(k));
+        const bws = keys.map(k => currentTransferSkillFilter.has(k) ? 3 : 1);
+        const titulo = currentUniqueReincidenteFilter
+            ? `Total de transferencias por Skill — 🎯 ${currentUniqueReincidenteFilter.label} @ ${currentUniqueReincidenteFilter.hora}:00`
+            : 'Total de transferencias por Skill';
+        transfersBySkillChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label:'Transferencias', data: values, backgroundColor: bgs, borderColor: bds, borderWidth: bws, borderRadius: 6 }] },
+            options: {
+                indexAxis: 'y', responsive: true,
+                onClick: (ev, els) => {
+                    if (els.length > 0) {
+                        const k = keys[els[0].index];
+                        if (currentTransferSkillFilter.has(k)) currentTransferSkillFilter.delete(k); else currentTransferSkillFilter.add(k);
+                        currentUniqueReincidenteFilter = null;
+                        syncTransferSelectFromSet(); renderTransfersTable();
+                        renderTransfersHourlyChart(allTransfers);
+                        renderTransfersBySkillChart(allTransfers);
+                        renderTransfersUniqueReincidenteChart(allTransfers);
+                    }
+                },
+                plugins: {
+                    title: { display: true, text: titulo, color: tC },
+                    legend: { display: false },
+                    datalabels: { anchor:'end', align:'end', color: tC==='#f0f0f0'?'#fff':'#000', font:{weight:'bold',size:11}, formatter: v => v>0?v:'' },
+                    tooltip: { callbacks: { afterLabel: c2 => currentTransferSkillFilter.has(keys[c2.dataIndex]) ? '✓ Seleccionada' : 'Clic para seleccionar' } }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC } },
+                    y: { ticks: { color: tC, font: { size: 11 } }, grid: { display: false } }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+    function renderTransfersHourlyChart(data) {
+        const cE = document.getElementById('transfersHourlyChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (transfersHourlyChartInstance) transfersHourlyChartInstance.destroy();
+        let dF = applyURFilterIfActive(data);
+        if (!currentUniqueReincidenteFilter) {
+            dF = currentTransferSkillFilter.size === 0 ? data : data.filter(t => currentTransferSkillFilter.has(t.skill));
+        }
+        const sS = new Set(), sC = {};
+        dF.forEach(t => {
+            if (!sS.has(t.skill)) { sS.add(t.skill); sC[t.skill] = new Array(24).fill(0); }
+            if (t.hora >= 0 && t.hora < 24) sC[t.skill][t.hora]++;
+        });
+        const ord = Array.from(sS).sort((a,b) => sC[b].reduce((s,v)=>s+v,0) - sC[a].reduce((s,v)=>s+v,0));
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const datasets = ord.map(sk => ({
+            label: sk, data: sC[sk],
+            borderColor: getSkillColor(sk),
+            backgroundColor: hexToRgba(getSkillColor(sk), 0.15),
+            fill: currentTransferSkillFilter.size > 0,
+            tension: 0.3,
+            pointRadius: currentTransferSkillFilter.has(sk) ? 7 : (currentTransferSkillFilter.size > 0 ? 4 : 3),
+            pointBackgroundColor: currentTransferSkillFilter.has(sk) ? '#000' : getSkillColor(sk),
+            pointBorderColor: currentTransferSkillFilter.has(sk) ? '#fff' : getSkillColor(sk),
+            pointBorderWidth: currentTransferSkillFilter.has(sk) ? 2 : 1,
+            pointHitRadius: 12, borderWidth: 2
+        }));
+        if (datasets.length === 0) datasets.push({ label:'Sin datos', data: new Array(24).fill(0), borderColor:'#888', fill:false, tension:0.3, pointRadius:0, borderWidth:1 });
+        let titulo = 'Total de transferencias a cada Skill según la hora del día';
+        if (currentUniqueReincidenteFilter) {
+            titulo = `🎯 ${currentUniqueReincidenteFilter.label} @ ${currentUniqueReincidenteFilter.hora}:00`;
+        } else if (currentTransferSkillFilter.size === 1) {
+            titulo = `Transferencias a "${Array.from(currentTransferSkillFilter)[0]}" a lo largo del día`;
+        } else if (currentTransferSkillFilter.size > 1) {
+            titulo = `Transferencias a ${currentTransferSkillFilter.size} Skills seleccionadas a lo largo del día`;
+        }
+        transfersHourlyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Array.from({length:24},(_,i)=>`${i}:00`), datasets },
+            options: {
+                responsive: true, interaction: { mode: 'nearest', intersect: true },
+                onClick: (ev, els, chart) => {
+                    const pts = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                    if (pts.length === 0) return;
+                    const sk = ord[pts[0].datasetIndex];
+                    if (!sk) return;
+                    if (currentTransferSkillFilter.has(sk)) currentTransferSkillFilter.delete(sk); else currentTransferSkillFilter.add(sk);
+                    currentUniqueReincidenteFilter = null;
+                    syncTransferSelectFromSet(); renderTransfersTable();
+                    renderTransfersHourlyChart(allTransfers);
+                    renderTransfersBySkillChart(allTransfers);
+                    renderTransfersUniqueReincidenteChart(allTransfers);
+                },
+                plugins: {
+                    title: { display: true, text: titulo, color: tC },
+                    tooltip: { mode: 'nearest', intersect: true, callbacks: { afterBody: items => currentTransferSkillFilter.has(ord[items[0].datasetIndex]) ? '✓ Skill filtrada (clic para quitar)' : 'Clic para filtrar por esta Skill' } },
+                    legend: { position: 'top', labels: { color: tC, boxWidth: 12, font: { size: 11 } } },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: tC }, ticks: { color: tC, maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    }
+    function downloadTransfersExcel() {
+        let f;
+        if (currentUniqueReincidenteFilter) {
+            f = applyURFilterIfActive(allTransfers);
+        } else {
+            f = currentTransferSkillFilter.size === 0 ? allTransfers : allTransfers.filter(t => currentTransferSkillFilter.has(t.skill));
+            if (currentTransferHourFilter !== null) f = f.filter(t => t.hora === currentTransferHourFilter);
+        }
+        if (!f.length) { alert('No hay datos.'); return; }
+        const data = f.map(t => ({
+            Fecha: t.fecha, Hora: t.hora>=0?t.hora+':00':'--',
+            Movil: t.movil, Texto: t.texto, Skill: t.skill,
+            ClasificacionUR: t._ur ? (t._ur.tipo === 'unica' ? 'Única' : 'Reincidente') : ''
+        }));
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Transferencias");
+        XLSX.writeFile(wb, "transferencias.xlsx");
+    }
+
+    // ============ OPCIONES ELEGIDAS ============
+    function populateOpcionFilter() {
+        const s = document.getElementById('opcionCategoriaFilter');
+        s.innerHTML = '';
+        const c = {};
+        allBotOptions.forEach(o => { if (!c[o.opcionKey]) c[o.opcionKey] = 0; c[o.opcionKey]++; });
+        Object.keys(OPTION_LABELS).forEach(k => {
+            if (c[k] === undefined) return;
+            const o = document.createElement('option'); o.value = k; o.textContent = `${OPTION_LABELS[k]} (${c[k]})`; s.appendChild(o);
+        });
+        syncSelectFromSet();
+    }
+    function syncSelectFromSet() {
+        const s = document.getElementById('opcionCategoriaFilter');
+        Array.from(s.options).forEach(o => { o.selected = currentFilterBotOptions.has(o.value); });
+    }
+    function renderOpcionesTable() {
+        const tb = document.getElementById('opcionesTableBody');
+        tb.innerHTML = '';
+        const filtered = currentFilterBotOptions.size === 0 ? allBotOptions : allBotOptions.filter(o => currentFilterBotOptions.has(o.opcionKey));
+        document.getElementById('totalOpcionesBadge').textContent = `Total de resultados: ${filtered.length}`;
+        if (filtered.length === 0) { tb.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No se encontraron opciones.</td></tr>'; return; }
+        filtered.forEach(o => {
+            const sc = o.saludo.length > 60 ? o.saludo.substring(0,60)+'...' : o.saludo;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${o.fecha}</td><td>${o.hora>=0?o.hora+':00':'--'}</td>
+                <td>${o.movil}</td><td>${o.redSocial}</td>
+                <td class="text-truncate" style="max-width:280px;" title="${o.saludo.replace(/"/g,'&quot;')}">${sc}</td>
+                <td><span class="badge bg-secondary">${o.opcionTexto}</span></td>
+                <td><span class="badge bg-danger">${o.categoria}</span></td>`;
+            tb.appendChild(tr);
+        });
+    }
+    function renderBotOptionsChart(data) {
+        const cE = document.getElementById('botOptionsChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (botOptionsChartInstance) botOptionsChartInstance.destroy();
+        const c = {};
+        Object.keys(OPTION_LABELS).forEach(k => c[k] = 0);
+        data.forEach(r => { if (r.opcionKey && c.hasOwnProperty(r.opcionKey)) c[r.opcionKey]++; });
+        let e = Object.entries(c).filter(([k,v]) => v > 0);
+        if (e.length === 0) e = Object.entries(c);
+        e.sort((a,b) => b[1]-a[1]);
+        const labels = e.map(([k]) => OPTION_LABELS[k] || k), values = e.map(([,v]) => v), keys = e.map(([k]) => k);
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const bgs = keys.map(k => (currentFilterBotOptions.size > 0 && !currentFilterBotOptions.has(k)) ? hexToRgba(OPTION_COLORS[k]||'#888',0.25) : (OPTION_COLORS[k]||'#888'));
+        const bds = keys.map(k => currentFilterBotOptions.has(k) ? '#000' : (OPTION_COLORS[k]||'#888'));
+        const bws = keys.map(k => currentFilterBotOptions.has(k) ? 3 : 1);
+        botOptionsChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels, datasets: [{ label:'Selecciones', data: values, backgroundColor: bgs, borderColor: bds, borderWidth: bws, borderRadius: 6 }] },
+            options: {
+                indexAxis: 'y', responsive: true,
+                onClick: (ev, els) => {
+                    if (els.length > 0) {
+                        const k = keys[els[0].index];
+                        if (currentFilterBotOptions.has(k)) currentFilterBotOptions.delete(k); else currentFilterBotOptions.add(k);
+                        syncSelectFromSet(); renderOpcionesTable();
+                        renderBotOptionsHourlyChart(allBotOptions);
+                        renderBotOptionsChart(allBotOptions);
+                    }
+                },
+                plugins: {
+                    title: { display: true, text: 'Opciones seleccionadas tras inicio del BOT', color: tC },
+                    legend: { display: false },
+                    datalabels: { anchor:'end', align:'end', color: tC==='#f0f0f0'?'#fff':'#000', font:{weight:'bold',size:11}, formatter: v => v>0?v:'' },
+                    tooltip: { callbacks: { afterLabel: c2 => currentFilterBotOptions.has(keys[c2.dataIndex]) ? '✓ Seleccionada' : 'Clic para seleccionar' } }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC } },
+                    y: { ticks: { color: tC, font: { size: 11 } }, grid: { display: false } }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+    function renderBotOptionsHourlyChart(data) {
+        const cE = document.getElementById('botOptionsHourlyChart');
+        if (!cE) return;
+        const ctx = cE.getContext('2d');
+        if (botOptionsHourlyChartInstance) botOptionsHourlyChartInstance.destroy();
+        const dF = currentFilterBotOptions.size === 0 ? data : data.filter(o => currentFilterBotOptions.has(o.opcionKey));
+        const hD = {};
+        Object.keys(OPTION_LABELS).forEach(k => hD[k] = new Array(24).fill(0));
+        dF.forEach(r => { if (r.opcionKey && hD.hasOwnProperty(r.opcionKey) && r.hora >= 0 && r.hora < 24) hD[r.opcionKey][r.hora]++; });
+        let catA;
+        if (currentFilterBotOptions.size > 0) catA = Array.from(currentFilterBotOptions).filter(k => hD[k] && hD[k].some(v => v > 0));
+        else {
+            catA = Object.keys(OPTION_LABELS).filter(k => hD[k].some(v => v > 0));
+            catA.sort((a,b) => hD[b].reduce((s,v)=>s+v,0) - hD[a].reduce((s,v)=>s+v,0));
+        }
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const datasets = catA.map(k => ({
+            label: OPTION_LABELS[k], data: hD[k],
+            borderColor: OPTION_COLORS[k] || '#888',
+            backgroundColor: (OPTION_COLORS[k] || '#888') + '20',
+            fill: currentFilterBotOptions.size > 0,
+            tension: 0.3,
+            pointRadius: currentFilterBotOptions.has(k) ? 7 : (currentFilterBotOptions.size > 0 ? 4 : 3),
+            pointBackgroundColor: currentFilterBotOptions.has(k) ? '#000' : (OPTION_COLORS[k]||'#888'),
+            pointBorderColor: currentFilterBotOptions.has(k) ? '#fff' : (OPTION_COLORS[k]||'#888'),
+            pointBorderWidth: currentFilterBotOptions.has(k) ? 2 : 1,
+            pointHitRadius: 12, borderWidth: 2
+        }));
+        if (datasets.length === 0) datasets.push({ label:'Sin datos', data: new Array(24).fill(0), borderColor:'#888', fill:false, tension:0.3, pointRadius:0, borderWidth:1 });
+        let titulo = 'Casos por categoría a lo largo del día';
+        if (currentFilterBotOptions.size === 1) titulo = `Casos de "${OPTION_LABELS[Array.from(currentFilterBotOptions)[0]]}" a lo largo del día`;
+        else if (currentFilterBotOptions.size > 1) titulo = `Casos de ${currentFilterBotOptions.size} categorías seleccionadas a lo largo del día`;
+        botOptionsHourlyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Array.from({length:24},(_,i)=>`${i}:00`), datasets },
+            options: {
+                responsive: true, interaction: { mode: 'nearest', intersect: true },
+                onClick: (ev, els, chart) => {
+                    const pts = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                    if (pts.length === 0) return;
+                    const k = catA[pts[0].datasetIndex];
+                    if (!k) return;
+                    if (currentFilterBotOptions.has(k)) currentFilterBotOptions.delete(k); else currentFilterBotOptions.add(k);
+                    syncSelectFromSet(); renderOpcionesTable();
+                    renderBotOptionsHourlyChart(allBotOptions);
+                    renderBotOptionsChart(allBotOptions);
+                },
+               plugins: {
+                    title: { display: true, text: titulo, color: tC },
+                    tooltip: { mode: 'nearest', intersect: true, callbacks: { afterBody: items => currentFilterBotOptions.has(catA[items[0].datasetIndex]) ? '✓ Categoría filtrada (clic para quitar)' : 'Clic para filtrar por esta categoría' } },
+                    legend: { position: 'top', labels: { color: tC, boxWidth: 12, font: { size: 11 } } },
+                    datalabels: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: tC }, ticks: { color: tC, maxRotation: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    }
+    function downloadOpcionesExcel() {
+        const f = currentFilterBotOptions.size === 0 ? allBotOptions : allBotOptions.filter(o => currentFilterBotOptions.has(o.opcionKey));
+        if (!f.length) { alert('No hay datos.'); return; }
+        const data = f.map(o => ({
+            Fecha: o.fecha, Hora: o.hora>=0?o.hora+':00':'--',
+            Movil: o.movil, RedSocial: o.redSocial,
+            SaludoBOT: o.saludo, Opcion: o.opcionTexto, Categoria: o.categoria
+        }));
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "OpcionesElegidas");
+        XLSX.writeFile(wb, "opciones_elegidas.xlsx");
+    }
+
+    // ============ DASHBOARD GENERAL ============
+    function renderAllCharts() {
+        const fD = getFilteredResults();
+        const tS = {}, eS = {}, toS = {}, aB = {}, aA = {}, aAF = {};
+        const duiIlegible = {}, enProceso = {}, suspendido = {};
+        CATEGORIES.forEach(c => {
+            tS[c.category]=0; eS[c.category]=0; toS[c.category]=0;
+            aB[c.category]=0; aA[c.category]=0; aAF[c.category]=0;
+            duiIlegible[c.category]=0; enProceso[c.category]=0; suspendido[c.category]=0;
+        });
+        let totalAF = 0;
+        fD.forEach(r => { if (r.tipoActivacion === 'asesor' && !r.esActivaChip) totalAF += r.effectiveByAsesorCount || 0; });
+        aAF["Activa tu Chip"] = totalAF;
+        fD.forEach(r => {
+            r.categoria.split(' / ').forEach(c => {
+                if (tS.hasOwnProperty(c)) {
+                    tS[c]++;
+                    if (r.error) eS[c]++;
+                    if (r.timeOut) toS[c]++;
+                    if (c === "Activa tu Chip") {
+                        if (r.esActivaChip) {
+                            aB[c] += r.effectiveByBotCount||0; aA[c] += r.effectiveByAsesorCount||0;
+                            if (r.hasDuiIlegible) duiIlegible[c]++;
+                        } else aAF[c] += r.effectiveByAsesorCount||0;
+                    }
+                    if (c === "Suspensión por robo") {
+                        if (r.hasSuspensionProceso) enProceso[c]++;
+                        if (r.hasSuspendido) suspendido[c]++;
+                    }
+                }
+            });
+        });
+        renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido);
+        renderErrorsHourlyChart(fD);
+        renderHourlyCharts(fD);
+    }
+    function renderErrorsHourlyChart(data) {
+        const cv = document.getElementById('errorsHourlyChart');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        if (errorsHourlyChartInstance) errorsHourlyChartInstance.destroy();
+        const eBH = new Array(24).fill(0);
+        data.forEach(r => { if (r.error && r.hora >= 0 && r.hora < 24) eBH[r.hora]++; });
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const isF = (currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY && currentFilterHour !== null);
+        const pR = eBH.map((_,i) => (isF && currentFilterHour === i) ? 8 : 3);
+        const pC = eBH.map((_,i) => (isF && currentFilterHour === i) ? '#000' : 'rgba(238,35,35,1)');
+        const pBC = eBH.map((_,i) => (isF && currentFilterHour === i) ? '#FFF5F5' : 'rgba(238,35,35,1)');
+        let titulo = 'Errores encontrados por hora';
+        if (isF) titulo = `Errores en la hora ${currentFilterHour}:00 (filtro activo)`;
+        errorsHourlyChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: Array.from({length:24},(_,i)=>`${i}:00`), datasets: [{ label:'Errores', data: eBH, borderColor:'rgba(238,35,35,1)', backgroundColor:'rgba(238,35,35,0.15)', fill:true, tension:0.3, pointRadius:pR, pointBackgroundColor:pC, pointBorderColor:pBC, pointBorderWidth:2, pointHitRadius:12, borderWidth:2 }] },
+            options: {
+                responsive: true,
+                onClick: (ev, els, chart) => {
+                    const pts = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                    if (pts.length === 0) return;
+                    const h = pts[0].index;
+                    if (currentFilterHour === h && currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY) { currentFilterHour=null; currentFilterHourSeries=null; currentFilterHourCase=null; }
+                    else {
+                        currentFilterCategory=null; currentFilterError=null; currentFilterActivation=null; currentFilterTimeOut=null;
+                        currentFilterHour = h; currentFilterHourSeries = 'error'; currentFilterHourCase = FILTER_CASE_ERRORS_HOURLY;
+                    }
+                    updateFilterIndicator(); updateTable(); renderAllCharts();
+                },
+                plugins: {
+                    title: { display: true, text: titulo, color: tC },
+                    tooltip: { mode: 'nearest', intersect: true, callbacks: { afterLabel: c2 => (currentFilterHour === c2.dataIndex && currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY) ? '✓ Filtro activo (clic para quitar)' : 'Clic para filtrar por esta hora' } },
+                    legend: { position: 'top', labels: { color: tC } },
+                    datalabels: { anchor:'end', align:'end', color: tC==='#f0f0f0'?'#fff':'#000', font:{weight:'bold',size:10}, formatter: v => v>0?v:'' }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: tC }, ticks: { color: tC, maxRotation: 0 }, grid: { display: false } }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+    function renderHourlyCharts(data) {
+        renderHourlyChart('hourlyChartChip', 'Activa tu Chip', data, ['total','error','timeout','bot','asesor','asesor_fuera','dui_ilegible']);
+        renderHourlyChart('hourlyChartSoporte', 'Soporte Hogar', data.filter(r => r.categoria.includes('Soporte Hogar')), ['total','error','timeout']);
+        renderHourlyChart('hourlyChartFactura', 'Consulta de factura', data.filter(r => r.categoria.includes('Consulta de factura')), ['total','error','timeout']);
+        renderHourlyChart('hourlyChartConsumo', 'Consumo móvil', data.filter(r => r.categoria.includes('Consumo móvil')), ['total','error','timeout']);
+        renderHourlyChart('hourlyChartSuspension', 'Suspensión por robo', data.filter(r => r.categoria.includes('Suspensión por robo')), ['total','error','timeout','en_proceso','suspendido']);
+    }
+    function getChartTextColor() { return document.body.classList.contains('dark') ? '#f0f0f0' : '#333'; }
+    function getChartGridColor() { return '#FFF5F5'; }
+    function renderHourlyChart(canvasId, caseName, results, seriesArray) {
+        const cv = document.getElementById(canvasId);
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        if (hourlyCharts[canvasId]) hourlyCharts[canvasId].destroy();
+        const hours = Array.from({length:24},(_,i)=>i);
+        const tBH = new Array(24).fill(0), eBH = new Array(24).fill(0), toBH = new Array(24).fill(0);
+        const bBH = new Array(24).fill(0), aBH = new Array(24).fill(0), afBH = new Array(24).fill(0);
+        const duiBH = new Array(24).fill(0);
+        const procesoBH = new Array(24).fill(0);
+        const suspendidoBH = new Array(24).fill(0);
+        results.forEach(r => {
+            const h = r.hora;
+            if (h >= 0 && h < 24) {
+                if (caseName === 'Activa tu Chip') {
+                    if (r.esActivaChip) {
+                        tBH[h]++; if (r.error) eBH[h]++; if (r.timeOut) toBH[h]++;
+                        bBH[h] += r.effectiveByBotCount || 0; aBH[h] += r.effectiveByAsesorCount || 0;
+                        if (r.hasDuiIlegible) duiBH[h]++;
+                    } else afBH[h] += r.effectiveByAsesorCount || 0;
+                } else if (caseName === 'Suspensión por robo') {
+                    tBH[h]++; if (r.error) eBH[h]++; if (r.timeOut) toBH[h]++;
+                    if (r.hasSuspensionProceso) procesoBH[h]++;
+                    if (r.hasSuspendido) suspendidoBH[h]++;
+                } else {
+                    tBH[h]++; if (r.error) eBH[h]++; if (r.timeOut) toBH[h]++;
+                }
+            }
+        });
+        const isF = (currentFilterHourCase === caseName && currentFilterHour !== null);
+        const pR = hours.map(h => (isF && currentFilterHour === h) ? 8 : 3);
+        const pBC = hours.map(h => (isF && currentFilterHour === h) ? '#000' : 'rgba(0,0,0,0.3)');
+        const pBW = hours.map(h => (isF && currentFilterHour === h) ? 3 : 1);
+        const datasets = [];
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const mk = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color.replace('1)','0.1)'), fill: true, tension: 0.3, pointRadius: pR, pointBackgroundColor: color, pointBorderColor: pBC, pointBorderWidth: pBW, pointHitRadius: 12 });
+        if (seriesArray.includes('total')) datasets.push(mk('Total de Casos', tBH, 'rgba(144,238,144,1)'));
+        if (seriesArray.includes('error')) datasets.push(mk('Casos con Error', eBH, 'rgba(238,35,35,1)'));
+        if (seriesArray.includes('timeout')) datasets.push(mk('Time Out', toBH, 'rgba(255,165,0,1)'));
+        if (seriesArray.includes('bot')) datasets.push(mk('Activaciones BOT', bBH, 'rgba(54,162,235,1)'));
+        if (seriesArray.includes('asesor')) datasets.push(mk('Activación Asesor', aBH, 'rgba(255,159,64,1)'));
+        if (seriesArray.includes('asesor_fuera')) datasets.push(mk('Activación Asesor (Fuera)', afBH, 'rgba(153,102,255,1)'));
+        if (seriesArray.includes('dui_ilegible')) datasets.push(mk('DUI ilegible', duiBH, 'rgba(199,21,133,1)'));
+        if (seriesArray.includes('en_proceso')) datasets.push(mk('En proceso', procesoBH, 'rgba(255,193,7,1)'));
+        if (seriesArray.includes('suspendido')) datasets.push(mk('Suspendido', suspendidoBH, 'rgba(40,167,69,1)'));
+        hourlyCharts[canvasId] = new Chart(ctx, {
+            type: 'line',
+            data: { labels: hours.map(h => `${h}:00`), datasets },
+            options: {
+                responsive: true,
+                interaction: { mode: 'nearest', intersect: true },
+                onClick: (ev, els, chart) => {
+                    const pts = chart.getElementsAtEventForMode(ev, 'nearest', { intersect: true }, true);
+                    if (pts.length === 0) return;
+                    const h = pts[0].index, sT = seriesArray[pts[0].datasetIndex];
+                    currentFilterCategory=null; currentFilterError=null; currentFilterActivation=null; currentFilterTimeOut=null;
+                    currentFilterHour = h; currentFilterHourSeries = sT; currentFilterHourCase = caseName;
+                    updateFilterIndicator(); updateTable(); renderAllCharts();
+                },
+                plugins: {
+                    title: { display: true, text: `${caseName} - Distribución por hora`, color: tC },
+                    tooltip: { mode: 'nearest', intersect: true },
+                    legend: { position: 'top', labels: { color: tC } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { title: { display: true, text: 'Hora del día', color: tC }, ticks: { color: tC }, grid: { display: false } }
+                }
+            }
+        });
+    }
+    function renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido) {
+        const ctx = document.getElementById('myChart').getContext('2d');
+        if (myChart) myChart.destroy();
+        const cats = Object.keys(tS);
+        const totals = cats.map(c => tS[c]), errors = cats.map(c => eS[c]), touts = cats.map(c => toS[c]);
+        const bots = cats.map(c => c === "Activa tu Chip" ? aB[c] : null);
+        const ase = cats.map(c => c === "Activa tu Chip" ? aA[c] : null);
+        const afu = cats.map(c => c === "Activa tu Chip" ? aAF[c] : null);
+        const dui = cats.map(c => c === "Activa tu Chip" ? duiIlegible[c] : null);
+        const proc = cats.map(c => c === "Suspensión por robo" ? enProceso[c] : null);
+        const susp = cats.map(c => c === "Suspensión por robo" ? suspendido[c] : null);
+        const tC = getChartTextColor(), gC = getChartGridColor();
+        const c3D = (color) => {
+            const c = document.createElement('canvas').getContext('2d');
+            const g = c.createLinearGradient(0, 0, 0, 200);
+            g.addColorStop(0, color.replace('0.7','0.9'));
+            g.addColorStop(1, color.replace('0.7','0.5'));
+            return g;
+        };
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: cats,
+                datasets: [
+                    { label:'Total de Casos', data: totals, backgroundColor: c3D('rgba(144,238,144,0.9)'), borderColor:'rgba(144,238,144,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Casos con Error', data: errors, backgroundColor: c3D('rgba(238,35,35,0.9)'), borderColor:'rgba(238,35,35,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Time Out', data: touts, backgroundColor: c3D('rgba(255,165,0,0.9)'), borderColor:'rgba(255,165,0,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Activaciones BOT', data: bots, backgroundColor: c3D('rgba(54,162,235,0.9)'), borderColor:'rgba(54,162,235,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Activación Asesor', data: ase, backgroundColor: c3D('rgba(255,159,64,0.9)'), borderColor:'rgba(255,159,64,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Activación Asesor (Fuera)', data: afu, backgroundColor: c3D('rgba(153,102,255,0.9)'), borderColor:'rgba(153,102,255,1)', borderWidth:1, borderRadius:6 },
+                    { label:'DUI ilegible', data: dui, backgroundColor: c3D('rgba(199,21,133,0.9)'), borderColor:'rgba(199,21,133,1)', borderWidth:1, borderRadius:6 },
+                    { label:'En proceso', data: proc, backgroundColor: c3D('rgba(255,193,7,0.9)'), borderColor:'rgba(255,193,7,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Suspendido', data: susp, backgroundColor: c3D('rgba(40,167,69,0.9)'), borderColor:'rgba(40,167,69,1)', borderWidth:1, borderRadius:6 }
+                ]
+            },
+            options: {
+                responsive: true,
+                onClick: (ev, els, chart) => {
+                    if (!els.length) return;
+                    const el = els[0], dI = el.datasetIndex, cat = chart.data.labels[el.index];
+                    const val = chart.data.datasets[dI].data[el.index];
+                    if (val === null) return;
+                    if (dI === 0) { currentFilterCategory=cat; currentFilterError=null; currentFilterActivation=null; currentFilterTimeOut=null; }
+                    else if (dI === 1) { currentFilterCategory=cat; currentFilterError=true; currentFilterActivation=null; currentFilterTimeOut=null; }
+                    else if (dI === 2) { currentFilterCategory=cat; currentFilterError=null; currentFilterActivation=null; currentFilterTimeOut=true; }
+                    else if (dI === 3) { currentFilterCategory="Activa tu Chip"; currentFilterError=null; currentFilterActivation='bot'; currentFilterTimeOut=null; }
+                    else if (dI === 4) { currentFilterCategory="Activa tu Chip"; currentFilterError=null; currentFilterActivation='asesor'; currentFilterTimeOut=null; }
+                    else if (dI === 5) { currentFilterCategory=null; currentFilterError=null; currentFilterActivation='asesor_fuera'; currentFilterTimeOut=null; }
+                    else if (dI === 6) { currentFilterCategory="Activa tu Chip"; currentFilterError=null; currentFilterActivation='dui_ilegible'; currentFilterTimeOut=null; }
+                    else if (dI === 7) { currentFilterCategory="Suspensión por robo"; currentFilterError=null; currentFilterActivation='en_proceso'; currentFilterTimeOut=null; }
+                    else if (dI === 8) { currentFilterCategory="Suspensión por robo"; currentFilterError=null; currentFilterActivation='suspendido'; currentFilterTimeOut=null; }
+                    currentFilterHour=null; currentFilterHourSeries=null; currentFilterHourCase=null;
+                    updateFilterIndicator(); updateTable(); renderAllCharts();
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0, color: tC }, grid: { color: gC, borderDash: [4,4] } },
+                    x: { ticks: { color: tC }, grid: { display: false } }
+                },
+                plugins: {
+                    legend: { labels: { color: tC } },
+                    datalabels: { anchor:'end', align:'end', color: tC==='#f0f0f0'?'#fff':'#000', font:{weight:'bold',size:12}, formatter: v => v !== null ? v : '' }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+    }
+    function getFilteredResults() {
+        let f = allResults;
+        if (currentFilterRedSocial) f = f.filter(r => r.redSocial === currentFilterRedSocial);
+        if (currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY && currentFilterHour !== null) return f.filter(r => r.hora === currentFilterHour && r.error === true);
+        if (currentFilterHour !== null && currentFilterHourSeries !== null && currentFilterHourCase !== null) {
+            f = f.filter(r => {
+                const rC = r.categoria.split(' / ').map(s => s.trim());
+                if (currentFilterHourCase === 'Activa tu Chip') {
+                    if (currentFilterHourSeries === 'asesor_fuera') return !r.esActivaChip && r.hora === currentFilterHour;
+                    return r.esActivaChip && r.hora === currentFilterHour;
+                }
+                return rC.includes(currentFilterHourCase) && r.hora === currentFilterHour;
+            });
+            if (currentFilterHourSeries === 'error') f = f.filter(r => r.error === true);
+            else if (currentFilterHourSeries === 'timeout') f = f.filter(r => r.timeOut === true);
+            else if (currentFilterHourSeries === 'bot') f = f.filter(r => r.tipoActivacion === 'bot');
+            else if (currentFilterHourSeries === 'asesor') f = f.filter(r => r.tipoActivacion === 'asesor' && r.esActivaChip);
+            else if (currentFilterHourSeries === 'asesor_fuera') f = f.filter(r => r.tipoActivacion === 'asesor' && !r.esActivaChip);
+            else if (currentFilterHourSeries === 'dui_ilegible') f = f.filter(r => r.hasDuiIlegible === true);
+            else if (currentFilterHourSeries === 'en_proceso') f = f.filter(r => r.hasSuspensionProceso === true);
+            else if (currentFilterHourSeries === 'suspendido') f = f.filter(r => r.hasSuspendido === true);
+            return f;
+        }
+        if (currentFilterCategory) f = f.filter(r => r.categoria.split(' / ').map(s => s.trim()).includes(currentFilterCategory));
+        if (currentFilterError !== null) f = f.filter(r => r.error === currentFilterError);
+        if (currentFilterActivation) {
+            f = f.filter(r => {
+                if (currentFilterActivation === 'bot') return r.tipoActivacion === 'bot';
+                if (currentFilterActivation === 'asesor') return r.tipoActivacion === 'asesor' && r.esActivaChip;
+                if (currentFilterActivation === 'asesor_fuera') return r.tipoActivacion === 'asesor' && !r.esActivaChip;
+                if (currentFilterActivation === 'dui_ilegible') return r.hasDuiIlegible === true;
+                if (currentFilterActivation === 'en_proceso') return r.hasSuspensionProceso === true;
+                if (currentFilterActivation === 'suspendido') return r.hasSuspendido === true;
+                return false;
+            });
+        }
+        if (currentFilterTimeOut !== null) f = f.filter(r => r.timeOut === currentFilterTimeOut);
+        return f;
+    }
+    function updateTable() {
+        const f = getFilteredResults();
+        const tb = document.getElementById('resultTableBody');
+        tb.innerHTML = '';
+        if (f.length === 0) {
+            tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No se encontraron conversaciones.</td></tr>';
+            document.getElementById('downloadBtn').disabled = true;
+        } else {
+            document.getElementById('downloadBtn').disabled = false;
+            f.slice(0, 5).forEach(row => {
+                let tA = row.texto;
+                if (currentFilterCategory && row.textosPorCategoria[currentFilterCategory]) tA = row.textosPorCategoria[currentFilterCategory];
+                else if (currentFilterActivation === 'asesor_fuera' && row.textosPorCategoria['Sin categoría']) tA = row.textosPorCategoria['Sin categoría'];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.fecha}</td><td>${row.hora>=0?row.hora+':00':'--'}</td>
+                    <td>${row.movil}</td><td>${row.redSocial}</td>
+                    <td><span class="badge bg-danger">${row.categoria}</span></td>
+                    <td class="text-truncate" style="max-width:300px;" title="${tA.replace(/"/g,'&quot;')}">${tA}</td>
+                    <td>${row.error?'⚠️':'✅'}</td><td>${row.timeOut?'⏰':'✅'}</td>`;
+                tb.appendChild(tr);
+            });
+        }
+    }
+    function updateFilterIndicator() {
+        const ind = document.getElementById('filterIndicator');
+        const btn = document.getElementById('clearFilterBtn');
+        if (currentFilterCategory || currentFilterError !== null || currentFilterActivation || currentFilterTimeOut !== null || currentFilterHour !== null || currentFilterRedSocial) {
+            const parts = [];
+            if (currentFilterRedSocial) parts.push(`Red Social = ${currentFilterRedSocial}`);
+            if (currentFilterHour !== null && currentFilterHourSeries !== null && currentFilterHourCase !== null) {
+                if (currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY) parts.push(`Errores en la hora = ${currentFilterHour}:00`);
+                else {
+                    const sN = { total:'Total', error:'Error', timeout:'Time Out', bot:'Activaciones BOT', asesor:'Activación Asesor', asesor_fuera:'Activación Asesor (Fuera)', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido' };
+                    parts.push(`Hora = ${currentFilterHour}:00, Serie = ${sN[currentFilterHourSeries] || currentFilterHourSeries}, Categoría = ${currentFilterHourCase}`);
+                }
+            } else {
+                if (currentFilterCategory) parts.push(`Categoría = ${currentFilterCategory}`);
+                if (currentFilterError !== null) parts.push(`Error = ${currentFilterError?'Sí':'No'}`);
+                if (currentFilterActivation) {
+                    const aN = { bot:'BOT', asesor:'Asesor', asesor_fuera:'Asesor Fuera', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido' };
+                    parts.push(`Activación = ${aN[currentFilterActivation] || currentFilterActivation}`);
+                }
+                if (currentFilterTimeOut !== null) parts.push(`TimeOut = ${currentFilterTimeOut?'Sí':'No'}`);
+            }
+            ind.textContent = 'Filtro: ' + parts.join(', ');
+            ind.style.display = 'block';
+            btn.disabled = false;
+        } else { ind.style.display = 'none'; btn.disabled = true; }
+    }
+    function clearFilter() {
+        currentFilterCategory=null; currentFilterError=null; currentFilterActivation=null;
+        currentFilterTimeOut=null; currentFilterHour=null; currentFilterHourSeries=null; currentFilterHourCase=null;
+        currentFilterRedSocial = '';
+        document.getElementById('redSocialFilter').value = '';
+        updateFilterIndicator(); updateTable(); renderAllCharts();
+    }
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+        const f = getFilteredResults();
+        if (!f.length) { alert('No hay datos.'); return; }
+        const data = f.map(row => {
+            let tA = row.texto;
+            if (currentFilterCategory && row.textosPorCategoria[currentFilterCategory]) tA = row.textosPorCategoria[currentFilterCategory];
+            else if (currentFilterActivation === 'asesor_fuera' && row.textosPorCategoria['Sin categoría']) tA = row.textosPorCategoria['Sin categoría'];
+            return {
+                Fecha: row.fecha, Hora: row.hora>=0?row.hora+':00':'--',
+                Móvil: row.movil, RedSocial: row.redSocial, Categoría: row.categoria,
+                Texto: tA, Error: row.error?'Sí':'No', TimeOut: row.timeOut?'Sí':'No'
+            };
+        });
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Resultados");
+        XLSX.writeFile(wb, "resultados_conversaciones.xlsx");
+    });
+</script>
+
+<script>
+/* Puente de carga del portal: no modifica la lógica de análisis existente. */
+(function(){
+ const targetId='csvFileInput';
+ window.addEventListener('message',function(event){
+  const m=event.data;
+  if(!m || m.type!=='CLARO_PORTAL_FILES' || m.target!=='bot')return;
+  const input=document.getElementById(targetId);
+  if(!input)return;
+  try{
+   const dt=new DataTransfer();
+   for(const f of m.files||[])dt.items.add(f);
+   if(!dt.files.length)return;
+   input.files=dt.files;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   event.source.postMessage({type:'CLARO_PORTAL_ACK',target:'bot',count:dt.files.length},'*');
+  }catch(e){event.source.postMessage({type:'CLARO_PORTAL_ERROR',target:'bot',message:e.message},'*');}
+ });
+ window.parent.postMessage({type:'CLARO_PORTAL_READY',target:'bot'},'*');
+})();
+</script>
+</body>
+</html>
