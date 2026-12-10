@@ -1461,6 +1461,7 @@ function procesarArchivos(files) {
         extractAvailableDates();
         filteredData = data;
         renderTable(data);
+        actualizarPendientesDesdeFilas(data);
         document.getElementById('loadingSpinner').style.display = 'none';
         document.getElementById('loadingOverlay').style.display = 'none';
         document.getElementById('progressContainer').style.display = 'none';
@@ -2052,6 +2053,45 @@ function descargarReporteAgentes() {
     XLSX.writeFile(wb, "Reporte_Agentes_Pendientes.xlsx");
 }
 
+// Reutiliza la misma sábana de Chats en Buscador y Pendientes.
+// Conserva el filtrado SAC y las reglas de casos existentes.
+function actualizarPendientesDesdeFilas(filas) {
+            pendientesData = filas.map(row => {
+                const texto = (row.Texto || "").toLowerCase();
+                const asesorReconocido = extraerAsesorReconocido(row.Texto);
+                const licencia = buscarLicenciaAsesor(asesorReconocido);
+                return { Fecha: row.Fecha, Agente: row.Agente, Movil: row.Movil, Texto: row.Texto, AsesorReconocido: asesorReconocido, Supervisor: licencia.Supervisor || "", Site: licencia.Site || "", Area: licencia.Area || "" };
+            }).filter(row => {
+                if (!row.Texto || !/caso marcado pendiente|cierra caso agente/i.test(row.Texto)) return false;
+                return (row.Area || "").trim().toUpperCase() === "SAC";
+            }).sort((a, b) => (a.Movil || "").localeCompare(b.Movil || "", undefined, { numeric: true }));
+            
+            pendientesResultados = [...pendientesData];
+            const fechasUnicas = new Set();
+            pendientesData.forEach(row => {
+                const fechaTexto = (row.Fecha || "").split(" ")[0];
+                if (fechaTexto) fechasUnicas.add(fechaTexto);
+            });
+            fechasDisponiblesPendientes = Array.from(fechasUnicas).map(fecha => {
+                const partes = fecha.trim().split("/");
+                if (partes.length !== 3) return null;
+                const dia = parseInt(partes[0], 10), mes = parseInt(partes[1], 10), anio = parseInt(partes[2], 10);
+                if (isNaN(dia) || isNaN(mes) || isNaN(anio)) return null;
+                return new Date(anio, mes - 1, dia);
+            }).filter(f => f instanceof Date && !isNaN(f));
+            
+            if (document.getElementById("fechaInicioPendienteFiltro")?._flatpickr) { document.getElementById("fechaInicioPendienteFiltro")._flatpickr.destroy(); }
+            flatpickr("#fechaInicioPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+            if (document.getElementById("fechaFinPendienteFiltro")?._flatpickr) { document.getElementById("fechaFinPendienteFiltro")._flatpickr.destroy(); }
+            flatpickr("#fechaFinPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
+            
+            renderPendientesTable();
+            generarGraficoPendientesPorHora(pendientesResultados);
+            generarGraficoTopAsesoresPendientes(pendientesResultados);
+    document.getElementById("estadoPendientes").textContent =
+        "✅ Datos disponibles: " + pendientesResultados.length + " registros de Pendientes";
+}
+
 // ===== EVENTO PARA CARGAR ARCHIVOS DE PENDIENTES =====
 window.addEventListener("load", function() {
     const inputPendientes = document.getElementById("pendientesFileInput");
@@ -2084,38 +2124,7 @@ window.addEventListener("load", function() {
         }
         Promise.all(promises).then(data => {
             document.getElementById("estadoPendientes").innerHTML = "✅ Registros cargados";
-            pendientesData = data.flat().map(row => {
-                const texto = (row.Texto || "").toLowerCase();
-                const asesorReconocido = extraerAsesorReconocido(row.Texto);
-                const licencia = buscarLicenciaAsesor(asesorReconocido);
-                return { Fecha: row.Fecha, Agente: row.Agente, Movil: row.Movil, Texto: row.Texto, AsesorReconocido: asesorReconocido, Supervisor: licencia.Supervisor || "", Site: licencia.Site || "", Area: licencia.Area || "" };
-            }).filter(row => {
-                if (!row.Texto || !/caso marcado pendiente|cierra caso agente/i.test(row.Texto)) return false;
-                return (row.Area || "").trim().toUpperCase() === "SAC";
-            }).sort((a, b) => (a.Movil || "").localeCompare(b.Movil || "", undefined, { numeric: true }));
-            
-            pendientesResultados = [...pendientesData];
-            const fechasUnicas = new Set();
-            pendientesData.forEach(row => {
-                const fechaTexto = (row.Fecha || "").split(" ")[0];
-                if (fechaTexto) fechasUnicas.add(fechaTexto);
-            });
-            fechasDisponiblesPendientes = Array.from(fechasUnicas).map(fecha => {
-                const partes = fecha.trim().split("/");
-                if (partes.length !== 3) return null;
-                const dia = parseInt(partes[0], 10), mes = parseInt(partes[1], 10), anio = parseInt(partes[2], 10);
-                if (isNaN(dia) || isNaN(mes) || isNaN(anio)) return null;
-                return new Date(anio, mes - 1, dia);
-            }).filter(f => f instanceof Date && !isNaN(f));
-            
-            if (document.getElementById("fechaInicioPendienteFiltro")?._flatpickr) { document.getElementById("fechaInicioPendienteFiltro")._flatpickr.destroy(); }
-            flatpickr("#fechaInicioPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
-            if (document.getElementById("fechaFinPendienteFiltro")?._flatpickr) { document.getElementById("fechaFinPendienteFiltro")._flatpickr.destroy(); }
-            flatpickr("#fechaFinPendienteFiltro", { locale: "es", dateFormat: "d/m/Y", enable: fechasDisponiblesPendientes });
-            
-            renderPendientesTable();
-            generarGraficoPendientesPorHora(pendientesResultados);
-            generarGraficoTopAsesoresPendientes(pendientesResultados);
+            actualizarPendientesDesdeFilas(data.flat());
             document.getElementById("loadingSpinner").style.display = "none";
             document.getElementById("loadingOverlay").style.display = "none";
         }).catch(error => {
