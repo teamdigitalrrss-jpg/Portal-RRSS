@@ -2,14 +2,27 @@
 :root{font-family:'Segoe UI',Arial,sans-serif;color:#192332;background:#f0f1f3}*{box-sizing:border-box}body{margin:0}.top{background:white;border-bottom:3px solid #e32636;padding:12px 24px;display:flex;align-items:center;gap:18px;box-shadow:0 2px 12px #1622300b}.top img{height:45px;max-width:145px;object-fit:contain}.divider{height:38px;border-left:1px solid #dce1e6}.top h1{font-size:21px;margin:0}.top small{font-size:11px;letter-spacing:.5px;color:#697586}.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 76px)}aside{background:#fff;border-right:1px solid #dce1e6;padding:22px 12px}aside h3{font-size:11px;letter-spacing:1px;color:#697586;padding:0 12px}.navitem{width:100%;border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:8px;color:#354253;font-weight:650;cursor:pointer;margin:3px 0}.navitem:hover,.navitem.active{background:#fff1f2;color:#be1e2d}.navitem.active{border-left:3px solid #e32636}.dot{height:9px;width:9px;border-radius:50%;background:#e32636;flex:none}main{min-width:0;padding:22px}.panel{background:#fff;border:1px solid #e1e4e8;border-radius:12px;box-shadow:0 4px 16px #16223013;padding:22px;margin-bottom:18px}.panel h2{margin:0 0 8px;font-size:22px}.muted{color:#697586;font-size:13px}.upload{border:1px dashed #d8a0a7;background:#fffafa;border-radius:10px;padding:20px;margin-top:18px}.upload strong{display:block;font-size:14px;margin-bottom:7px}.upload input{max-width:100%;font-size:13px}.filelist{display:grid;gap:8px;margin-top:14px}.fileitem{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid #e1e4e8;border-radius:8px;padding:10px 12px;font-size:13px}.fileitem span{flex:1;min-width:160px;overflow-wrap:anywhere}.fileitem select{max-width:100%;border:1px solid #dce1e6;border-radius:7px;padding:8px;background:white;color:#192332}.btn{border:1px solid #e32636;border-radius:8px;background:#e32636;color:#fff;padding:11px 18px;font-weight:700;cursor:pointer}.btn:hover{background:#be1e2d}.secondary{background:#fff;color:#be1e2d;border-color:#e9b4b9}.secondary:hover{background:#fff1f2}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.status{font-size:13px;color:#536174}.status.good{color:#167045}.viewer{display:none;background:#fff;border:1px solid #e1e4e8;border-radius:12px;overflow:hidden}.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid #e1e4e8}.viewer-head h2{margin:0;font-size:17px}iframe{display:none!important;width:100%;height:calc(100vh - 170px);min-height:600px;border:0;background:white}iframe.module-active{display:block!important}.welcome{padding:32px 8px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sitecard{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:22px;text-align:left;cursor:pointer;box-shadow:0 4px 16px #16223013}.sitecard:hover{border-color:#e32636;transform:translateY(-2px)}.sitecard b{display:block;font-size:16px;margin-bottom:8px}.sitecard span{font-size:12px;color:#697586}.logout{margin-left:auto}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e3263680;outline-offset:2px}
 #loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px;background:#f0f1f3}#loginCard{width:min(100%,420px);background:white;border:1px solid #e1e4e8;border-top:4px solid #e32636;border-radius:14px;box-shadow:0 16px 42px #1622301b;padding:32px}#loginCard img{height:54px;max-width:160px;object-fit:contain}#loginCard h1{font-size:24px;margin:22px 0 7px}#loginCard label{display:block;font-weight:650;margin:20px 0 7px}#loginCard .passwordrow{display:flex;gap:7px}#loginCard input{width:100%;min-width:0;padding:12px;border:1px solid #cbd3db;border-radius:8px;font-size:16px}#loginCard .passwordrow button{flex-shrink:0}#loginCard .submit{width:100%;margin-top:18px}#loginError{color:#b91c2c;font-size:13px;min-height:20px;margin-top:12px}#portal{display:none}
 @media(max-width:950px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;padding:8px}aside h3{display:none}.navitem{white-space:nowrap;width:auto}main{padding:12px}.cards{grid-template-columns:1fr 1fr}}@media(max-width:570px){.cards{grid-template-columns:1fr}.top{padding:12px}.top h1{font-size:16px}.panel{padding:16px}#loginCard{padding:23px}}
+
+/* Actualización automática OneDrive / SharePoint */
+.syncbox{margin:16px 0;padding:15px 18px;background:#fff;border:1px solid #e1e4e8;border-left:4px solid #e32636;border-radius:10px;box-shadow:0 2px 7px #1622300b}
+.syncbox strong{display:block;margin-bottom:8px}.syncbox p{margin:5px 0;font-size:13px;color:#566477}.syncbox .row{margin-top:12px}
+.syncbox button:disabled{opacity:.6;cursor:wait}.syncerror{color:#b91c2c!important;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <section id="loginScreen"><form id="loginCard" autocomplete="off"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><h1>Portal de Reportería RRSS</h1><p class="muted">Acceso del equipo · Introduce la contraseña compartida.</p><label for="password">Contraseña</label><div class="passwordrow"><input id="password" type="password" required autocomplete="off"><button id="togglePassword" class="btn secondary" type="button" aria-pressed="false">Mostrar</button></div><button class="btn submit" type="submit">Ingresar al portal</button><p id="loginError" role="alert" aria-live="polite"></p><p class="muted">La sesión se cerrará tras 5 horas sin actividad.</p></form></section>
 <div id="portal"><header class="top"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><span class="divider"></span><div><h1>Portal de Reportería RRSS</h1><small>CENTRO DE ANÁLISIS Y SEGUIMIENTO</small></div><button class="btn secondary logout" id="logout" type="button">Cerrar sesión</button></header>
 <div class="layout"><aside><h3>NAVEGACIÓN</h3><button class="navitem active" type="button" data-site="home"><span class="dot"></span>Inicio</button>
 <button class="navitem" type="button" data-site="tnps"><span class="dot"></span>Comportamiento tNPS</button><button class="navitem" type="button" data-site="bot"><span class="dot"></span>Fallas BOT</button><button class="navitem" type="button" data-site="tiempos"><span class="dot"></span>Tiempos de respuesta</button><button class="navitem" type="button" data-site="om"><span class="dot"></span>Buscador OM</button><button class="navitem" type="button" data-site="conexiones"><span class="dot"></span>Conexiones One Marketer</button><button class="navitem" type="button" data-site="tracking"><span class="dot"></span>Tracking RRSS</button></aside><main>
-<section id="home"><div class="panel"><h2>Centro de carga de archivos</h2><p class="muted">Selecciona todos los CSV desde una sola ventana. El portal identifica el tipo por nombre y permite corregirlo antes de enviar los archivos a los módulos correspondientes.</p><div class="upload"><strong>📁 Cargar reportes</strong><p class="muted">Puedes seleccionar varios archivos de la misma carpeta. Los reportes de Chat, tNPS y Operator Sessions se distribuirán automáticamente.</p><input type="file" id="allFiles" accept=".csv" multiple aria-label="Seleccionar reportes CSV"><div id="fileList" class="filelist" aria-live="polite"></div></div><div class="row"><button class="btn" id="loadAll" type="button">Aplicar archivos a los sitios</button><button class="btn secondary" id="clear" type="button">Limpiar selección</button><span class="status" id="status" role="status" aria-live="polite">Sin archivos seleccionados.</span></div></div><div class="welcome"><h2>Acceso a herramientas</h2><p class="muted">Todos los módulos en un mismo espacio, sin abrir múltiples direcciones.</p><div class="cards" id="cards"></div></div></section>
+<section id="home"><div class="panel"><h2>Centro de carga de archivos</h2><p class="muted">Selecciona todos los CSV desde una sola ventana. El portal identifica el tipo por nombre y permite corregirlo antes de enviar los archivos a los módulos correspondientes.</p><div class="syncbox" id="syncBox">
+<strong>🔄 Actualización automática de reportes</strong>
+<p id="oneDriveAccount">Microsoft 365: pendiente de conexión.</p>
+<p id="lastUpdate">Última descarga correcta: aún no se han cargado reportes.</p>
+<p id="syncFiles">Archivos: pendientes de consulta.</p>
+<p id="syncState" role="status" aria-live="polite">Se consultará SharePoint al ingresar y cada 15 minutos mientras el portal esté abierto.</p>
+<div class="row"><button class="btn" type="button" id="refreshNow">Actualizar reportes ahora</button><button class="btn secondary" type="button" id="connectAgain">Conectar Microsoft 365</button></div>
+</div><div class="upload"><strong>📁 Cargar reportes</strong><p class="muted">Puedes seleccionar varios archivos de la misma carpeta. Los reportes de Chat, tNPS y Operator Sessions se distribuirán automáticamente.</p><input type="file" id="allFiles" accept=".csv" multiple aria-label="Seleccionar reportes CSV"><div id="fileList" class="filelist" aria-live="polite"></div></div><div class="row"><button class="btn" id="loadAll" type="button">Aplicar archivos a los sitios</button><button class="btn secondary" id="clear" type="button">Limpiar selección</button><span class="status" id="status" role="status" aria-live="polite">Sin archivos seleccionados.</span></div></div><div class="welcome"><h2>Acceso a herramientas</h2><p class="muted">Todos los módulos en un mismo espacio, sin abrir múltiples direcciones.</p><div class="cards" id="cards"></div></div></section>
 <section class="viewer" id="viewer"><div class="viewer-head"><h2 id="viewerTitle"></h2><button class="btn secondary" type="button" id="back">⌂ Volver al inicio</button></div>
 <iframe title="Comportamiento tNPS" id="frame-tnps" data-src="tnps.html" loading="lazy" hidden></iframe><iframe title="Fallas BOT" id="frame-bot" data-src="bot.html" loading="lazy" hidden></iframe><iframe title="Tiempos de respuesta" id="frame-tiempos" data-src="tiempos.html" loading="lazy" hidden></iframe><iframe title="Buscador OM" id="frame-om" data-src="om.html" loading="lazy" hidden></iframe><iframe title="Conexiones One Marketer" id="frame-conexiones" data-src="conexiones.html" loading="lazy" hidden></iframe><iframe title="Tracking RRSS" id="frame-tracking" data-src="tracking.html" loading="lazy" hidden></iframe></section></main></div></div>
+<script src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
 <script>
 // AVISO: El hash en un sitio estático NO impide el acceso directo a los módulos.
 const PASSWORD_SHA256='75f41ae9dc57b9157f49bb45dfded6736b23143b80e3ce09b37d1df8a5313ec6',INACTIVITY_MS=5*60*60*1000,SESSION_KEY='claro_rrss_last_activity';
@@ -19,8 +32,8 @@ const setStatus=(text,good=false)=>{$('status').textContent=text;$('status').cla
 async function sha256(value){const bytes=new TextEncoder().encode(value),digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 function touch(){if(!authenticated)return;lastActivity=Date.now();sessionStorage.setItem(SESSION_KEY,String(lastActivity));}
 function showPortal(){authenticated=true;$('loginScreen').style.display='none';$('portal').style.display='block';touch();}
-function closeSession(){authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
-$('loginCard').addEventListener('submit',async e=>{e.preventDefault();const value=$('password').value;try{if(await sha256(value)===PASSWORD_SHA256){$('password').value='';$('loginError').textContent='';showPortal();}else{$('loginError').textContent='Contraseña incorrecta. Intenta nuevamente.';}}catch(err){$('loginError').textContent='No se pudo validar. Abre el portal mediante HTTPS.';}});
+function closeSession(){stopAutoRefresh();graphAccount=null;latestSignature='';lastSuccessfulUpdate=null;$('lastUpdate').textContent='Última descarga correcta: aún no se han cargado reportes.';$('syncFiles').textContent='Archivos: pendientes de consulta.';authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
+$('loginCard').addEventListener('submit',async e=>{e.preventDefault();const value=$('password').value;try{if(await sha256(value)===PASSWORD_SHA256){$('password').value='';$('loginError').textContent='';showPortal();await connectMicrosoft(true);}else{$('loginError').textContent='Contraseña incorrecta. Intenta nuevamente.';}}catch(err){$('loginError').textContent='No se pudo validar. Abre el portal mediante HTTPS.';}});
 $('togglePassword').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('togglePassword').textContent=show?'Ocultar':'Mostrar';$('togglePassword').setAttribute('aria-pressed',String(show));});
 $('logout').addEventListener('click',closeSession);
 for(const evt of ['pointerdown','keydown','scroll','touchstart'])document.addEventListener(evt,()=>{if(authenticated&&Date.now()-lastActivity>INACTIVITY_MS)closeSession();else if(authenticated&&Date.now()-lastActivity>30000)touch();},{passive:true});
@@ -38,6 +51,118 @@ document.querySelectorAll('[data-site]').forEach(b=>b.addEventListener('click',(
 $('loadAll').addEventListener('click',()=>{if(!fileEntries.length){setStatus('Selecciona al menos un archivo CSV.');return;}if(fileEntries.some(x=>!x.group)){setStatus('Asigna el tipo a todos los archivos antes de aplicar.');return;}for(const s of sites)if(s.group&&selections[s.group].length)scheduleDelivery(s.key);setStatus('Reportes preparados. Los módulos disponibles recibirán sus archivos y los demás al abrirse.',true);});
 $('clear').addEventListener('click',()=>{fileEntries=[];$('allFiles').value='';$('fileList').replaceChildren();rebuildSelections();setStatus('Selección limpiada. Los datos ya procesados en los sitios no se borran.');});
 window.addEventListener('message',e=>{if(!authenticated)return;const m=e.data;if(!m||!sites.some(s=>s.key===m.target))return;const f=$('frame-'+m.target);if(e.source!==f.contentWindow)return;if(m.type==='CLARO_PORTAL_READY'){ready.add(m.target);scheduleDelivery(m.target);}else if(m.type==='CLARO_PORTAL_ACK'){setStatus('Carga enviada a '+sites.find(s=>s.key===m.target).title+' ('+m.count+' archivo(s)).',true);}else if(m.type==='CLARO_PORTAL_ERROR'){sentVersions.delete(m.target);setStatus('No se pudo transferir a '+m.target+': '+m.message);}});
+
+// Microsoft 365: permisos delegados; no se guarda ningún secreto ni contraseña corporativa.
+const GRAPH_ROOT='https://graph.microsoft.com/v1.0';
+const GRAPH_SCOPES=['User.Read','Files.Read'];
+const SITE_HOST='claroamericamovilca1.sharepoint.com';
+const SITE_PATH='/sites/RRSS';
+const LIBRARY_NAME='Documentos redes';
+const FOLDER_NAME='Chat por hora';
+const SYNC_INTERVAL_MS=15*60*1000;
+const msalApp=typeof msal!=='undefined' ? new msal.PublicClientApplication({
+ auth:{clientId:'3c4e07de-fe1a-4e01-8d6f-298887752ecc',authority:'https://login.microsoftonline.com/4a261f89-8ec8-47cb-9e42-747c3eb3757f',redirectUri:'https://teamdigitalrrss-jpg.github.io/Portal-RRSS/'},
+ cache:{cacheLocation:'sessionStorage',storeAuthStateInCookie:false}
+}) : null;
+let graphAccount=null,refreshTimer=null,syncInProgress=false;
+let latestSignature='',lastSuccessfulUpdate=null;
+const syncState=(message,isError=false)=>{const p=$('syncState');p.textContent=message;p.classList.toggle('syncerror',isError);};
+function stopAutoRefresh(){if(refreshTimer!==null){clearInterval(refreshTimer);refreshTimer=null;}}
+function startAutoRefresh(){stopAutoRefresh();refreshTimer=setInterval(()=>{
+ if(!authenticated)return;
+ if(Date.now()-lastActivity>=INACTIVITY_MS){closeSession();return;}
+ refreshReports(false);
+},SYNC_INTERVAL_MS);}
+async function connectMicrosoft(interactive){
+ if(!authenticated)return;
+ if(!msalApp){syncState('No se pudo cargar MSAL.js. Revisa la conexión o las restricciones de red.',true);return;}
+ try{
+  graphAccount=msalApp.getAllAccounts()[0]||null;
+  if(!graphAccount&&interactive){const login=await msalApp.loginPopup({scopes:GRAPH_SCOPES,prompt:'select_account'});graphAccount=login.account;}
+  if(!graphAccount){syncState('Selecciona Conectar Microsoft 365 para consultar SharePoint.');return;}
+  msalApp.setActiveAccount(graphAccount);
+  $('oneDriveAccount').textContent='Microsoft 365: '+(graphAccount.username||graphAccount.name||'Conectado');
+  startAutoRefresh();await refreshReports(false);
+ }catch(err){syncState('No se pudo conectar a Microsoft 365: '+(err.message||String(err)),true);}
+}
+async function graphToken(interactive=false){
+ if(!graphAccount)throw new Error('Debes iniciar sesión en Microsoft 365.');
+ try{return (await msalApp.acquireTokenSilent({scopes:GRAPH_SCOPES,account:graphAccount})).accessToken;}
+ catch(err){
+  if(interactive){const response=await msalApp.acquireTokenPopup({scopes:GRAPH_SCOPES,account:graphAccount});return response.accessToken;}
+  throw new Error('Microsoft 365 requiere renovar la sesión. Pulsa Conectar Microsoft 365.');
+ }
+}
+async function graphGet(path,token){
+ const response=await fetch(path.startsWith('https://')?path:GRAPH_ROOT+path,{headers:{Authorization:'Bearer '+token}});
+ if(!response.ok){let info='';try{const j=await response.json();info=j.error?.message||'';}catch(e){}
+  throw new Error('Microsoft Graph '+response.status+(info?': '+info:''));}
+ return response.json();
+}
+async function allGraphPages(path,token){
+ const result=[];let next=path;
+ while(next){const data=await graphGet(next,token);result.push(...(data.value||[]));next=data['@odata.nextLink']||null;}
+ return result;
+}
+function reportGroup(name){const n=name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(!n.endsWith('.csv'))return null;
+ if(/^conexiones(?:[\s_-]|\d|\.)/.test(n)||/^operator[\s_-]*sessions?/.test(n))return 'sessions';
+ if(/^tnps(?:[\s_-]|\d|\.)/.test(n)||/^reporte[\s_-]*atenciones/.test(n))return 'tnps';
+ if(/^chat(?:[\s_-]|\d|\.)/.test(n))return 'chat';
+ return null;
+}
+async function getLatestItems(token){
+ // El enlace compartido apunta al sitio RRSS y a la biblioteca Documentos redes.
+ const site=await graphGet('/sites/'+SITE_HOST+':'+SITE_PATH,token);
+ const drives=await allGraphPages('/sites/'+encodeURIComponent(site.id)+'/drives?$select=id,name,webUrl&$top=100',token);
+ const drive=drives.find(d=>d.name?.toLowerCase()===LIBRARY_NAME.toLowerCase());
+ if(!drive)throw new Error('No se encontró la biblioteca "'+LIBRARY_NAME+'". Revisa permisos y ubicación.');
+ const folder=await graphGet('/drives/'+encodeURIComponent(drive.id)+'/root:/'+encodeURIComponent(FOLDER_NAME),token);
+ const children=await allGraphPages('/drives/'+encodeURIComponent(drive.id)+'/items/'+encodeURIComponent(folder.id)+'/children?$top=200&$select=id,name,file,lastModifiedDateTime,eTag',token);
+ const chosen={};
+ for(const item of children){if(!item.file)continue;const g=reportGroup(item.name||'');if(!g)continue;
+  if(!chosen[g]||Date.parse(item.lastModifiedDateTime||0)>Date.parse(chosen[g].lastModifiedDateTime||0))chosen[g]=item;}
+ return {driveId:drive.id,chosen};
+}
+async function downloadCsv(item,driveId,token){
+ const details=await graphGet('/drives/'+encodeURIComponent(driveId)+'/items/'+encodeURIComponent(item.id),token);
+ const downloadUrl=details['@microsoft.graph.downloadUrl'];
+ if(!downloadUrl)throw new Error('El archivo '+item.name+' no tiene URL de descarga autorizada.');
+ // URL temporal preautorizada: no incluir el token Graph en la petición de descarga.
+ const response=await fetch(downloadUrl);
+ if(!response.ok)throw new Error('Error al descargar '+item.name+': HTTP '+response.status);
+ const blob=await response.blob();
+ return new File([blob],item.name,{type:'text/csv',lastModified:Date.parse(item.lastModifiedDateTime)||Date.now()});
+}
+async function refreshReports(manual){
+ if(!authenticated||syncInProgress)return;
+ if(!graphAccount){if(manual)await connectMicrosoft(true);else syncState('Conecta Microsoft 365 para actualizar.');return;}
+ syncInProgress=true;$('refreshNow').disabled=true;
+ syncState('Consultando SharePoint y buscando los CSV más recientes…');
+ try{
+  const token=await graphToken(manual);
+  const {driveId,chosen}=await getLatestItems(token);
+  const groups=['chat','tnps','sessions'];
+  const missing=groups.filter(g=>!chosen[g]);
+  if(missing.length)throw new Error('Faltan reportes en SharePoint: '+missing.join(', ')+'. No se reemplazaron los datos actuales.');
+  const signature=groups.map(g=>chosen[g].id+':'+(chosen[g].eTag||chosen[g].lastModifiedDateTime)).join('|');
+  if(signature===latestSignature){syncState('Sin archivos nuevos. Se mantienen los datos actuales.');return;}
+  const newFiles=await Promise.all(groups.map(g=>downloadCsv(chosen[g],driveId,token)));
+  // Reemplazar únicamente la selección automática anterior. La carga manual sigue disponible.
+  fileEntries=groups.map((group,i)=>({file:newFiles[i],group}));
+  renderFiles();rebuildSelections();
+  for(const site of sites){if(site.group&&selections[site.group].length)scheduleDelivery(site.key);}
+  latestSignature=signature;
+  lastSuccessfulUpdate=new Date();
+  $('lastUpdate').textContent='Última descarga correcta: '+lastSuccessfulUpdate.toLocaleString('es-SV',{dateStyle:'short',timeStyle:'medium'});
+  $('syncFiles').textContent=groups.map(g=>chosen[g].name).join(' · ');
+  syncState('Reportes actualizados desde SharePoint y preparados para los módulos.',false);
+ }catch(err){syncState('No se pudo actualizar: '+(err.message||String(err))+' Se conservan los datos anteriores y la carga manual.',true);}
+ finally{syncInProgress=false;$('refreshNow').disabled=false;}
+}
+$('refreshNow').addEventListener('click',()=>refreshReports(true));
+$('connectAgain').addEventListener('click',()=>connectMicrosoft(true));
+document.addEventListener('visibilitychange',()=>{if(authenticated&&graphAccount&&document.visibilityState==='visible'&&lastSuccessfulUpdate&&Date.now()-lastSuccessfulUpdate.getTime()>=SYNC_INTERVAL_MS)refreshReports(false);});
 // Por prudencia se solicita la contraseña nuevamente al recargar o abrir otra pestaña.
 $('password').focus();
 </script></body></html>
