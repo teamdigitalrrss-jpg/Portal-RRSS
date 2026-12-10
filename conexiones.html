@@ -979,22 +979,36 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
     }
 
     // ===== FUNCIONES DE DURACIÓN Y ALERTAS =====
+    // Admite fechas originales de One Marketer: DD/MM/AAAA HH:mm,
+    // DD/MM/AAAA HH:mm:ss, y la variante DD-MM-AAAA.
+    // No depende de Excel ni del parser regional del navegador.
     function parseFecha(str) {
-        const partes = str.trim().split(' ');
-        if (partes.length !== 2) return null;
-        const fecha = partes[0].split('-');
-        const hora = partes[1].split(':');
-        if (fecha.length !== 3 || hora.length !== 3) return null;
-        return new Date(parseInt(fecha[2]), parseInt(fecha[1])-1, parseInt(fecha[0]), parseInt(hora[0]), parseInt(hora[1]), parseInt(hora[2]));
+        if (str instanceof Date) return Number.isNaN(str.getTime()) ? null : str;
+        const texto = String(str || '').trim();
+        const m = texto.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (!m) return null;
+        const dia = Number(m[1]), mes = Number(m[2]), anio = Number(m[3]);
+        const hora = Number(m[4]), minuto = Number(m[5]), segundo = Number(m[6] || 0);
+        if (anio < 1900 || mes < 1 || mes > 12 || dia < 1 || dia > 31 || hora > 23 || minuto > 59 || segundo > 59) return null;
+        const fecha = new Date(anio, mes - 1, dia, hora, minuto, segundo);
+        if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia || fecha.getHours() !== hora) return null;
+        return fecha;
     }
 
-    function calcularDuracionSegundos(inicio, fin) {
-        if (!inicio || !fin) return 0;
-        const fechaInicio = parseFecha(inicio);
-        const fechaFin = parseFecha(fin);
+    // El CSV guarda Inicio y Fin con precisión de minutos, pero Duración
+    // tiene segundos exactos. Por eso se prioriza Duración para las sumas.
+    function parseDuracionSegundos(valor) {
+        const m = String(valor || '').trim().match(/^(\d+):(\d{2}):(\d{2})$/);
+        if (!m) return null;
+        const h = Number(m[1]), min = Number(m[2]), sec = Number(m[3]);
+        return min < 60 && sec < 60 ? h * 3600 + min * 60 + sec : null;
+    }
+    function calcularDuracionSegundos(inicio, fin, duracion) {
+        const exacta = parseDuracionSegundos(duracion);
+        if (exacta !== null) return exacta;
+        const fechaInicio = parseFecha(inicio), fechaFin = parseFecha(fin);
         if (!fechaInicio || !fechaFin) return 0;
-        const diffMs = fechaFin - fechaInicio;
-        return diffMs > 0 ? Math.floor(diffMs / 1000) : 0;
+        return Math.max(0, Math.round((fechaFin - fechaInicio) / 1000));
     }
 
     function contarAlertas(registros) {
@@ -1025,7 +1039,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
             const desc = reg.descripcion || 'Otros';
             descripcionesSet.add(desc);
             if (!duracionPorUsuario[usuario]) duracionPorUsuario[usuario] = { tiempos: {}, alertas: 0 };
-            const segundos = calcularDuracionSegundos(reg.inicio, reg.fin);
+            const segundos = calcularDuracionSegundos(reg.inicio, reg.fin, reg.duracion);
             duracionPorUsuario[usuario].tiempos[desc] = (duracionPorUsuario[usuario].tiempos[desc] || 0) + segundos;
         });
         for (const [usuario, data] of Object.entries(duracionPorUsuario)) {
@@ -1168,7 +1182,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
         const datosUsar = (datos || conexionesFiltradas).filter(reg => {
             const estadoLower = (reg.descripcion || '').toLowerCase().trim();
             if (estadoLower.includes('break')) {
-                const segundos = calcularDuracionSegundos(reg.inicio, reg.fin);
+                const segundos = calcularDuracionSegundos(reg.inicio, reg.fin, reg.duracion);
                 if (segundos < 600) return false; // menos de 10 minutos
             }
             return true;
@@ -1186,6 +1200,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
             const inicioDate = parseFecha(reg.inicio);
             const finDate = parseFecha(reg.fin);
             if (!inicioDate || !finDate) return;
+            // Si Inicio y Fin coinciden en el minuto, usar la duración exacta
+            // para no perder intervalos de segundos en el conteo por hora.
+            if (finDate <= inicioDate) {
+                const segundos = calcularDuracionSegundos(reg.inicio, reg.fin, reg.duracion);
+                if (segundos > 0) finDate.setTime(inicioDate.getTime() + segundos * 1000);
+            }
 
             const usuario = reg.usuario || 'Sin nombre';
             const estado = reg.descripcion || 'Otros';
@@ -1303,8 +1323,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
         return estadoColores[key] || 'estado-default';
     }
 
-    function calcularDuracionFormateada(inicio, fin) {
-        const segundos = calcularDuracionSegundos(inicio, fin);
+    function calcularDuracionFormateada(inicio, fin, duracion) {
+        const segundos = calcularDuracionSegundos(inicio, fin, duracion);
         if (segundos === 0) return '';
         const horas = Math.floor(segundos / 3600);
         const minutos = Math.floor((segundos % 3600) / 60);
@@ -1354,7 +1374,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
         sorted.forEach((reg, idx) => {
             const clase = getEstadoClase(reg.descripcion);
             const nombreEstado = reg.descripcion || 'Desconocido';
-            const duracion = calcularDuracionFormateada(reg.inicio, reg.fin);
+            const duracion = calcularDuracionFormateada(reg.inicio, reg.fin, reg.duracion);
             let esAlerta = false;
 
             if (idx > 0) {
