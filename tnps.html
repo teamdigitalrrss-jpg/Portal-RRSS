@@ -1837,12 +1837,17 @@ body { background:var(--bg); color:var(--text); }
         return isoYear + "-W" + pad2(week);
     }
 
-    function parseNota(valor) {
+    // Solo se admiten valores numéricos completos dentro del rango indicado.
+    // Evita parseFloat("10abc") = 10, valores vacíos, negativos y fuera de escala.
+    function parseNotaEnRango(valor, minimo, maximo) {
         if (valor === null || valor === undefined) return null;
-        var s = String(valor).trim();
-        if (s === "") return null;
-        var num = parseFloat(s.replace(",", "."));
-        return isNaN(num) ? null : num;
+        var texto = String(valor).trim();
+        if (!/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(texto)) return null;
+        var numero = Number(texto.replace(",", "."));
+        return Number.isFinite(numero) && numero >= minimo && numero <= maximo ? numero : null;
+    }
+    function parseNota(valor) {
+        return parseNotaEnRango(valor, 0, 10);
     }
 
     function escapeHtml(v) {
@@ -5218,7 +5223,7 @@ function renderTablaPromedios(container, lista) {
 
                             var ans7Val = "";
                             if (iAns7 !== undefined && iAns7 >= 0 && row[iAns7] !== undefined && row[iAns7] !== null) ans7Val = String(row[iAns7]).trim();
-                            var esCompleta = /\d/.test(ans7Val);
+                            var esCompleta = parseNotaEnRango(ans7Val, 0, 5) !== null;
 
                             filasEnMemoria.push({
                                 area: area,
