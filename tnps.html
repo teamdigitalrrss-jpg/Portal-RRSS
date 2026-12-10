@@ -1175,10 +1175,10 @@ body { background:var(--bg); color:var(--text); }
                     <div class="chart-card-header">
                         <div class="chart-title">tNPS por periodo</div>
                         <div class="view-switch" id="viewSwitch">
-                            <button type="button" data-view="day" class="active">Día</button>
+                            <button type="button" data-view="day">Día</button>
                             <button type="button" data-view="week">Semana</button>
                             <button type="button" data-view="month">Mes</button>
-                            <button type="button" data-view="hour">Horas</button>
+                            <button type="button" data-view="hour" class="active">Horas</button>
                         </div>
                     </div>
                     <div class="chart-canvas-wrap big">
@@ -1240,10 +1240,10 @@ body { background:var(--bg); color:var(--text); }
                             <span class="chart-sub">— caída ≥ 40 pts bajo su promedio</span>
                         </div>
                         <div class="view-switch" id="viewSwitchAlertas">
-                            <button type="button" data-view="day" class="active">Día</button>
+                            <button type="button" data-view="day">Día</button>
                             <button type="button" data-view="week">Semana</button>
                             <button type="button" data-view="month">Mes</button>
-                            <button type="button" data-view="hour">Horas</button>
+                            <button type="button" data-view="hour" class="active">Horas</button>
                         </div>
                     </div>
                     <div class="chart-canvas-wrap medium">
@@ -1264,10 +1264,10 @@ body { background:var(--bg); color:var(--text); }
                             <span class="chart-sub">— mejora ≥ 40 pts sobre su promedio</span>
                         </div>
                         <div class="view-switch" id="viewSwitchRecuperacion">
-                            <button type="button" data-view="day" class="active">Día</button>
+                            <button type="button" data-view="day">Día</button>
                             <button type="button" data-view="week">Semana</button>
                             <button type="button" data-view="month">Mes</button>
-                            <button type="button" data-view="hour">Horas</button>
+                            <button type="button" data-view="hour" class="active">Horas</button>
                         </div>
                     </div>
                     <div class="chart-canvas-wrap medium">
@@ -1487,10 +1487,10 @@ body { background:var(--bg); color:var(--text); }
     <span class="chart-sub">— quiénes se ubicaron más veces en el fondo de la tabla en cada lapso</span>
 </div>
             <div class="view-switch" id="viewSwitchReincidencia">
-                <button type="button" data-view="day" class="active">Día</button>
+                <button type="button" data-view="day">Día</button>
                 <button type="button" data-view="week">Semana</button>
                 <button type="button" data-view="month">Mes</button>
-                <button type="button" data-view="hour">Horas (1h)</button>
+                <button type="button" data-view="hour" class="active">Horas (1h)</button>
             </div>
         </div>
         <!-- CONTENEDOR CON ALTO FORZADO -->
@@ -2115,9 +2115,9 @@ function cargarLicencias() {
 var filasEnMemoria = [];
 var datosReincidentesParaWA = [];
 var filasFiltradasCache = [];
-var vistaActual = "day";
-var vistaActualAlertas = "day";
-var vistaActualRecuperacion = "day";
+var vistaActual = "hour";
+var vistaActualAlertas = "hour";
+var vistaActualRecuperacion = "hour";
 var vistaActualPromedios = "day";
 var periodosDisponibles = { meses: [], semanas: [] };
 var alertasGlobales = [];
@@ -2188,7 +2188,7 @@ var chartDetractoresInstance = null;
 var datosDetractoresParaWA = [];
 var chartReincidenciaEmptyEl = document.getElementById("chartReincidenciaEmpty");
 var viewSwitchReincidenciaEl = document.getElementById("viewSwitchReincidencia");
-var vistaActualReincidencia = "day";
+var vistaActualReincidencia = "hour";
 var chartReincidenciaInstance = null;
 var chartAlertasCanvas  = document.getElementById("chartAlertas");
 var chartAlertasEmptyEl = document.getElementById("chartAlertasEmpty");
