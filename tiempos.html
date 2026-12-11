@@ -129,7 +129,13 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
 <div class="container">
     <header class="claro-header"><div class="claro-brand"><img class="claro-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48"><span class="claro-divider" aria-hidden="true"></span><div class="claro-heading"><h1>Auditoría de Respuestas</h1><p>ANÁLISIS DE TIEMPOS DE ATENCIÓN</p></div></div></header>
     <p class="subtitulo">Analice conversaciones con tiempos altos en primera respuesta de asesor, en chat y cierres sin respuesta.</p>
-    <div class="tabs">
+    <section id="filtroGlobalPanel" style="background:#fff;border:1px solid #e1e4e8;border-left:4px solid #e32636;border-radius:10px;padding:15px 18px;margin:14px 0 20px;box-shadow:0 3px 9px #1622300c">
+<label for="filtroHoraGlobal" style="display:block;font-weight:700;margin-bottom:8px">🕒 Filtro general de horas</label>
+<select id="filtroHoraGlobal" multiple size="5" style="width:min(100%,370px);min-height:112px;border:1px solid #dce1e6;border-radius:8px;padding:8px"></select>
+<p style="font-size:12px;color:#697586;margin:8px 0 0">Selecciona una o varias horas (Ctrl + clic). Sin selección se muestran todas. Este filtro aplica a las cuatro pestañas.</p>
+</section>
+<div style="display:none" aria-hidden="true"><select id="filtroHora1" multiple></select><select id="filtroHora2" multiple></select><select id="filtroHora3" multiple></select><select id="filtroHora4" multiple></select></div>
+<div class="tabs">
         <button class="tab active" data-tab="tab1">Auditoría Primera Respuesta</button>
         <button class="tab" data-tab="tab2">Tiempos de respuesta en CHAT</button>
         <button class="tab" data-tab="tab3">Cierre sin respuesta</button>
@@ -148,10 +154,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             <div id="detalleCarga" role="status" aria-live="polite" style="width:min(100%,680px);margin-top:10px;font-size:13px;color:#536174;text-align:left;display:none"></div>
 <div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
         </div>
-        <div class="filtro-hora">
-            <label for="filtroHora1"><strong>Filtrar por Hora:</strong></label>
-            <select id="filtroHora1" multiple size="5"></select>
-        </div>
+        
         <div id="resumen"></div>
         <div class="tabla-contenedor">
             <table id="tabla1">
@@ -187,10 +190,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     <div id="tab2" class="tab-content" style="display:none;">
         <div id="mensajeChat" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
         <div id="contenidoChat" style="display:none;">
-            <div class="filtro-hora">
-                <label for="filtroHora2"><strong>Filtrar por Hora:</strong></label>
-                <select id="filtroHora2" multiple size="5"></select>
-            </div>
+            
             <div id="resumenChat"></div>
             <div class="tabla-contenedor">
                 <table id="tabla2">
@@ -227,10 +227,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     <div id="tab3" class="tab-content" style="display:none;">
         <div id="mensajeCierre" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
         <div id="contenidoCierre" style="display:none;">
-            <div class="filtro-hora">
-                <label for="filtroHora3"><strong>Filtrar por Hora:</strong></label>
-                <select id="filtroHora3" multiple size="5"></select>
-            </div>
+            
             <div id="resumenCierre"></div>
             <div class="tabla-contenedor">
                 <table id="tabla3">
@@ -259,10 +256,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     <div id="tab4" class="tab-content" style="display:none;">
         <div id="mensajeMensajes" class="mensaje-vacio">Cargue el archivo en la pestaña principal</div>
         <div id="contenidoMensajes" style="display:none;">
-            <div class="filtro-hora">
-                <label for="filtroHora4"><strong>Filtrar por Hora:</strong></label>
-                <select id="filtroHora4" multiple size="5"></select>
-            </div>
+            
             <div id="resumenMensajes"></div>
             <div class="tabla-contenedor">
                 <table id="tabla4">
@@ -834,6 +828,14 @@ await new Promise(resolve => setTimeout(resolve, 300));
         }
     }
 
+    function sincronizarFiltroGeneral() {
+        const seleccion = new Set(Array.from(document.getElementById('filtroHoraGlobal').selectedOptions, o => o.value));
+        for (let i=1;i<=4;i++) {
+            const local=document.getElementById('filtroHora'+i);
+            for (const option of local.options) option.selected=seleccion.has(option.value);
+        }
+        filtrarTabla1(); filtrarTabla2(); filtrarTabla3(); filtrarTabla4();
+    }
     function poblarFiltrosHora() {
         const horas1 = new Set(); resultadosTabla1.forEach(r => { const h = extraerHora(r.fechaRespuesta); if (h) horas1.add(h); });
         const horas2 = new Set(); resultadosTabla2.forEach(r => { const h = extraerHora(r.fechaAsesor); if (h) horas2.add(h); });
@@ -843,6 +845,17 @@ await new Promise(resolve => setTimeout(resolve, 300));
         llenarSelectHora('filtroHora2', horas2);
         llenarSelectHora('filtroHora3', horas3);
         llenarSelectHora('filtroHora4', horas4);
+        const global=document.getElementById('filtroHoraGlobal');
+        const anteriores=new Set(Array.from(global.selectedOptions,o=>o.value));
+        const horasTodas=[...new Set([...horas1,...horas2,...horas3,...horas4])].sort();
+        global.replaceChildren();
+        for (const hora of horasTodas) {
+            const option=document.createElement('option');option.value=hora;option.textContent=hora;
+            option.selected=anteriores.has(hora);global.appendChild(option);
+        }
+        global.onchange=sincronizarFiltroGeneral;
+        // Sincronizar las cuatro vistas cuando se recarguen documentos.
+        for (let i=1;i<=4;i++)for (const option of document.getElementById('filtroHora'+i).options) option.selected=anteriores.has(option.value);
         document.getElementById('filtroHora1').onchange = filtrarTabla1;
         document.getElementById('filtroHora2').onchange = filtrarTabla2;
         document.getElementById('filtroHora3').onchange = filtrarTabla3;
