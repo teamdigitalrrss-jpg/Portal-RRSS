@@ -145,7 +145,8 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             </label>
             <input type="file" id="archivos1" multiple accept=".csv">
             <div class="estado-carga" id="estadoCarga1">Cargando datos de supervisores...</div>
-            <div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
+            <div id="detalleCarga" role="status" aria-live="polite" style="width:min(100%,680px);margin-top:10px;font-size:13px;color:#536174;text-align:left;display:none"></div>
+<div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
         </div>
         <div class="filtro-hora">
             <label for="filtroHora1"><strong>Filtrar por Hora:</strong></label>
@@ -577,6 +578,19 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         return `rgba(238, 35, 35, ${alpha})`;
     }
 
+    // Etiquetas contrastadas: blanco en barras oscuras, azul oscuro en barras claras.
+    function colorEtiquetaBarra(ctx) {
+        const dataset = ctx.dataset || {};
+        const bg = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[ctx.dataIndex] : dataset.backgroundColor;
+        const color = String(bg || '');
+        const rgba = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+        if (!rgba) return '#FFFFFF';
+        const alpha = rgba[4] === undefined ? 1 : Number(rgba[4]);
+        const r = Number(rgba[1])*alpha + 255*(1-alpha);
+        const g = Number(rgba[2])*alpha + 255*(1-alpha);
+        const b = Number(rgba[3])*alpha + 255*(1-alpha);
+        return (0.2126*r + 0.7152*g + 0.0722*b) < 155 ? '#FFFFFF' : '#192332';
+    }
     function colorKhaki(valor, maxValor, seleccionado = false) {
         if (seleccionado) return 'rgba(190, 30, 45, 0.95)';
         const alpha = 0.35 + (0.55 * (valor / maxValor));
@@ -595,7 +609,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         const supArray = Object.entries(freqSup).sort((a,b)=>b[1]-a[1]).slice(0,5);
         datosGrafico4 = supArray.map(([supervisor,cantidad])=>({Supervisor:supervisor,Veces:cantidad}));
         const labels4 = supArray.map(item=>item[0]); const data4 = supArray.map(item=>item[1]); const max4 = Math.max(...data4, 1);
-        const dl = { anchor:'center', align:'center', color:'#fff', font:{weight:'bold', size:12} };
+        const dl = { anchor:'center', align:'center', color:colorEtiquetaBarra, font:{weight:'bold', size:12} };
         function gc(tipo, label, valor, maxValor) {
             if (tipo === 'agente' && filtrosActivos.agentes.has(label)) return colorDegradado(valor, maxValor, true);
             if (tipo === 'supervisor' && filtrosActivos.supervisores.has(label)) return colorDegradado(valor, maxValor, true);
@@ -622,7 +636,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         const supArray = Object.entries(freqSup).sort((a,b)=>b[1]-a[1]).slice(0,5);
         datosGrafico4Chat = supArray.map(([supervisor,cantidad])=>({Supervisor:supervisor,Veces:cantidad}));
         const labels4 = supArray.map(item=>item[0]); const data4 = supArray.map(item=>item[1]); const max4 = Math.max(...data4, 1);
-        const dl = { anchor:'center', align:'center', color:'#fff', font:{weight:'bold', size:12} };
+        const dl = { anchor:'center', align:'center', color:colorEtiquetaBarra, font:{weight:'bold', size:12} };
         function gc(tipo, label, valor, maxValor) {
             if (tipo === 'agente' && filtrosActivos.agentes.has(label)) return colorDegradado(valor, maxValor, true);
             if (tipo === 'supervisor' && filtrosActivos.supervisores.has(label)) return colorDegradado(valor, maxValor, true);
@@ -647,7 +661,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         } else {
             datosGraficoMensajes = arrCortos.map(([asesor, cantidad]) => ({ Agente: asesor, Veces: cantidad }));
             const labels = arrCortos.map(item => truncarNombreAgente(item[0])); const data = arrCortos.map(item => item[1]); const maxVal = Math.max(...data, 1);
-            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            const dl = { anchor:'center', align:'center', color:colorEtiquetaBarra, font:{weight:'bold', size:12} };
             chartMensajes = new Chart(document.getElementById('graficoMensajes'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrCortos.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.agentes.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Asesores con mensajes cortos', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('agentes', datosGraficoMensajes[elements[0].index].Agente); } } });
         }
         if (chartMensajesSeguidos) chartMensajesSeguidos.destroy();
@@ -659,7 +673,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         } else {
             datosGraficoMensajesSeguidos = arrSeguidos.map(([asesor, cantidad]) => ({ Agente: asesor, Veces: cantidad }));
             const labels = arrSeguidos.map(item => truncarNombreAgente(item[0])); const data = arrSeguidos.map(item => item[1]); const maxVal = Math.max(...data, 1);
-            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            const dl = { anchor:'center', align:'center', color:colorEtiquetaBarra, font:{weight:'bold', size:12} };
             chartMensajesSeguidos = new Chart(document.getElementById('graficoMensajesSeguidos'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrSeguidos.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.agentes.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Asesores con varios mensajes seguidos', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('agentes', datosGraficoMensajesSeguidos[elements[0].index].Agente); } } });
         }
         if (chartMensajesSupervisor) chartMensajesSupervisor.destroy();
@@ -670,7 +684,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         } else {
             datosGraficoMensajesSupervisor = arrSup.map(([supervisor, cantidad]) => ({ Supervisor: supervisor, Veces: cantidad }));
             const labels = arrSup.map(item => item[0]); const data = arrSup.map(item => item[1]); const maxVal = Math.max(...data, 1);
-            const dl = { anchor:'center', align:'center', color:'#192332', font:{weight:'bold', size:12} };
+            const dl = { anchor:'center', align:'center', color:colorEtiquetaBarra, font:{weight:'bold', size:12} };
             chartMensajesSupervisor = new Chart(document.getElementById('graficoMensajesSupervisor'), { type: 'bar', data: { labels, datasets: [{ label: 'Incidencias', data, backgroundColor: arrSup.map((item) => colorKhaki(item[1], maxVal, filtrosActivosTabla4.supervisores.has(item[0]))), borderColor: '#BE1E2D', borderWidth: 1, borderRadius: 8, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: { display: false }, ticks: { display: false } } }, plugins: { datalabels: dl, legend: { display: false }, title: { display: true, text: 'Incidencias por supervisor', color: '#192332' } }, onClick: (e, elements) => { if (elements.length) toggleFiltroTabla4('supervisores', datosGraficoMensajesSupervisor[elements[0].index].Supervisor); } } });
         }
         if (chartMensajesSite) chartMensajesSite.destroy();
@@ -681,7 +695,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         if (totalSite === 0) {
             chartMensajesSite = new Chart(document.getElementById('graficoMensajesSite'), { type: 'doughnut', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Sin datos para mostrar' } } } });
         } else {
-            const dl = { color: '#192332', font: { weight: 'bold', size: 13 }, formatter: (value, ctx) => { const total = ctx.dataset.data.reduce((a, b) => a + b, 0); return Math.round((value / total) * 100) + '%'; } };
+            const dl = { color: '#FFFFFF', font: { weight: 'bold', size: 13 }, formatter: (value, ctx) => { const total = ctx.dataset.data.reduce((a, b) => a + b, 0); return Math.round((value / total) * 100) + '%'; } };
             chartMensajesSite = new Chart(document.getElementById('graficoMensajesSite'), { type: 'doughnut', data: { labels: ['Santa Elena', 'Santa Ana'], datasets: [{ data: [countSE, countSA], backgroundColor: ['#E32636', '#252A31'], borderColor: '#fff', borderWidth: 2, hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { datalabels: dl, legend: { position: 'bottom', labels: { color: '#192332', font: { weight: 'bold' } } }, title: { display: true, text: `Distribución por Site (Total: ${totalSite} incidencias)`, color: '#192332' } } } });
         }
     }
@@ -773,17 +787,23 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         try {
             let registros = [];
             const MAX_FILAS = 500000;
-            for (let i = 0; i < archivos.length; i++) {
-                const archivo = archivos[i];
-                const texto = await archivo.text();
-                let resultado;
-                try { resultado = Papa.parse(texto, { header:true, skipEmptyLines:true, delimitersToGuess:[",",";","\t","|"] }); }
-                catch (parseError) { throw new Error(`Error al parsear ${archivo.name}: ${parseError.message}`); }
-                if (resultado.data.length > MAX_FILAS) throw new Error(`El archivo ${archivo.name} tiene demasiadas filas (${resultado.data.length}). Máximo permitido: ${MAX_FILAS}.`);
-                registros = registros.concat(resultado.data);
-                progreso.style.width = `${Math.round(((i + 1) / archivos.length) * 100)}%`;
-            }
-            await new Promise(resolve => setTimeout(resolve, 300));
+                          for (let i = 0; i < listaArchivos.length; i++) {
+                  const archivo = listaArchivos[i];
+                  informar(3 + Math.round(i / listaArchivos.length * 43),
+                      'Leyendo documento ' + (i + 1) + ' de ' + listaArchivos.length + ': ' + archivo.name);
+                  await cederPantalla();
+                  const buffer = await archivo.arrayBuffer();
+                  let texto = new TextDecoder('utf-8').decode(buffer);
+                  if (texto.includes('\uFFFD')) texto = new TextDecoder('windows-1252').decode(buffer);
+                  let resultado;
+                  try { resultado = await leerCSV(texto.replace(/^\uFEFF/, '')); }
+                  catch (parseError) { throw new Error(`Error al parsear ${archivo.name}: ${parseError.message}`); }
+                  if (resultado.data.length > MAX_FILAS) throw new Error(`El archivo ${archivo.name} tiene demasiadas filas (${resultado.data.length}). Máximo permitido: ${MAX_FILAS}.`);
+                  for (const fila of resultado.data) registros.push(fila);
+                  informar(3 + Math.round((i + 1) / listaArchivos.length * 43),
+                      'Leído: ' + archivo.name + ' · ' + resultado.data.length.toLocaleString('es-SV') + ' filas. Total: ' + registros.length.toLocaleString('es-SV'));
+              }
+await new Promise(resolve => setTimeout(resolve, 300));
             registrosGlobales = registros;
             datosCargados = true;
             
@@ -823,10 +843,10 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         llenarSelectHora('filtroHora2', horas2);
         llenarSelectHora('filtroHora3', horas3);
         llenarSelectHora('filtroHora4', horas4);
-        document.getElementById('filtroHora1').addEventListener('change', filtrarTabla1);
-        document.getElementById('filtroHora2').addEventListener('change', filtrarTabla2);
-        document.getElementById('filtroHora3').addEventListener('change', filtrarTabla3);
-        document.getElementById('filtroHora4').addEventListener('change', filtrarTabla4);
+        document.getElementById('filtroHora1').onchange = filtrarTabla1;
+        document.getElementById('filtroHora2').onchange = filtrarTabla2;
+        document.getElementById('filtroHora3').onchange = filtrarTabla3;
+        document.getElementById('filtroHora4').onchange = filtrarTabla4;
     }
 
     function llenarSelectHora(selectId, horasSet) {
