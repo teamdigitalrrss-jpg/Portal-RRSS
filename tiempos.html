@@ -123,38 +123,40 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
  .claro-heading p { font-size:9px; } .tab { padding:10px 12px; }
  .graficos-grid { grid-template-columns:1fr !important; }
 }
+
+/* Filtro y carga en una misma tarjeta */
+.filtro-panel-compacto{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e1e4e8;border-left:4px solid #e32636;border-radius:10px;padding:15px 18px;margin:14px 0 20px;box-shadow:0 3px 9px #1622300c}
+.filtro-panel-horas{flex:1;min-width:235px}.filtro-panel-horas label{display:block;font-weight:700;margin-bottom:8px}.filtro-panel-horas select{width:min(100%,370px);min-height:112px;border:1px solid #dce1e6;border-radius:8px;padding:8px}.filtro-panel-horas p{font-size:12px;color:#697586;margin:8px 0 0}.carga-panel{flex:1;min-width:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.carga-panel .estado-carga{margin:0}.carga-panel .barra-progreso{margin-top:3px}
+.asesor-panel{background:#fff;border:1px solid #e1e4e8;border-radius:12px;padding:22px}.asesor-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.asesor-controls label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.asesor-controls select{min-width:240px;max-width:100%;padding:11px;border:1px solid #dce1e6;border-radius:8px}.asesor-periodos{display:flex;gap:6px}.asesor-periodos button{border:1px solid #e9b4b9;border-radius:8px;padding:10px 15px;background:white;color:#be1e2d;cursor:pointer;font-weight:700}.asesor-periodos button.active{background:#e32636;color:#fff;border-color:#e32636}.asesor-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.asesor-chart-card{background:#fcfcfd;border:1px solid #e1e4e8;border-radius:12px;padding:18px;min-width:0}.asesor-chart-card h3{font-size:15px;text-align:center;margin-bottom:12px}.asesor-chart-card .chart-holder{height:300px;position:relative}.asesor-summary{font-size:13px;color:#566477;margin:15px 0}.asesor-empty{background:#fff6f7;color:#8d1d2a;padding:12px 16px;border-radius:8px;margin-top:14px}@media(max-width:750px){.asesor-charts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="container">
     <header class="claro-header"><div class="claro-brand"><img class="claro-logo" src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro" height="48"><span class="claro-divider" aria-hidden="true"></span><div class="claro-heading"><h1>Auditoría de Respuestas</h1><p>ANÁLISIS DE TIEMPOS DE ATENCIÓN</p></div></div></header>
     <p class="subtitulo">Analice conversaciones con tiempos altos en primera respuesta de asesor, en chat y cierres sin respuesta.</p>
-    <section id="filtroGlobalPanel" style="background:#fff;border:1px solid #e1e4e8;border-left:4px solid #e32636;border-radius:10px;padding:15px 18px;margin:14px 0 20px;box-shadow:0 3px 9px #1622300c">
-<label for="filtroHoraGlobal" style="display:block;font-weight:700;margin-bottom:8px">🕒 Filtro general de horas</label>
-<select id="filtroHoraGlobal" multiple size="5" style="width:min(100%,370px);min-height:112px;border:1px solid #dce1e6;border-radius:8px;padding:8px"></select>
-<p style="font-size:12px;color:#697586;margin:8px 0 0">Selecciona una o varias horas (Ctrl + clic). Sin selección se muestran todas. Este filtro aplica a las cuatro pestañas.</p>
-</section>
+    <section id="filtroGlobalPanel" class="filtro-panel-compacto">
+      <div class="filtro-panel-horas"><label for="filtroHoraGlobal">🕒 Filtro general de horas</label>
+        <select id="filtroHoraGlobal" multiple size="5" aria-label="Horas para las cuatro pestañas"></select>
+        <p>Selecciona una o varias horas (Ctrl + clic). Sin selección se muestran todas.</p>
+      </div>
+      <div class="carga-panel"><label for="archivos1" class="boton-carga" id="botonCarga1">📁 Cargar CHAT</label>
+        <input type="file" id="archivos1" multiple accept=".csv">
+        <div class="estado-carga" id="estadoCarga1">Cargando datos de supervisores...</div>
+        <div id="detalleCarga" role="status" aria-live="polite" style="font-size:12px;color:#536174;display:none"></div>
+        <div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
+      </div>
+    </section>
 <div style="display:none" aria-hidden="true"><select id="filtroHora1" multiple></select><select id="filtroHora2" multiple></select><select id="filtroHora3" multiple></select><select id="filtroHora4" multiple></select></div>
 <div class="tabs">
         <button class="tab active" data-tab="tab1">Auditoría Primera Respuesta</button>
         <button class="tab" data-tab="tab2">Tiempos de respuesta en CHAT</button>
         <button class="tab" data-tab="tab3">Cierre sin respuesta</button>
         <button class="tab" data-tab="tab4">Mensajes cortos asesor</button>
+        <button class="tab" data-tab="tab5">📊 Análisis por asesor</button>
     </div>
 
     <!-- Pestaña 1 -->
     <div id="tab1" class="tab-content">
-        <div class="zona-carga">
-            <label for="archivos1" class="boton-carga" id="botonCarga1">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
-                Cargar CHAT
-            </label>
-            <input type="file" id="archivos1" multiple accept=".csv">
-            <div class="estado-carga" id="estadoCarga1">Cargando datos de supervisores...</div>
-            <div id="detalleCarga" role="status" aria-live="polite" style="width:min(100%,680px);margin-top:10px;font-size:13px;color:#536174;text-align:left;display:none"></div>
-<div class="barra-progreso" id="barraProgreso1"><div class="progreso" id="progreso1"></div></div>
-        </div>
-        
         <div id="resumen"></div>
         <div class="tabla-contenedor">
             <table id="tabla1">
@@ -287,6 +289,20 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
                 <button class="btn-dashboard btn-descargar-tabla" id="btnDescargarTabla4">📥 Descargar Excel de la tabla</button>
             </div>
         </div>
+    </div>
+    <div id="tab5" class="tab-content" style="display:none">
+      <div class="asesor-panel">
+        <h2 style="font-size:19px;margin-bottom:9px">Análisis de tiempos altos por asesor</h2>
+        <p class="subtitulo" style="margin-bottom:18px">Se consideran las incidencias mayores a 10 minutos de Primera Respuesta y CHAT, sin duplicar eventos idénticos. El filtro general de horas también se aplica.</p>
+        <div class="asesor-controls"><div><label for="selectorAsesor">Seleccionar asesor</label><select id="selectorAsesor"><option value="">Selecciona un asesor...</option></select></div>
+          <div><label>Visualización</label><div class="asesor-periodos" role="group" aria-label="Agrupación del análisis"><button type="button" class="active" data-asesor-vista="day">Días</button><button type="button" data-asesor-vista="hour">Horas</button></div></div>
+        </div>
+        <div id="asesorMensaje" class="asesor-empty" role="status" aria-live="polite">Selecciona un asesor para generar los gráficos. No se calculan hasta realizar la selección.</div>
+        <div id="asesorResultados" style="display:none"><p id="asesorResumen" class="asesor-summary"></p><div class="asesor-charts">
+          <div class="asesor-chart-card"><h3 id="asesorTituloConteo">Respuestas con tiempos altos por día</h3><div class="chart-holder"><canvas id="asesorChartConteo"></canvas></div></div>
+          <div class="asesor-chart-card"><h3 id="asesorTituloMinutos">Sumatoria de minutos de espera por día</h3><div class="chart-holder"><canvas id="asesorChartMinutos"></canvas></div></div>
+        </div></div>
+      </div>
     </div>
 </div>
 <script>
@@ -831,6 +847,7 @@ await new Promise(resolve => setTimeout(resolve, 300));
             analizarMensajesCortos(registros);
             
             poblarFiltrosHora();
+              poblarSelectorAsesores();
             filtrarTabla1();
             filtrarTabla2();
             filtrarTabla3();
@@ -852,6 +869,7 @@ await new Promise(resolve => setTimeout(resolve, 300));
             for (const option of local.options) option.selected=seleccion.has(option.value);
         }
         filtrarTabla1(); filtrarTabla2(); filtrarTabla3(); filtrarTabla4();
+        if (document.getElementById("selectorAsesor").value && document.getElementById("tab5").style.display !== "none") actualizarAnalisisAsesor();
     }
     function poblarFiltrosHora() {
         const horas1 = new Set(); resultadosTabla1.forEach(r => { const h = extraerHora(r.fechaRespuesta); if (h) horas1.add(h); });
@@ -1293,6 +1311,71 @@ await new Promise(resolve => setTimeout(resolve, 300));
         });
     });
 
+    // Reporte agregado y descriptivo. No se generan valoraciones individuales.
+    let asesorVista = 'day', asesorChartConteo = null, asesorChartMinutos = null;
+    function poblarSelectorAsesores() {
+        const selector = document.getElementById('selectorAsesor');
+        const anterior = selector.value;
+        const nombres = [...new Set([...resultadosTabla1, ...resultadosTabla2]
+            .filter(r => r.skill === 'SAC' && r.asesor).map(r => r.asesor))]
+            .sort((a,b)=>a.localeCompare(b,'es'));
+        selector.replaceChildren();
+        const inicial = new Option('Selecciona un asesor...', '');selector.appendChild(inicial);
+        for(const nombre of nombres)selector.appendChild(new Option(nombre,nombre));
+        if(nombres.includes(anterior))selector.value=anterior;
+        else { document.getElementById('asesorResultados').style.display='none';document.getElementById('asesorMensaje').style.display='block'; }
+    }
+    function actualizarAnalisisAsesor() {
+        const asesor=document.getElementById('selectorAsesor').value;
+        const mensaje=document.getElementById('asesorMensaje');
+        const contenedor=document.getElementById('asesorResultados');
+        if(!datosCargados||!asesor){mensaje.style.display='block';mensaje.textContent=datosCargados?'Selecciona un asesor para generar los gráficos.':'Primero carga los reportes CHAT.';contenedor.style.display='none';return;}
+        // Se reutilizan las incidencias ya calculadas en las dos primeras pestañas.
+        const horas=new Set(Array.from(document.getElementById('filtroHoraGlobal').selectedOptions,o=>o.value));
+        const eventos=new Map();
+        for(const [tipo,lista,campo] of [['Primera respuesta',resultadosTabla1,'fechaRespuesta'],['CHAT',resultadosTabla2,'fechaAsesor']]) {
+            for(const r of lista) {
+                if(r.skill!=='SAC'||r.asesor!==asesor)continue;
+                const fecha=convertirFecha(r[campo]);
+                if(!fecha||!Number.isFinite(fecha.getTime()))continue;
+                const hora=String(fecha.getHours()).padStart(2,'0');
+                if(horas.size && !horas.has(hora) && !horas.has(String(fecha.getHours())))continue;
+                const minutos=Number(r.minutos);
+                if(!Number.isFinite(minutos)||minutos<=10)continue;
+                const clave=[tipo,r.movil,fecha.getTime(),minutos].join('|');
+                if(!eventos.has(clave))eventos.set(clave,{fecha,minutos});
+            }
+        }
+        const agregados=new Map();
+        for(const e of eventos.values()){
+            const f=e.fecha;
+            const key=asesorVista==='day'?`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`:String(f.getHours()).padStart(2,'0')+':00';
+            if(!agregados.has(key))agregados.set(key,{conteo:0,minutos:0});
+            const g=agregados.get(key);g.conteo++;g.minutos+=e.minutos;
+        }
+        const claves=[...agregados.keys()].sort();
+        const conteos=claves.map(k=>agregados.get(k).conteo);
+        const minutos=claves.map(k=>Math.round(agregados.get(k).minutos*100)/100);
+        const unidad=asesorVista==='day'?'día':'hora';
+        document.getElementById('asesorTituloConteo').textContent='Recuento de respuestas con tiempos altos por '+unidad;
+        document.getElementById('asesorTituloMinutos').textContent='Sumatoria de minutos de espera por '+unidad;
+        document.getElementById('asesorResumen').textContent=`${asesor} · ${eventos.size} incidencias · ${minutos.reduce((a,b)=>a+b,0).toLocaleString('es-SV',{maximumFractionDigits:2})} minutos acumulados · ${claves.length} períodos`;
+        mensaje.style.display=claves.length?'none':'block';
+        if(!claves.length)mensaje.textContent='No hay incidencias para este asesor con los filtros actuales.';
+        contenedor.style.display=claves.length?'block':'none';
+        if(asesorChartConteo){asesorChartConteo.destroy();asesorChartConteo=null;}
+        if(asesorChartMinutos){asesorChartMinutos.destroy();asesorChartMinutos=null;}
+        if(!claves.length)return;
+        const opciones={responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',color:'#192332',font:{weight:'bold'},formatter:v=>v}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:50,minRotation:0,autoSkip:true,maxTicksLimit:16}}}};
+        asesorChartConteo=new Chart(document.getElementById('asesorChartConteo'),{type:'bar',data:{labels:claves,datasets:[{data:conteos,backgroundColor:'#E32636',borderRadius:6}]},options:opciones});
+        asesorChartMinutos=new Chart(document.getElementById('asesorChartMinutos'),{type:'bar',data:{labels:claves,datasets:[{data:minutos,backgroundColor:'#252A31',borderRadius:6}]},options:opciones});
+    }
+    document.getElementById('selectorAsesor').addEventListener('change',actualizarAnalisisAsesor);
+    document.querySelectorAll('[data-asesor-vista]').forEach(btn=>btn.addEventListener('click',()=>{
+        asesorVista=btn.dataset.asesorVista;
+        document.querySelectorAll('[data-asesor-vista]').forEach(b=>b.classList.toggle('active',b===btn));
+        if(document.getElementById('selectorAsesor').value)actualizarAnalisisAsesor();
+    }));
     document.querySelectorAll('.tab').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
@@ -1308,7 +1391,8 @@ await new Promise(resolve => setTimeout(resolve, 300));
                 if (datosCargados) { document.getElementById('mensajeCierre').style.display = 'none'; document.getElementById('contenidoCierre').style.display = 'block'; }
                 else { document.getElementById('mensajeCierre').style.display = 'block'; document.getElementById('contenidoCierre').style.display = 'none'; }
             }
-            if (tabId === 'tab4') {
+                          if (tabId === 'tab5' && document.getElementById('selectorAsesor').value) actualizarAnalisisAsesor();
+if (tabId === 'tab4') {
                 if (datosCargados) { document.getElementById('mensajeMensajes').style.display = 'none'; document.getElementById('contenidoMensajes').style.display = 'block'; }
                 else { document.getElementById('mensajeMensajes').style.display = 'block'; document.getElementById('contenidoMensajes').style.display = 'none'; }
             }
