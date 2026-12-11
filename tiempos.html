@@ -1366,7 +1366,7 @@ await new Promise(resolve => setTimeout(resolve, 300));
         if(asesorChartConteo){asesorChartConteo.destroy();asesorChartConteo=null;}
         if(asesorChartMinutos){asesorChartMinutos.destroy();asesorChartMinutos=null;}
         if(!claves.length)return;
-        const opciones={responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',color:'#192332',font:{weight:'bold'},formatter:v=>v}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:50,minRotation:0,autoSkip:true,maxTicksLimit:16}}}};
+        const opciones={responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:28}},plugins:{legend:{display:false},datalabels:{anchor:'end',align:'top',offset:4,clip:false,clamp:true,color:'#192332',font:{weight:'bold'},formatter:v=>v}},scales:{y:{beginAtZero:true,grace:'18%',ticks:{precision:0}},x:{ticks:{maxRotation:50,minRotation:0,autoSkip:true,maxTicksLimit:16}}}};
         asesorChartConteo=new Chart(document.getElementById('asesorChartConteo'),{type:'bar',data:{labels:claves,datasets:[{data:conteos,backgroundColor:'#E32636',borderRadius:6}]},options:opciones});
         asesorChartMinutos=new Chart(document.getElementById('asesorChartMinutos'),{type:'bar',data:{labels:claves,datasets:[{data:minutos,backgroundColor:'#252A31',borderRadius:6}]},options:opciones});
     }
