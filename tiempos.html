@@ -330,15 +330,36 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             const primeraHoja = workbook.Sheets[workbook.SheetNames[0]];
             datosSupervisores = XLSX.utils.sheet_to_json(primeraHoja, { defval:"" });
             supervisoresCargados = true;
+            cacheSupervisor.clear(); cacheSkill.clear();
             estado.textContent = `Datos de supervisores cargados (${datosSupervisores.length} registros).`;
         } catch (error) {
             estado.textContent = "Error al cargar datos de supervisores: " + error.message;
             console.error(error);
         }
     }
-    cargarSupervisores();
+    const promesaSupervisores = cargarSupervisores();
 
+
+    let indicePorMovil = new Map();
+    function construirIndiceMoviles(datos) {
+        indicePorMovil = new Map();
+        for (const fila of datos) {
+            const movil = obtenerValor(fila, 'Movil').trim();
+            let grupo = indicePorMovil.get(movil);
+            if (!grupo) { grupo = []; indicePorMovil.set(movil, grupo); }
+            fila._indiceMovil = grupo.length;
+            grupo.push(fila);
+        }
+    }
+    // Caché por asesor; se reinicia al cargar la hoja de licencias.
+    const cacheSupervisor = new Map(), cacheSkill = new Map();
     function obtenerSkill(asesor) {
+        if (cacheSkill.has(asesor)) return cacheSkill.get(asesor);
+        const valorCalculado = obtenerSkillSinCache(asesor);
+        cacheSkill.set(asesor, valorCalculado);
+        return valorCalculado;
+    }
+    function obtenerSkillSinCache(asesor) {
         const asesorNormalizado = asesor.trim().toLowerCase();
         for (let fila of datosSupervisores) {
             const claves = Object.keys(fila);
@@ -365,6 +386,12 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     }
 
     function obtenerSupervisor(asesor) {
+        if (cacheSupervisor.has(asesor)) return cacheSupervisor.get(asesor);
+        const valorCalculado = obtenerSupervisorSinCache(asesor);
+        cacheSupervisor.set(asesor, valorCalculado);
+        return valorCalculado;
+    }
+    function obtenerSupervisorSinCache(asesor) {
         const asesorNormalizado = asesor.trim().toLowerCase();
         for (let fila of datosSupervisores) {
             const claves = Object.keys(fila);
@@ -727,8 +754,15 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     document.getElementById('archivos1').addEventListener('change', function(e) { if (this.files.length) procesarArchivos(this.files); });
 
     async function procesarArchivos(archivos) {
-        if (!supervisoresCargados) { alert("Los datos de supervisores aún no se han cargado."); return; }
         if (procesando1) return;
+        if (!supervisoresCargados) {
+            document.getElementById('estadoCarga1').textContent = 'Esperando datos de supervisores...';
+            await promesaSupervisores;
+            if (!supervisoresCargados) {
+                document.getElementById('estadoCarga1').textContent = 'No se pudieron cargar los supervisores. Revisa el archivo de licencias.';
+                return;
+            }
+        }
         procesando1 = true;
         const barra = document.getElementById('barraProgreso1');
         const progreso = document.getElementById('progreso1');
@@ -755,6 +789,10 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             
             registros.forEach(fila => fila._fechaParseada = convertirFecha(obtenerValor(fila, "Fecha")));
             registros.sort((a, b) => (a._fechaParseada?.getTime() || 0) - (b._fechaParseada?.getTime() || 0));
+            // Índice lineal por móvil: evita volver a recorrer todo el CSV
+            // por cada mensaje en las auditorías de respuesta.
+            construirIndiceMoviles(registros);
+            await new Promise(resolve => setTimeout(resolve, 0));
 
             analizarDatosPrimeraRespuesta(registros);
             analizarDatosChat(registros);
@@ -824,8 +862,9 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             let asesor = "";
             let fechaRespuestaTexto = "";
 
-            for (let j = i + 1; j < datos.length; j++) {
-                const siguiente = datos[j];
+            const grupoMovil = indicePorMovil.get(movil) || [];
+            for (let j = fila._indiceMovil + 1; j < grupoMovil.length; j++) {
+                const siguiente = grupoMovil[j];
                 const movil2 = obtenerValor(siguiente, "Movil").trim();
                 if (movil2 !== movil) continue;
                 
@@ -853,7 +892,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
                 }
             }
         }
-        filtrarTabla1();
+        // Renderizado único al finalizar el procesamiento.
     }
 
     function filtrarTabla1() {
@@ -867,12 +906,16 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
     function mostrarResultadosPrimeraRespuesta(resultados) {
         const tbody = document.querySelector("#tabla1 tbody");
         tbody.innerHTML = "";
-        resultados.forEach(r => {
+        // Solo renderizar las primeras 600 filas para mantener fluidez.
+        // Los filtros, métricas y exportaciones siguen usando el conjunto completo.
+        const fragmento = document.createDocumentFragment();
+        resultados.slice(0, 600).forEach(r => {
             const fila = document.createElement("tr");
             fila.innerHTML = `<td>${r.fechaAsignacion}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.fechaRespuesta}</td><td class="rojo">${r.minutos}</td>`;
-            tbody.appendChild(fila);
+            fragmento.appendChild(fila);
         });
-        document.getElementById("resumen").innerHTML = "✅ Casos encontrados: " + resultados.length;
+        tbody.appendChild(fragmento);
+        document.getElementById("resumen").innerHTML = "✅ Casos encontrados: " + resultados.length + (resultados.length > 600 ? ' (mostrando las primeras 600 filas; la exportación incluye todas)' : '');
     }
 
     // ====== LÓGICA ORIGINAL INTACTA (TABLA 2) ======
@@ -890,8 +933,9 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             if (!fechaCliente) continue;
 
             let conversacionValida = true;
-            for (let j = i + 1; j < datos.length; j++) {
-                const siguiente = datos[j];
+            const grupoMovil = indicePorMovil.get(movil) || [];
+            for (let j = fila._indiceMovil + 1; j < grupoMovil.length; j++) {
+                const siguiente = grupoMovil[j];
                 const movil2 = obtenerValor(siguiente, "Movil").trim();
                 if (movil2 !== movil) continue;
                 
@@ -922,7 +966,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             vistos.add(clave);
             return true;
         });
-        filtrarTabla2();
+        // Renderizado único al finalizar el procesamiento.
     }
 
     function filtrarTabla2() {
@@ -938,12 +982,16 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         const tbody = document.querySelector("#tabla2 tbody");
         if (!tbody) return;
         tbody.innerHTML = "";
-        resultados.forEach(r => {
+        // Solo renderizar las primeras 600 filas para mantener fluidez.
+        // Los filtros, métricas y exportaciones siguen usando el conjunto completo.
+        const fragmento = document.createDocumentFragment();
+        resultados.slice(0, 600).forEach(r => {
             const fila = document.createElement("tr");
             fila.innerHTML = `<td>${r.horaCliente}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.fechaAsesor}</td><td class="rojo">${r.minutos}</td>`;
-            tbody.appendChild(fila);
+            fragmento.appendChild(fila);
         });
-        document.getElementById("resumenChat").innerHTML = "✅ Casos de chat encontrados: " + resultados.length;
+        tbody.appendChild(fragmento);
+        document.getElementById("resumenChat").innerHTML = "✅ Casos de chat encontrados: " + resultados.length + (resultados.length > 600 ? ' (mostrando las primeras 600 filas; la exportación incluye todas)' : '');
     }
 
     // ====== TABLA 3: CON COMENTARIO HACIA ATRÁS Y AGRUPADO POR MÓVIL ======
@@ -1059,7 +1107,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
                 });
             }
         }
-        filtrarTabla3();
+        // Renderizado único al finalizar el procesamiento.
     }
 
     function filtrarTabla3() {
@@ -1074,12 +1122,16 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         const tbody = document.querySelector("#tabla3 tbody");
         if (!tbody) return;
         tbody.innerHTML = "";
-        resultados.forEach(r => {
+        // Solo renderizar las primeras 600 filas para mantener fluidez.
+        // Los filtros, métricas y exportaciones siguen usando el conjunto completo.
+        const fragmento = document.createDocumentFragment();
+        resultados.slice(0, 600).forEach(r => {
             const fila = document.createElement("tr");
             fila.innerHTML = `<td>${r.fechaAsignacion}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.skill}</td><td>${r.comentarioCliente || ''}</td><td>${r.fechaCierre}</td><td class="rojo">${r.minutos}</td>`;
-            tbody.appendChild(fila);
+            fragmento.appendChild(fila);
         });
-        document.getElementById("resumenCierre").innerHTML = "✅ Casos de cierre sin respuesta: " + resultados.length;
+        tbody.appendChild(fragmento);
+        document.getElementById("resumenCierre").innerHTML = "✅ Casos de cierre sin respuesta: " + resultados.length + (resultados.length > 600 ? ' (mostrando las primeras 600 filas; la exportación incluye todas)' : '');
     }
 
     // ====== LÓGICA ORIGINAL INTACTA (TABLA 4) ======
@@ -1132,7 +1184,7 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             vistos.add(clave);
             return true;
         });
-        filtrarTabla4();
+        // Renderizado único al finalizar el procesamiento.
     }
 
     function filtrarTabla4() {
@@ -1148,13 +1200,17 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
         const tbody = document.querySelector("#tabla4 tbody");
         if (!tbody) return;
         tbody.innerHTML = "";
-        resultados.forEach(r => {
+        // Solo renderizar las primeras 600 filas para mantener fluidez.
+        // Los filtros, métricas y exportaciones siguen usando el conjunto completo.
+        const fragmento = document.createDocumentFragment();
+        resultados.slice(0, 600).forEach(r => {
             const fila = document.createElement("tr");
             const mensajesHtml = r.mensajes.map(m => `• ${m}`).join('<br>');
             fila.innerHTML = `<td>${r.fecha}</td><td>${r.movil}</td><td>${r.asesor}</td><td>${r.supervisor}</td><td>${r.mensajes.length}</td><td>${mensajesHtml}</td>`;
-            tbody.appendChild(fila);
+            fragmento.appendChild(fila);
         });
-        document.getElementById("resumenMensajes").innerHTML = "✅ Casos de mensajes cortos o seguidos: " + resultados.length;
+        tbody.appendChild(fragmento);
+        document.getElementById("resumenMensajes").innerHTML = "✅ Casos de mensajes cortos o seguidos: " + resultados.length + (resultados.length > 600 ? ' (mostrando las primeras 600 filas; la exportación incluye todas)' : '');
     }
 
     function extraerAgenteCierre(texto) {
