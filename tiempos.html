@@ -772,12 +772,29 @@ button:focus-visible,select:focus-visible,.boton-carga:focus-visible { outline:3
             }
         }
         procesando1 = true;
+        const listaArchivos = Array.from(archivos || []);
+        const detalle = document.getElementById('detalleCarga');
+        if (detalle) detalle.style.display = 'block';
+        const cederPantalla = () => new Promise(resolve => setTimeout(resolve, 0));
+        const leerCSV = texto => new Promise((resolve, reject) => {
+            Papa.parse(texto, {
+                header: true, skipEmptyLines: true, delimitersToGuess: [',', ';', '\t', '|'],
+                worker: true, complete: resolve, error: reject
+            });
+        });
+        const informar = (porcentaje, mensaje) => {
+            const barraProgreso = document.getElementById('progreso1');
+            const estado = document.getElementById('estadoCarga1');
+            barraProgreso.style.width = porcentaje + '%';
+            estado.textContent = mensaje;
+            if (detalle) detalle.textContent = mensaje;
+        };
         const barra = document.getElementById('barraProgreso1');
         const progreso = document.getElementById('progreso1');
         const estadoCarga = document.getElementById('estadoCarga1');
         barra.style.display = 'block';
         progreso.style.width = '0%';
-        estadoCarga.innerHTML = '<span class="spinner"></span> Procesando archivos...';
+        informar(1, 'Preparando ' + listaArchivos.length + ' archivo(s)...');
         try {
             let registros = [];
             const MAX_FILAS = 500000;
