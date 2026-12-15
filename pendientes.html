@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enviados a pendientes | Claro</title><link rel="icon" href="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Coportamiento.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/flatpickr"></script><script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script><style>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enviados a pendientes | Claro</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/flatpickr"></script><script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script><style>
         :root {
             --primary: #e63946;
             --primary-dark: #c1121f;
@@ -727,10 +727,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     color: #BE1E2D !important;
     border-color: #E32636 !important;
 }
-
-#pendientesPage{display:block!important;max-width:1440px;margin:20px auto}#pendientesPage .btn-volver{display:none!important}
-.pendientes-header{display:flex;align-items:center;gap:16px;background:white;border-bottom:3px solid #e32636;padding:14px 24px}.pendientes-header img{height:46px;max-width:150px;object-fit:contain}.pendientes-header h1{font-size:21px;color:#192332}.pendientes-header p{font-size:11px;color:#697586;letter-spacing:.5px}
-</style></head><body><header class="pendientes-header"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><div><h1>Enviados a pendientes</h1><p>ANÁLISIS DE CASOS Y TRANSFERENCIAS</p></div></header><div id="pendientesPage" style="display:none; text-align:center;">
+#pendientesPage{display:block!important;max-width:1440px;margin:16px auto}.btn-volver{display:none!important}.pending-head{background:white;border-bottom:3px solid #e32636;padding:15px 24px;font-weight:750;color:#192332;font-size:20px}#pendientesAccionesExtra{margin-top:14px}</style></head><body><div class="pending-head">Enviados a pendientes</div><div id="pendientesPage" style="display:none; text-align:center;">
     <h1 style="color:var(--accent); font-weight:700;">📌 Enviados a pendientes</h1>
     <button onclick="backFromPendientes()" class="btn-volver">⬅ Volver</button>
 
@@ -826,6 +823,7 @@ function extraerAsesorReconocido(texto) {
     if (!m) return "";
     return m[1].replace(/[.,;:]+$/, "").trim();
 }
+
 function buscarLicenciaAsesor(asesor) {
     if (!asesor) return {};
     const key = asesor.toLowerCase().trim();
@@ -835,6 +833,7 @@ function buscarLicenciaAsesor(asesor) {
     }
     return {};
 }
+
 function parseFullDate(fechaStr) {
     if (!fechaStr) return new Date(0);
     try {
@@ -845,22 +844,7 @@ function parseFullDate(fechaStr) {
         return new Date(year, month - 1, day, hours, minutes, seconds || 0);
     } catch(e) { return new Date(0); }
 }
-function cargarLicenciasInicial() {
-    const urlLicencias = "https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx";
-    fetch(urlLicencias).then(res => res.arrayBuffer()).then(data => {
-        const workbook = XLSX.read(data, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        dataLicencias = XLSX.utils.sheet_to_json(sheet);
-        mapaLicencias = {};
-        dataLicencias.forEach(row => {
-            const usuario = (row["Usuario nuevo"] || "").toLowerCase().trim();
-            if (usuario) {
-                mapaLicencias[usuario] = { Supervisor: row["Supervisor"] || "", Site: row["Site"] || "", Area: row["Area"] || "" };
-            }
-        });
-    }).catch(error => console.error("Error cargando Excel de licencias:", error));
-}
+
 function generarGraficoPendientesPorHora(datos) {
     const canvas = document.getElementById("graficoPendientesPorHora");
     if (!canvas) return;
@@ -909,6 +893,7 @@ function generarGraficoPendientesPorHora(datos) {
         plugins: [ChartDataLabels]
     });
 }
+
 function generarGraficoTopAsesoresPendientes(datos) {
     const canvas = document.getElementById("graficoTopAsesoresPendientes");
     if (!canvas) return;
@@ -948,7 +933,10 @@ function generarGraficoTopAsesoresPendientes(datos) {
         plugins: [ChartDataLabels]
     });
 }
+
+// ===== PENDIENTES =====
 function cerrarReporteAgentes() { document.getElementById("modalReporteAgentes").style.display = "none"; }
+
 function renderReporteAgentes() {
     const tbody = document.querySelector("#tablaReporteAgentes tbody");
     tbody.innerHTML = "";
@@ -958,6 +946,7 @@ function renderReporteAgentes() {
         tbody.appendChild(tr);
     });
 }
+
 function ordenarReporteAgentes(columna) {
     if (reporteSortColumn === columna) { reporteSortDirection *= -1; } 
     else { reporteSortColumn = columna; reporteSortDirection = 1; }
@@ -968,6 +957,7 @@ function ordenarReporteAgentes(columna) {
     });
     renderReporteAgentes();
 }
+
 function mostrarReporteAgentes() {
     const resumen = {};
     pendientesResultados.forEach(row => {
@@ -995,6 +985,7 @@ function mostrarReporteAgentes() {
     renderReporteAgentes();
     document.getElementById("modalReporteAgentes").style.display = "block";
 }
+
 function descargarReporteAgentes() {
     if (reporteAgentesData.length === 0) { alert("No hay datos para exportar"); return; }
     const ws = XLSX.utils.json_to_sheet(reporteAgentesData.map(row => ({
@@ -1006,6 +997,9 @@ function descargarReporteAgentes() {
     XLSX.utils.book_append_sheet(wb, ws, "Reporte");
     XLSX.writeFile(wb, "Reporte_Agentes_Pendientes.xlsx");
 }
+
+// Reutiliza la misma sábana de Chats en Buscador y Pendientes.
+// Conserva el filtrado SAC y las reglas de casos existentes.
 function actualizarPendientesDesdeFilas(filas) {
             pendientesData = filas.map(row => {
                 const texto = (row.Texto || "").toLowerCase();
@@ -1042,6 +1036,7 @@ function actualizarPendientesDesdeFilas(filas) {
     document.getElementById("estadoPendientes").textContent =
         "✅ Datos disponibles: " + pendientesResultados.length + " registros de Pendientes";
 }
+
 function buscarPendientes() {
     const agentes = document.getElementById("pendienteAgente").value.toLowerCase().split(/[;,]+/).map(x => x.trim()).filter(Boolean);
     const movil = document.getElementById("pendienteMovil").value.toLowerCase().trim();
@@ -1085,6 +1080,7 @@ function buscarPendientes() {
     generarGraficoPendientesPorHora(pendientesResultados);
     generarGraficoTopAsesoresPendientes(pendientesResultados);
 }
+
 function limpiarPendientes() {
     document.getElementById("pendienteAgente").value = "";
     document.getElementById("pendienteMovil").value = "";
@@ -1098,6 +1094,9 @@ function limpiarPendientes() {
     generarGraficoPendientesPorHora(pendientesResultados);
     generarGraficoTopAsesoresPendientes(pendientesResultados);
 }
+
+
+
 function renderPendientesTable() {
     const tbody = document.querySelector("#tablaPendientes tbody");
     tbody.innerHTML = "";
@@ -1119,40 +1118,83 @@ function renderPendientesTable() {
     }
     document.getElementById("tablaPendientes").style.display = pendientesResultados.length > 0 ? "table" : "none";
 }
+
+// ===== INICIALIZACIÓN =====
+window.onload = function() {
+    setupEnterKey();
+};
+
+
+const promesaLicencias=fetch('https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer();}).then(buffer=>{const wb=XLSX.read(buffer,{type:'array'});dataLicencias=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);for(const row of dataLicencias){const key=String(row['Usuario nuevo']||'').toLowerCase().trim();if(key)mapaLicencias[key]={Supervisor:row.Supervisor||'',Site:row.Site||'',Area:row.Area||''};}}).catch(e=>{console.error(e);document.getElementById('estadoPendientes').textContent='Error al consultar licencias: '+e.message;});
 async function procesarPendientesArchivos(files){
  const lista=Array.from(files||[]);if(!lista.length)return;
- const estado=document.getElementById('estadoPendientes');estado.textContent='Leyendo '+lista.length+' archivo(s)...';
- try{
-  await promesaLicencias;
-  if(!Object.keys(mapaLicencias).length)throw new Error('No se pudo cargar el archivo de licencias.');
-  const filas=[];
-  for(let i=0;i<lista.length;i++){
-   estado.textContent='Procesando '+(i+1)+'/'+lista.length+': '+lista[i].name;
-   const texto=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsText(lista[i],'ISO-8859-1');});
-   const lines=texto.split(/\r?\n/);
-   for(let j=0;j<lines.length;j++){
-    const cols=lines[j].split(';');
-    if(cols.length>=6)filas.push({Fecha:cols[0],Agente:cols[1],Movil:cols[2],Texto:cols.slice(5).join(';')});
-    if(j%10000===0&&j>0)await new Promise(r=>setTimeout(r,0));
-   }
-  }
-  actualizarPendientesDesdeFilas(filas);
-  estado.textContent='✅ '+pendientesResultados.length+' registros de pendientes disponibles.';
- }catch(error){console.error(error);estado.textContent='Error al cargar: '+error.message;}
-}
-const promesaLicencias=new Promise(resolve=>{
- const url='https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/Licencias.xlsx';
- fetch(url).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(buffer=>{
-  const wb=XLSX.read(buffer,{type:'array'});dataLicencias=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-  for(const row of dataLicencias){const usuario=String(row['Usuario nuevo']||'').toLowerCase().trim();if(usuario)mapaLicencias[usuario]={Supervisor:row.Supervisor||'',Site:row.Site||'',Area:row.Area||''};}
- }).catch(console.error).finally(resolve);
-});
+ const estado=document.getElementById('estadoPendientes');estado.textContent='Preparando '+lista.length+' archivo(s)...';
+ try{await promesaLicencias;if(!Object.keys(mapaLicencias).length)throw Error('No se pudieron cargar las licencias');const filas=[];
+ for(let i=0;i<lista.length;i++){
+ estado.textContent='Leyendo '+(i+1)+' de '+lista.length+': '+lista[i].name;
+ const texto=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsText(lista[i],'ISO-8859-1');});
+ const lines=texto.split(/\r?\n/);for(let j=0;j<lines.length;j++){
+ const cols=lines[j].split(';');if(cols.length>=6)filas.push({Fecha:cols[0],Agente:cols[1],Movil:cols[2],Texto:cols[5]});
+ if(j&&j%15000===0)await new Promise(r=>setTimeout(r,0));}}
+ actualizarPendientesDesdeFilas(filas);estado.textContent='✅ '+pendientesResultados.length+' registros de pendientes disponibles.';
+ }catch(e){console.error(e);estado.textContent='Error al cargar: '+e.message;}}
 document.getElementById('pendientesFileInput').addEventListener('change',e=>procesarPendientesArchivos(e.target.files));
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#pendientesPage input:not([type=file])'))buscarPendientes();});
-window.addEventListener('message',event=>{
- const m=event.data;if(!m||m.type!=='CLARO_PORTAL_FILES'||m.target!=='pendientes')return;
- procesarPendientesArchivos(m.files).then(()=>event.source.postMessage({type:'CLARO_PORTAL_ACK',target:'pendientes',count:(m.files||[]).length},'*'))
- .catch(err=>event.source.postMessage({type:'CLARO_PORTAL_ERROR',target:'pendientes',message:err.message},'*'));
-});
+window.addEventListener('message',event=>{const m=event.data;if(!m||m.type!=='CLARO_PORTAL_FILES'||m.target!=='pendientes')return;procesarPendientesArchivos(m.files).then(()=>event.source.postMessage({type:'CLARO_PORTAL_ACK',target:'pendientes',count:(m.files||[]).length},'*'));});
 window.parent.postMessage({type:'CLARO_PORTAL_READY',target:'pendientes'},'*');
-</script></body></html>
+</script>
+<style>
+#pendientesAccionesExtra{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:center;margin:16px auto;padding:16px;background:#fff;border:1px solid #e1e4e8;border-left:4px solid #e32636;border-radius:10px;max-width:1200px}
+#pendientesAccionesExtra label{display:block;font-size:13px;font-weight:650;margin-bottom:6px;color:#192332}
+#pendientesAccionesExtra select{padding:10px;border:1px solid #dce1e6;border-radius:8px;min-width:240px;max-width:100%}
+#pendientesAccionesExtra button{padding:11px 16px;border:1px solid #e32636;border-radius:8px;background:#e32636;color:#fff;font-weight:700;cursor:pointer}
+#pendientesAccionesExtra button:hover{background:#be1e2d}
+</style>
+<script>
+(function(){
+ 'use strict';
+ const panel=document.createElement('div');
+ panel.id='pendientesAccionesExtra';
+ const selectorWrap=document.createElement('div');
+ const label=document.createElement('label');label.htmlFor='pendientesSelectorAsesor';label.textContent='Consulta por asesor';
+ const selector=document.createElement('select');selector.id='pendientesSelectorAsesor';
+ selectorWrap.append(label,selector);
+ const reset=document.createElement('button');reset.type='button';reset.textContent='Ver todos';
+ const excel=document.createElement('button');excel.type='button';excel.textContent='⬇ Descargar tabla filtrada (.xlsx)';
+ panel.append(selectorWrap,reset,excel);
+ const tabla=document.getElementById('tablaPendientes');
+ if(!tabla){console.warn('No se encontró tablaPendientes');return;}
+ tabla.parentNode.insertBefore(panel,tabla);
+ function llenarSelector(){
+   const actual=selector.value;
+   const nombres=[...new Set((typeof pendientesData!=='undefined'?pendientesData:[]).map(r=>String(r.AsesorReconocido||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+   selector.replaceChildren(new Option('Todos los asesores',''));
+   nombres.forEach(n=>selector.add(new Option(n,n)));
+   selector.value=nombres.includes(actual)?actual:'';
+ }
+ function aplicar(){
+   const input=document.getElementById('pendienteAgente');
+   if(input)input.value=selector.value;
+   if(typeof buscarPendientes==='function')buscarPendientes();
+   // El reporte por agentes se genera desde pendientesResultados, ya filtrados.
+ }
+ selector.addEventListener('change',aplicar);
+ reset.addEventListener('click',()=>{selector.value='';aplicar();});
+ excel.addEventListener('click',()=>{
+   if(typeof XLSX==='undefined'){alert('No se ha cargado la biblioteca XLSX.');return;}
+   const datos=typeof pendientesResultados!=='undefined'?pendientesResultados:[];
+   if(!datos.length){alert('No hay registros con los filtros actuales.');return;}
+   const columnas=['Fecha','Agente','AsesorReconocido','Supervisor','Site','Area','Movil','Texto'];
+   const encabezados=['Fecha','Agente','Asesor reconocido','Supervisor','Site','Área','Móvil','Texto'];
+   const matriz=[encabezados,...datos.map(r=>columnas.map(k=>String(r[k]??'')))];
+   const hoja=XLSX.utils.aoa_to_sheet(matriz);
+   hoja['!cols']=[{wch:22},{wch:24},{wch:35},{wch:26},{wch:17},{wch:14},{wch:22},{wch:75}];
+   const libro=XLSX.utils.book_new();XLSX.utils.book_append_sheet(libro,hoja,'Pendientes filtrados');
+   XLSX.writeFile(libro,'Enviados_a_pendientes_filtrados.xlsx');
+ });
+ // Actualizar opciones al finalizar la carga desde el portal o desde el botón manual.
+ const original=typeof actualizarPendientesDesdeFilas==='function'?actualizarPendientesDesdeFilas:null;
+ if(original){window.actualizarPendientesDesdeFilas=function(...args){const resultado=original.apply(this,args);llenarSelector();return resultado;};}
+ llenarSelector();
+})();
+</script>
+</body></html>
