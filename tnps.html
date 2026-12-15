@@ -1966,6 +1966,23 @@ function clasificarAplicaAsesor(comentario, notaNum) {
         return true;
     }
     var licenciasMap = {};
+    var licenciasListas = false;
+    var archivosPendientesLicencias = null;
+    var cargaCSVId = 0;
+    function solicitarCargaCSV(files) {
+        var seleccion = Array.prototype.slice.call(files || []);
+        if (!seleccion.length) return;
+        // Invalidate all pending callbacks from an earlier CSV immediately.
+        cargaCSVId++;
+        if (!licenciasListas) {
+            archivosPendientesLicencias = seleccion;
+            licenciasStatusEl.textContent = "⏳ Esperando licencias antes de procesar CSV...";
+            return;
+        }
+        archivosPendientesLicencias = null;
+        procesarArchivos(seleccion, cargaCSVId);
+    }
+
 var licenciasStatusEl = document.getElementById("licenciasStatus");
 
 var URLS_LICENCIAS = [
@@ -2074,7 +2091,12 @@ function cargarLicencias() {
 
                 licenciasStatusEl.className = "licencias-status ok";
                 licenciasStatusEl.textContent = "✅ " + contador + " usuarios cargados";
-                if (csvFilesEl.files && csvFilesEl.files.length > 0) procesarArchivos(csvFilesEl.files);
+                licenciasListas = true;
+                if (archivosPendientesLicencias && archivosPendientesLicencias.length) {
+                    var seleccionPendiente = archivosPendientesLicencias;
+                    archivosPendientesLicencias = null;
+                    procesarArchivos(seleccionPendiente, cargaCSVId);
+                }
                 return true;
             }
 
@@ -2092,7 +2114,7 @@ function cargarLicencias() {
     function intentarSiguiente() {
         if (idx >= URLS.length) {
             licenciasStatusEl.className = "licencias-status error";
-            licenciasStatusEl.textContent = "❌ No se pudo descargar Licencias.xlsx";
+            licenciasStatusEl.textContent = "❌ No se pudo descargar Licencias.xlsx. El CSV no se procesará sin licencias.";
             return;
         }
         var url = URLS[idx];
@@ -2302,7 +2324,7 @@ var AGENTES_EXCLUIDOS_SET = (function(){
 })();
 
 btnUpload.addEventListener("click", function() { csvFilesEl.click(); });
-csvFilesEl.addEventListener("change", function(event){ procesarArchivos(event.target.files); });
+csvFilesEl.addEventListener("change", function(event){ solicitarCargaCSV(event.target.files); });
 
 switchCompletasEl.addEventListener("click", toggleSwitchCompletas);
 switchCompletasEl.addEventListener("keydown", function(e){
@@ -5125,8 +5147,10 @@ function renderTablaPromedios(container, lista) {
         });
     }
 
-    function procesarArchivos(files) {
+    function procesarArchivos(files, idCarga) {
+        if (idCarga !== cargaCSVId || !licenciasListas) return;
         files = Array.prototype.slice.call(files || []);
+        function cargaVigente() { return idCarga === cargaCSVId; }
         totalFilesEl.textContent = files.length;
         totalRowsEl.textContent  = 0;
         totalEnMemoriaEl.textContent = 0;
@@ -5141,10 +5165,12 @@ function renderTablaPromedios(container, lista) {
         var filasAcumuladas = 0;
 
         function procesarSiguienteArchivo() {
+            if (!cargaVigente()) return;
             if (fileIndex >= files.length) {
                 actualizarProgreso(98, "Generando gráficos...", filasAcumuladas + " filas procesadas");
                 totalEnMemoriaEl.textContent = filasEnMemoria.length;
                 setTimeout(function() {
+                    if (!cargaVigente()) return;
                     try {
                         agregarYRenderizar();
                     } catch (e) {
@@ -5159,6 +5185,7 @@ function renderTablaPromedios(container, lista) {
             var file = files[fileIndex];
             var nombreArchivo = file.name;
             readFileAsText(file).then(function(content){
+                if (!cargaVigente()) return;
                 try {
                     var rows = parseCSV(content, ";");
                     if (rows.length === 0) { fileIndex++; procesarSiguienteArchivo(); return; }
@@ -5179,8 +5206,10 @@ function renderTablaPromedios(container, lista) {
                     var r = headerIndex + 1;
 
                     function procesarChunk() {
+                        if (!cargaVigente()) return;
                         var end = Math.min(r + CHUNK_SIZE, totalFilas);
                         for (; r < end; r++) {
+                            if (!cargaVigente()) return;
                             var row = rows[r];
                             if (!row) continue;
                             var ans1 = row[iAns1];
@@ -5254,11 +5283,13 @@ function renderTablaPromedios(container, lista) {
                     }
                     procesarChunk();
                 } catch (err) {
+                    if (!cargaVigente()) return;
                     console.error("Error procesando " + nombreArchivo, err);
                     fileIndex++;
                     procesarSiguienteArchivo();
                 }
             }).catch(function(err){
+                if (!cargaVigente()) return;
                 console.error("Error leyendo " + nombreArchivo, err);
                 fileIndex++;
                 procesarSiguienteArchivo();
