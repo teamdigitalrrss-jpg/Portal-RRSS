@@ -26,11 +26,10 @@
 <section id="home"><div class="panel"><h2>Centro de carga de archivos</h2><p class="muted">Selecciona todos los CSV desde una sola ventana. El portal identifica el tipo por nombre y permite corregirlo antes de enviar los archivos a los módulos correspondientes.</p><div class="upload"><strong>📁 Cargar reportes</strong><p class="muted">Puedes seleccionar varios archivos de la misma carpeta. Los reportes de Chat, tNPS y Operator Sessions se distribuirán automáticamente.</p><input type="file" id="allFiles" accept=".csv" multiple aria-label="Seleccionar reportes CSV"><div id="fileList" class="filelist" aria-live="polite"></div></div><div class="row"><button class="btn" id="loadAll" type="button">Aplicar archivos a los sitios</button><button class="btn secondary" id="clear" type="button">Limpiar selección</button><span class="status" id="status" role="status" aria-live="polite">Sin archivos seleccionados.</span></div></div>
 <section id="dashboardHome" aria-label="Resumen de indicadores"><h2>Resumen de indicadores</h2><p class="muted" id="homeDashboardStatus" role="status" aria-live="polite">Selecciona los reportes y pulsa «Aplicar archivos a los sitios» para actualizar los gráficos.</p>
 <div class="home-grid">
-<article class="home-chart wide"><h3>tNPS por periodo</h3><div class="canvas-wrap"><canvas id="homeTnpsPeriodo" aria-label="tNPS por periodo"></canvas></div></article>
-<article class="home-chart wide"><h3>📈 Evolución tNPS por Site</h3><div class="canvas-wrap"><canvas id="homeTnpsEvolucion" aria-label="Evolución tNPS por Site"></canvas></div></article>
 <article class="home-chart"><h3>tNPS por Site</h3><div id="homeSites" class="home-graph-empty">Esperando reporte tNPS...</div></article>
 <article class="home-chart"><h3>Activa tu Chip por Hora</h3><div class="canvas-wrap"><canvas id="homeBotChip" aria-label="Activa tu Chip por Hora"></canvas></div></article>
-</div></section></section>
+<article class="home-chart wide"><h3>tNPS por periodo</h3><div class="canvas-wrap"><canvas id="homeTnpsPeriodo" aria-label="tNPS por periodo"></canvas></div></article>
+<article class="home-chart wide"><h3>📈 Evolución tNPS por Site</h3><div class="canvas-wrap"><canvas id="homeTnpsEvolucion" aria-label="Evolución tNPS por Site"></canvas></div></article></div></section></section>
 <section class="viewer" id="viewer"><div class="viewer-head"><h2 id="viewerTitle"></h2><button class="btn secondary" type="button" id="back">⌂ Volver al inicio</button></div>
 <iframe title="Comportamiento tNPS" id="frame-tnps" data-src="tnps.html" loading="lazy" hidden></iframe><iframe title="Fallas BOT" id="frame-bot" data-src="bot.html" loading="lazy" hidden></iframe><iframe title="Tiempos de respuesta" id="frame-tiempos" data-src="tiempos.html" loading="lazy" hidden></iframe><iframe title="Buscar licencias" id="frame-licencias" data-src="licencias.html" loading="lazy" hidden></iframe><iframe title="Enviados a pendientes" id="frame-pendientes" data-src="pendientes.html" loading="lazy" hidden></iframe><iframe title="Buscador OM" id="frame-om" data-src="om.html" loading="lazy" hidden></iframe><iframe title="Conexiones One Marketer" id="frame-conexiones" data-src="conexiones.html" loading="lazy" hidden></iframe><iframe title="Tracking RRSS" id="frame-tracking" data-src="tracking.html" loading="lazy" hidden></iframe></section></main></div></div>
 <script>
@@ -42,7 +41,7 @@ const setStatus=(text,good=false)=>{$('status').textContent=text;$('status').cla
 async function sha256(value){const bytes=new TextEncoder().encode(value),digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 function touch(){if(!authenticated)return;lastActivity=Date.now();sessionStorage.setItem(SESSION_KEY,String(lastActivity));}
 function showPortal(){authenticated=true;$('loginScreen').style.display='none';$('portal').style.display='block';touch();}
-function closeSession(){for(const key in homeCharts){homeCharts[key].chart.destroy();delete homeCharts[key];}$('homeSites').textContent='Esperando reporte tNPS...';$('homeDashboardStatus').textContent='Selecciona los reportes para actualizar los gráficos.';authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
+function closeSession(){for(const key in homeCharts){homeCharts[key].chart.destroy();delete homeCharts[key];}for(const c of homeGaugeCharts)c.destroy();homeGaugeCharts.length=0;lastGaugeSignature='';$('homeSites').textContent='Esperando reporte tNPS...';$('homeDashboardStatus').textContent='Selecciona los reportes para actualizar los gráficos.';authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
 $('loginCard').addEventListener('submit',async e=>{e.preventDefault();const value=$('password').value;try{if(await sha256(value)===PASSWORD_SHA256){$('password').value='';$('loginError').textContent='';showPortal();}else{$('loginError').textContent='Contraseña incorrecta. Intenta nuevamente.';}}catch(err){$('loginError').textContent='No se pudo validar. Abre el portal mediante HTTPS.';}});
 $('togglePassword').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('togglePassword').textContent=show?'Ocultar':'Mostrar';$('togglePassword').setAttribute('aria-pressed',String(show));});
 $('logout').addEventListener('click',closeSession);
@@ -62,7 +61,7 @@ $('loadAll').addEventListener('click',()=>{if(!fileEntries.length){setStatus('Se
 $('clear').addEventListener('click',()=>{fileEntries=[];$('allFiles').value='';$('fileList').replaceChildren();rebuildSelections();setStatus('Selección limpiada. Los datos ya procesados en los sitios no se borran.');});
 window.addEventListener('message',e=>{if(!authenticated)return;const m=e.data;if(!m||!sites.some(s=>s.key===m.target))return;const f=$('frame-'+m.target);if(e.source!==f.contentWindow)return;if(m.type==='CLARO_PORTAL_READY'){ready.add(m.target);scheduleDelivery(m.target);}else if(m.type==='CLARO_PORTAL_ACK'){setStatus('Carga enviada a '+sites.find(s=>s.key===m.target).title+' ('+m.count+' archivo(s)).',true);}else if(m.type==='CLARO_PORTAL_ERROR'){sentVersions.delete(m.target);setStatus('No se pudo transferir a '+m.target+': '+m.message);}});
 // Lectura de gráficos de los módulos originales sin modificar sus archivos.
-const homeCharts={};
+const homeCharts={};const homeGaugeCharts=[];let lastGaugeSignature="";
 function homeCopy(id,source){
  if(!source||!window.Chart)return false;
  const labels=Array.from(source.data.labels||[]);
@@ -83,10 +82,22 @@ function syncHomeCharts(){
    if(key==='tnps'){
     const row=w.document.getElementById('gaugesRow');const box=$('homeSites');
     if(row&&row.querySelector('.gauge-item')){
-      box.replaceChildren();box.classList.remove('home-graph-empty');
+      const gaugeSignature=Array.from(row.querySelectorAll('.gauge-item')).map(el=>el.textContent+'|'+(w.Chart.getChart(el.querySelector('canvas'))?.data.datasets[0]?.data||[]).join(',')).join(';');
+      if(gaugeSignature===lastGaugeSignature)continue;lastGaugeSignature=gaugeSignature;
+      for(const c of homeGaugeCharts)c.destroy();homeGaugeCharts.length=0;box.replaceChildren();box.classList.remove('home-graph-empty');
       for(const item of row.querySelectorAll('.gauge-item')){
        const div=document.createElement('div');div.className='home-site';
-       div.textContent=item.innerText||item.textContent;box.appendChild(div);
+       const canvas=item.querySelector('canvas');
+       const holder=document.createElement('div');holder.style.cssText='height:115px;position:relative;margin:0 auto 8px;max-width:180px';
+       const dest=document.createElement('canvas');holder.appendChild(dest);div.appendChild(holder);
+       for(const node of item.querySelectorAll('.gauge-site-name,.gauge-count,.gauge-details')){
+        const text=document.createElement('div');text.textContent=node.textContent;text.style.cssText='font-size:12px;margin:4px 0;white-space:pre-line';div.appendChild(text);
+       }
+       box.appendChild(div);
+       if(canvas){const source=w.Chart.getChart(canvas);if(source){
+        const copy=new Chart(dest,{type:source.config.type,data:{labels:[...(source.data.labels||[])],datasets:source.data.datasets.map(d=>({data:[...(d.data||[])],backgroundColor:d.backgroundColor,borderColor:d.borderColor,borderWidth:d.borderWidth||0,circumference:d.circumference,rotation:d.rotation}))},options:{responsive:true,maintainAspectRatio:false,animation:false,rotation:source.options.rotation,circumference:source.options.circumference,cutout:source.options.cutout,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+        homeGaugeCharts.push(copy);
+       }}
       }updated=true;
     }
    }
