@@ -16,7 +16,7 @@
 .home-chart .canvas-wrap{height:310px;position:relative}.home-chart.wide .canvas-wrap{height:345px}
 #homeSites{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.home-site{min-width:140px;flex:1 1 150px;background:#fafafb;border:1px solid #e1e4e8;border-radius:9px;padding:14px;text-align:center}
 .home-site b{font-size:23px;display:block;margin:8px 0}.home-site small{color:#697586}
-.home-graph-empty{font-size:13px;color:#697586;padding:24px;text-align:center}.home-chart .canvas-wrap canvas{max-width:100%}
+.home-graph-empty{font-size:13px;color:#697586;padding:24px;text-align:center}.home-chart .canvas-wrap canvas{width:100%!important;height:100%!important;max-width:100%}
 @media(max-width:900px){.home-grid{grid-template-columns:1fr}.home-chart.wide{grid-column:auto}}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script></head><body>
 <section id="loginScreen"><form id="loginCard" autocomplete="off"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><h1>Portal de Reportería RRSS</h1><p class="muted">Acceso del equipo · Introduce la contraseña compartida.</p><label for="password">Contraseña</label><div class="passwordrow"><input id="password" type="password" required autocomplete="off"><button id="togglePassword" class="btn secondary" type="button" aria-pressed="false">Mostrar</button></div><button class="btn submit" type="submit">Ingresar al portal</button><p id="loginError" role="alert" aria-live="polite"></p><p class="muted">La sesión se cerrará tras 5 horas sin actividad.</p></form></section>
@@ -63,12 +63,12 @@ window.addEventListener('message',e=>{if(!authenticated)return;const m=e.data;if
 // Lectura de gráficos de los módulos originales sin modificar sus archivos.
 const homeCharts={};const homeGaugeCharts=[];let lastGaugeSignature="";
 function homeCopy(id,source){
- if(!source||!window.Chart)return false;
- const labels=Array.from(source.data.labels||[]);
- const datasets=(source.data.datasets||[]).map(d=>({label:d.label||'',data:Array.from(d.data||[]),backgroundColor:d.backgroundColor||'#e32636',borderColor:d.borderColor||'#e32636',borderWidth:2,tension:.25}));
- const signature=JSON.stringify({labels,datasets});if(homeCharts[id]?.signature===signature)return true;
- if(homeCharts[id])homeCharts[id].chart.destroy();
- homeCharts[id]={signature,chart:new Chart($(id),{type:source.config.type||'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:datasets.length>1}},scales:{x:{ticks:{maxTicksLimit:18}},y:{grace:'10%'}}}})};return true;
+ if(!source||!source.canvas||!source.canvas.width||!source.canvas.height)return false;
+ const src=source.canvas,dst=$(id),ctx=dst.getContext('2d');
+ // Copia exacta del gráfico original: colores, etiquetas, escalas y plugins.
+ if(dst.width!==src.width||dst.height!==src.height){dst.width=src.width;dst.height=src.height;}
+ ctx.clearRect(0,0,dst.width,dst.height);ctx.drawImage(src,0,0);
+ return true;
 }
 function syncHomeCharts(){
  if(!authenticated)return;
@@ -88,17 +88,18 @@ function syncHomeCharts(){
       for(const item of row.querySelectorAll('.gauge-item')){
        const div=document.createElement('div');div.className='home-site';
        const canvas=item.querySelector('canvas');
-       const holder=document.createElement('div');holder.style.cssText='height:115px;position:relative;margin:0 auto 8px;max-width:180px';
+       const holder=document.createElement('div');holder.style.cssText='height:130px;position:relative;margin:0 auto 8px;max-width:180px';
        const dest=document.createElement('canvas');holder.appendChild(dest);div.appendChild(holder);
        for(const node of item.querySelectorAll('.gauge-site-name,.gauge-count,.gauge-details')){
         const text=document.createElement('div');text.textContent=node.textContent;text.style.cssText='font-size:12px;margin:4px 0;white-space:pre-line';div.appendChild(text);
        }
        box.appendChild(div);
-       if(canvas){const source=w.Chart.getChart(canvas);if(source){
-        const copy=new Chart(dest,{type:source.config.type,data:{labels:[...(source.data.labels||[])],datasets:source.data.datasets.map(d=>({data:[...(d.data||[])],backgroundColor:d.backgroundColor,borderColor:d.borderColor,borderWidth:d.borderWidth||0,circumference:d.circumference,rotation:d.rotation}))},options:{responsive:true,maintainAspectRatio:false,animation:false,rotation:source.options.rotation,circumference:source.options.circumference,cutout:source.options.cutout,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
-        homeGaugeCharts.push(copy);
-       }}
-      }updated=true;
+       if(canvas&&canvas.width&&canvas.height){
+         dest.width=canvas.width;dest.height=canvas.height;
+         dest.getContext('2d').drawImage(canvas,0,0);
+       }
+      }
+updated=true;
     }
    }
   }catch(e){console.debug('Esperando gráficos de '+key,e.message);}
