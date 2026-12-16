@@ -16,7 +16,7 @@
 .home-chart .canvas-wrap{height:310px;position:relative}.home-chart.wide .canvas-wrap{height:345px}
 #homeSites{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.home-site{min-width:140px;flex:1 1 150px;background:#fafafb;border:1px solid #e1e4e8;border-radius:9px;padding:14px;text-align:center}
 .home-site b{font-size:23px;display:block;margin:8px 0}.home-site small{color:#697586}
-.home-graph-empty{font-size:13px;color:#697586;padding:24px;text-align:center}.home-chart .canvas-wrap canvas{width:100%!important;height:100%!important;max-width:100%}
+.home-graph-empty{font-size:13px;color:#697586;padding:24px;text-align:center}.home-chart .canvas-wrap canvas{display:block;width:100%!important;height:100%!important;max-width:100%}
 @media(max-width:900px){.home-grid{grid-template-columns:1fr}.home-chart.wide{grid-column:auto}}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script></head><body>
 <section id="loginScreen"><form id="loginCard" autocomplete="off"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><h1>Portal de Reportería RRSS</h1><p class="muted">Acceso del equipo · Introduce la contraseña compartida.</p><label for="password">Contraseña</label><div class="passwordrow"><input id="password" type="password" required autocomplete="off"><button id="togglePassword" class="btn secondary" type="button" aria-pressed="false">Mostrar</button></div><button class="btn submit" type="submit">Ingresar al portal</button><p id="loginError" role="alert" aria-live="polite"></p><p class="muted">La sesión se cerrará tras 5 horas sin actividad.</p></form></section>
@@ -41,7 +41,7 @@ const setStatus=(text,good=false)=>{$('status').textContent=text;$('status').cla
 async function sha256(value){const bytes=new TextEncoder().encode(value),digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 function touch(){if(!authenticated)return;lastActivity=Date.now();sessionStorage.setItem(SESSION_KEY,String(lastActivity));}
 function showPortal(){authenticated=true;$('loginScreen').style.display='none';$('portal').style.display='block';touch();}
-function closeSession(){for(const key in homeCharts){homeCharts[key].chart.destroy();delete homeCharts[key];}for(const c of homeGaugeCharts)c.destroy();homeGaugeCharts.length=0;lastGaugeSignature='';$('homeSites').textContent='Esperando reporte tNPS...';$('homeDashboardStatus').textContent='Selecciona los reportes para actualizar los gráficos.';authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
+function closeSession(){for(const key in homeCharts){if(homeCharts[key]?.chart)homeCharts[key].chart.destroy();delete homeCharts[key];}for(const c of homeGaugeCharts)c.destroy();homeGaugeCharts.length=0;lastGaugeSignature='';$('homeSites').textContent='Esperando reporte tNPS...';$('homeDashboardStatus').textContent='Selecciona los reportes para actualizar los gráficos.';authenticated=false;sessionStorage.removeItem(SESSION_KEY);for(const t of timers.values())clearTimeout(t);timers.clear();ready.clear();sentVersions.clear();for(const s of sites){const f=$('frame-'+s.key);f.removeAttribute('src');f.classList.remove('module-active');f.hidden=true;}fileEntries=[];for(const g of Object.keys(selections))selections[g]=[];$('allFiles').value='';$('fileList').replaceChildren();$('password').value='';$('portal').style.display='none';$('loginScreen').style.display='grid';$('loginError').textContent='';navigate('home');$('password').focus();}
 $('loginCard').addEventListener('submit',async e=>{e.preventDefault();const value=$('password').value;try{if(await sha256(value)===PASSWORD_SHA256){$('password').value='';$('loginError').textContent='';showPortal();}else{$('loginError').textContent='Contraseña incorrecta. Intenta nuevamente.';}}catch(err){$('loginError').textContent='No se pudo validar. Abre el portal mediante HTTPS.';}});
 $('togglePassword').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('togglePassword').textContent=show?'Ocultar':'Mostrar';$('togglePassword').setAttribute('aria-pressed',String(show));});
 $('logout').addEventListener('click',closeSession);
@@ -65,9 +65,14 @@ const homeCharts={};const homeGaugeCharts=[];let lastGaugeSignature="";
 function homeCopy(id,source){
  if(!source||!source.canvas||!source.canvas.width||!source.canvas.height)return false;
  const src=source.canvas,dst=$(id),ctx=dst.getContext('2d');
- // Copia exacta del gráfico original: colores, etiquetas, escalas y plugins.
- if(dst.width!==src.width||dst.height!==src.height){dst.width=src.width;dst.height=src.height;}
- ctx.clearRect(0,0,dst.width,dst.height);ctx.drawImage(src,0,0);
+ const box=dst.parentElement.getBoundingClientRect();
+ const width=Math.max(320,Math.round(box.width));
+ const height=Math.max(220,Math.round(box.height));
+ const ratio=Math.min(width/src.width,height/src.height);
+ const drawWidth=src.width*ratio,drawHeight=src.height*ratio;
+ if(dst.width!==width||dst.height!==height){dst.width=width;dst.height=height;}
+ ctx.clearRect(0,0,width,height);
+ ctx.drawImage(src,(width-drawWidth)/2,(height-drawHeight)/2,drawWidth,drawHeight);
  return true;
 }
 function syncHomeCharts(){
@@ -94,9 +99,21 @@ function syncHomeCharts(){
         const text=document.createElement('div');text.textContent=node.textContent;text.style.cssText='font-size:12px;margin:4px 0;white-space:pre-line';div.appendChild(text);
        }
        box.appendChild(div);
-       if(canvas&&canvas.width&&canvas.height){
-         dest.width=canvas.width;dest.height=canvas.height;
-         dest.getContext('2d').drawImage(canvas,0,0);
+       if(canvas){
+         const source=w.Chart.getChart(canvas);
+         if(source&&source.data.datasets.length){
+           const d=source.data.datasets[0],score=Number(d.data[0])||0;
+           const color=Array.isArray(d.backgroundColor)?d.backgroundColor[0]:'#e32636';
+           const plugin={id:'homeGaugeText',afterDraw(chart){
+             const arc=chart.getDatasetMeta(0).data[0];if(!arc)return;
+             const ctx=chart.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+             ctx.fillStyle=color;ctx.font='bold 23px Segoe UI, Arial';
+             ctx.fillText(score.toFixed(2),arc.x,arc.y-2);
+             ctx.fillStyle='#6B6B6B';ctx.font='600 10px Segoe UI, Arial';
+             ctx.fillText('tNPS',arc.x,arc.y+20);ctx.restore();
+           }};
+           homeGaugeCharts.push(new Chart(dest,{type:'doughnut',data:{datasets:[{data:[score,100-score],backgroundColor:[color,'#E8E8E8'],borderWidth:0,circumference:180,rotation:270,cutout:'72%'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false},tooltip:{enabled:false},datalabels:{display:false}}},plugins:[plugin]}));
+         }
        }
       }
 updated=true;
