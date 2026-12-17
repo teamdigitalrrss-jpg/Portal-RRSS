@@ -21,11 +21,25 @@
 
 /* Los módulos tNPS/BOT se procesan fuera de pantalla, pero con ancho real para Chart.js. */
 iframe.dashboard-worker{display:block!important;position:absolute!important;left:-12000px!important;top:0!important;width:1250px!important;height:1100px!important;visibility:visible!important;pointer-events:none!important;opacity:0!important}
+
+/* Menú lateral fijo durante el desplazamiento de los gráficos de Inicio. */
+@media(min-width:951px){
+ .layout{align-items:start;}
+ .layout>aside{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;align-self:start;z-index:5;}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script></head><body>
 <section id="loginScreen"><form id="loginCard" autocomplete="off"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><h1>Portal de Reportería RRSS</h1><p class="muted">Acceso del equipo · Introduce la contraseña compartida.</p><label for="password">Contraseña</label><div class="passwordrow"><input id="password" type="password" required autocomplete="off"><button id="togglePassword" class="btn secondary" type="button" aria-pressed="false">Mostrar</button></div><button class="btn submit" type="submit">Ingresar al portal</button><p id="loginError" role="alert" aria-live="polite"></p><p class="muted">La sesión se cerrará tras 5 horas sin actividad.</p></form></section>
 <div id="portal"><header class="top"><img src="https://raw.githubusercontent.com/teamdigitalrrss-jpg/tNPS-diario/main/claro%20(1).png" alt="Claro"><span class="divider"></span><div><h1>Portal de Reportería RRSS</h1><small>CENTRO DE ANÁLISIS Y SEGUIMIENTO</small></div><button class="btn secondary logout" id="logout" type="button">Cerrar sesión</button></header>
-<div class="layout"><aside><h3>NAVEGACIÓN</h3><button class="navitem active" type="button" data-site="home"><span class="dot"></span>Inicio</button>
-<button class="navitem" type="button" data-site="tnps"><span class="dot"></span>Comportamiento tNPS</button><button class="navitem" type="button" data-site="bot"><span class="dot"></span>Fallas BOT</button><button class="navitem" type="button" data-site="tiempos"><span class="dot"></span>Tiempos de respuesta</button><button class="navitem" type="button" data-site="licencias"><span class="dot"></span>Buscar licencias</button><button class="navitem" type="button" data-site="pendientes"><span class="dot"></span>Enviados a pendientes</button><button class="navitem" type="button" data-site="om"><span class="dot"></span>Buscador OM</button><button class="navitem" type="button" data-site="conexiones"><span class="dot"></span>Conexiones One Marketer</button><button class="navitem" type="button" data-site="tracking"><span class="dot"></span>Tracking RRSS</button></aside><main>
+<div class="layout"><aside><h3>NAVEGACIÓN</h3>
+<button class="navitem active" type="button" data-site="home"><span class="dot"></span>Inicio</button>
+<button class="navitem" type="button" data-site="tnps"><span class="dot"></span>Comportamiento tNPS</button>
+<button class="navitem" type="button" data-site="bot"><span class="dot"></span>Fallas BOT</button>
+<button class="navitem" type="button" data-site="tiempos"><span class="dot"></span>Tiempos de respuesta</button>
+<button class="navitem" type="button" data-site="pendientes"><span class="dot"></span>Enviados a pendientes</button>
+<button class="navitem" type="button" data-site="om"><span class="dot"></span>Buscador OM</button>
+<button class="navitem" type="button" data-site="conexiones"><span class="dot"></span>Conexiones One Marketer</button>
+<button class="navitem" type="button" data-site="licencias"><span class="dot"></span>Buscar licencias</button>
+<button class="navitem" type="button" data-site="tracking"><span class="dot"></span>Tracking RRSS</button></aside><main>
 <section id="home"><div class="panel"><h2>Centro de carga de archivos</h2><p class="muted">Selecciona todos los CSV desde una sola ventana. El portal identifica el tipo por nombre y permite corregirlo antes de enviar los archivos a los módulos correspondientes.</p><div class="upload"><strong>📁 Cargar reportes</strong><p class="muted">Puedes seleccionar varios archivos de la misma carpeta. Los reportes de Chat, tNPS y Operator Sessions se distribuirán automáticamente.</p><input type="file" id="allFiles" accept=".csv" multiple aria-label="Seleccionar reportes CSV"><div id="fileList" class="filelist" aria-live="polite"></div></div><div class="row"><button class="btn" id="loadAll" type="button">Aplicar archivos a los sitios</button><button class="btn secondary" id="clear" type="button">Limpiar selección</button><span class="status" id="status" role="status" aria-live="polite">Sin archivos seleccionados.</span></div></div>
 <section id="dashboardHome" aria-label="Resumen de indicadores"><h2>Resumen de indicadores</h2><p class="muted" id="homeDashboardStatus" role="status" aria-live="polite">Selecciona los reportes y pulsa «Aplicar archivos a los sitios» para actualizar los gráficos.</p>
 <div class="home-grid">
