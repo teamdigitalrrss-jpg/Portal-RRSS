@@ -711,14 +711,22 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
                   const cases = sum(total,valid), activations = sum(bot,valid);
                   const avg = activations / valid.length;
                   const rate = cases ? 100 * activations / cases : 0;
-                  // Comparación con referencia de las horas anteriores con casos.
+                  // Solo alertar cuando hay demanda suficiente y cae la eficacia relativa.
+                  // Nunca marcar una caída por menor volumen de casos.
                   const drops = [];
-                  valid.forEach((h,i)=>{
-                      const previous = valid.slice(Math.max(0,i-3),i);
-                      if (previous.length < 2 || Number(total[h]||0)<3) return;
-                      const baseline = previous.reduce((a,k)=>a+(Number(bot[k]||0)/Math.max(1,Number(total[k]||0))),0)/previous.length;
-                      const current = Number(bot[h]||0)/Number(total[h]);
-                      if (baseline >= .3 && current <= baseline*.6 && baseline-current >= .2) drops.push(String(h).padStart(2,'0')+':00');
+                  const active = valid.filter(h => Number(total[h]||0)>=5);
+                  const reference = active.map(h=>Number(bot[h]||0)/Number(total[h])).sort((a,b)=>a-b);
+                  const median = reference.length ? reference[Math.floor(reference.length/2)] : 0;
+                  const typicalCases = active.length ? sum(total,active)/active.length : 0;
+                  active.forEach(h=>{
+                      const casesHour=Number(total[h]||0), botHour=Number(bot[h]||0);
+                      const share=botHour/casesHour;
+                      // Volumen normal/alto: >= 70% del promedio de casos de horas activas.
+                      // Caída sustancial: ratio >= 25 puntos inferior y <= 60% de referencia.
+                      if (active.length>=4 && typicalCases>=5 && casesHour>=Math.max(5,typicalCases*.7) &&
+                          median>=.4 && share<=median*.6 && median-share>=.25) {
+                          drops.push(String(h).padStart(2,'0')+':00');
+                      }
                   });
                   const issue = [];
                   for (const [label,arr] of [['Time Out',timeout],['Error',error],['DUI ilegible',dui]]) {
@@ -731,9 +739,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
                   }
                   const alert = drops.length>0 || issue.length>0;
                   chipMensaje = '📊 *Activa tu Chip | 08:00-23:00*\n'+
-                      (alert?'🟡 ALERTA detectada.':'🟢 Sin alertas relevantes en los datos disponibles.')+'\n'+
+                      (alert?'🟡 ALERTA detectada.':'🟢 Comportamiento sin alertas relevantes en los datos disponibles.')+'\n'+
                       'Activaciones BOT: '+activations+' de '+cases+' casos ('+rate.toFixed(1)+'%). Promedio: '+avg.toFixed(1)+' por hora con casos.'+
-                      (drops.length?'\nCaída relativa de activaciones: '+drops.join(', ')+'.':'')+
+                      (drops.length?'\nBaja activación con volumen de casos significativo: '+drops.join(', ')+'.':'')+
                       (issue.length?'\nIncremento de: '+issue.join(', ')+'.':'');
               }
           }
