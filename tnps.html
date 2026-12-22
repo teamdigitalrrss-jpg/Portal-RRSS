@@ -1070,6 +1070,11 @@ body { background:var(--bg); color:var(--text); }
  .card { padding:15px; }
  .chart-card { padding:13px; }
 }
+
+.detractores-sites-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.detractores-sites-plot{min-width:0;border:1px solid var(--border);border-radius:10px;background:#fff;padding:12px}
+.detractores-sites-label{font-size:12px;font-weight:700;color:var(--text);text-align:center;margin-bottom:8px}
+@media(max-width:900px){.detractores-sites-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1217,6 +1222,18 @@ body { background:var(--bg); color:var(--text); }
     </div>
 </div>
 
+              <div class="charts-row-1" style="margin-top:18px;" id="detractoresSitesSection">
+                <div class="chart-card">
+                  <div class="chart-card-header">
+                    <div class="chart-title alert-title">📉 Detractores por Site <span class="chart-sub">— cantidad por día u hora y total por Site</span></div>
+                    <div class="view-switch" id="viewSwitchDetractoresSites"><button type="button" data-view="day">Día</button><button type="button" data-view="hour" class="active">Horas</button></div>
+                  </div>
+                  <div class="detractores-sites-grid">
+                    <div class="detractores-sites-plot"><div class="detractores-sites-label">Evolución de detractores por Site</div><div class="chart-canvas-wrap medium"><canvas id="chartDetractoresSitesLine"></canvas><div class="chart-empty" id="chartDetractoresSitesLineEmpty">Sin datos</div></div></div>
+                    <div class="detractores-sites-plot"><div class="detractores-sites-label">Total de detractores por Site</div><div class="chart-canvas-wrap medium"><canvas id="chartDetractoresSitesBar"></canvas><div class="chart-empty" id="chartDetractoresSitesBarEmpty">Sin datos</div></div></div>
+                  </div>
+                </div>
+              </div>
             <div class="charts-row-1" style="margin-top:18px;">
                 <div class="chart-card">
                     <div class="chart-card-header">
@@ -2902,6 +2919,7 @@ function agregarYRenderizar() {
     }
 
     renderGraficoBarras();
+      renderDetractoresPorSite();
     renderGraficoLinealSites(); // <-- Asegúrate de tener esta línea si agregaste el gráfico de líneas
     renderGraficoBarSkills();
     renderGraficoAlertas();
@@ -4836,6 +4854,46 @@ function renderTablaPromedios(container, lista) {
         });
     }
 
+    var vistaActualDetractoresSites = 'hour';
+    var chartDetractoresSitesLineInstance = null;
+    var chartDetractoresSitesBarInstance = null;
+    document.getElementById('viewSwitchDetractoresSites').addEventListener('click',function(e){
+      var button=e.target.closest('button[data-view]');if(!button)return;
+      var view=button.getAttribute('data-view');if(view===vistaActualDetractoresSites)return;
+      vistaActualDetractoresSites=view;
+      this.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b===button);});
+      renderDetractoresPorSite();
+    });
+    function renderDetractoresPorSite(){
+      if(chartDetractoresSitesLineInstance){chartDetractoresSitesLineInstance.destroy();chartDetractoresSitesLineInstance=null;}
+      if(chartDetractoresSitesBarInstance){chartDetractoresSitesBarInstance.destroy();chartDetractoresSitesBarInstance=null;}
+      var byPeriod=new Map(),totals=new Map(),sites=new Set();
+      for(var i=0;i<filasFiltradasCache.length;i++){
+        var f=filasFiltradasCache[i];
+        if(!f.fechaYMD||f.notaNum===null||f.notaNum>6)continue;
+        var site=String(f.site||'(Sin Site)').trim();
+        var p=vistaActualDetractoresSites==='hour'?getPeriodoKey1Hour(f.fechaYMD,f.hora):getPeriodoKey(f.fechaYMD,'day',f.hora);
+        sites.add(site);totals.set(site,(totals.get(site)||0)+1);
+        if(!byPeriod.has(p.key))byPeriod.set(p.key,{label:p.label,sortKey:p.sortKey,counts:new Map()});
+        var counts=byPeriod.get(p.key).counts;counts.set(site,(counts.get(site)||0)+1);
+      }
+      var emptyLine=document.getElementById('chartDetractoresSitesLineEmpty');
+      var emptyBar=document.getElementById('chartDetractoresSitesBarEmpty');
+      if(!sites.size){emptyLine.style.display='flex';emptyBar.style.display='flex';return;}
+      emptyLine.style.display='none';emptyBar.style.display='none';
+      var names=Array.from(sites).sort(function(a,b){return a.localeCompare(b,'es');});
+      var periods=Array.from(byPeriod.values()).sort(function(a,b){return a.sortKey.localeCompare(b.sortKey);});
+      var palette=['#0D6EFD','#28A745','#E32636','#FD7E14','#673AB7','#E91E63','#17A2B8'];
+      var colors=new Map(names.map(function(n,i){return[n,palette[i%palette.length]];}));
+      var common={responsive:true,maintainAspectRatio:false,animation:false,plugins:{datalabels:{display:false},legend:{position:'top',labels:{usePointStyle:true}}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:18}}}};
+      chartDetractoresSitesLineInstance=new Chart(document.getElementById('chartDetractoresSitesLine'),{
+        type:'line',data:{labels:periods.map(function(p){return p.label;}),datasets:names.map(function(n){return{label:n,data:periods.map(function(p){return p.counts.get(n)||0;}),borderColor:colors.get(n),backgroundColor:colors.get(n),borderWidth:2,tension:.3,pointRadius:4,pointHoverRadius:7,fill:false};})},options:common
+      });
+      chartDetractoresSitesBarInstance=new Chart(document.getElementById('chartDetractoresSitesBar'),{
+        type:'bar',data:{labels:names,datasets:[{label:'Detractores',data:names.map(function(n){return totals.get(n)||0;}),backgroundColor:names.map(function(n){return colors.get(n);}),borderRadius:6,maxBarThickness:70}]},
+        options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:20}},plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'top',color:'#192332',font:{weight:'bold'},formatter:function(v){return v;}}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{precision:0}},x:{ticks:{maxRotation:45}}}}
+      });
+    }
     function renderGraficoLinealSites() {
     if (chartLinealSitesInstance) { try { chartLinealSitesInstance.destroy(); } catch(e){} chartLinealSitesInstance = null; }
     var filas = filasFiltradasCache;
@@ -6246,7 +6304,7 @@ if (btnExportarExcel) {
  function ordenarPaneles(){
   var principal=document.querySelector('.container > .card');
   if(!principal)return;
-  var nombres=['chartDiario','gaugesRow','chartLinealSites','chartPieSkills','chartReincidencia','chartDetractores','top5MejoresContainer','encuestasTableContainer','commentTableContainer','chartTopAsesores','chartRecuperacion','chartAlertas'];
+  var nombres=['chartDiario','gaugesRow','chartLinealSites','chartDetractoresSitesLine','chartPieSkills','chartReincidencia','chartDetractores','top5MejoresContainer','encuestasTableContainer','commentTableContainer','chartTopAsesores','chartRecuperacion','chartAlertas'];
   var paneles=nombres.map(function(id){var el=document.getElementById(id);return el&&el.closest('.charts-row-1, .charts-row-2');});
   if(paneles.some(function(el){return !el;}))return;
   // El reporte general va dentro de la tarjeta tNPS por Site.
