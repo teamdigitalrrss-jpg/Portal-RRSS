@@ -206,7 +206,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
             <div class="row">
                 <div class="col-12 mb-4"><div class="card"><div class="card-header">3. Gráfico de Barras (Total, Errores, Time Out y Activaciones)</div><div class="card-body"><canvas id="myChart"></canvas></div></div></div>
                 <div class="col-12 mb-4"><div class="card"><div class="card-header">Errores encontrados por hora (clic para filtrar)</div><div class="card-body"><canvas id="errorsHourlyChart"></canvas></div></div></div>
-                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Activa tu Chip por Hora</div><div class="card-body"><canvas id="hourlyChartChip"></canvas></div></div></div>
+                <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2"><span>Activa tu Chip por Hora</span><button type="button" class="btn btn-custom btn-sm" id="chipDetallesBtn">📋 Detalles</button></div><div class="card-body"><canvas id="hourlyChartChip"></canvas><div id="chipDetallesPanel" class="mt-3 p-3 rounded" style="display:none;border:1px solid #DCE1E6;background:var(--card-bg);color:var(--text)"><div class="fw-bold mb-2">Diagnóstico de activaciones (08:00 a 23:00)</div><div id="chipDetallesTexto" style="white-space:pre-line;font-size:.9rem" aria-live="polite"></div><button type="button" class="btn btn-custom btn-sm mt-3" id="chipCopiarBtn">📋 Copiar para WhatsApp</button><span id="chipCopiarEstado" class="ms-2 small" aria-live="polite"></span></div></div></div></div>
                 <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Soporte Hogar por Hora</div><div class="card-body"><canvas id="hourlyChartSoporte"></canvas></div></div></div>
                 <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Consulta de factura por Hora</div><div class="card-body"><canvas id="hourlyChartFactura"></canvas></div></div></div>
                 <div class="col-12 col-md-6 mb-4"><div class="card"><div class="card-header">Consumo móvil por Hora</div><div class="card-body"><canvas id="hourlyChartConsumo"></canvas></div></div></div>
@@ -689,7 +689,64 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
             }
         });
     });
-    // ============ CARGA DE ARCHIVOS ============
+          // Diagnóstico independiente: reutiliza las mismas series del gráfico, sin alterar filtros.
+      let chipMensaje = '';
+      document.getElementById('chipDetallesBtn').addEventListener('click', () => {
+          const panel = document.getElementById('chipDetallesPanel');
+          if (panel.style.display !== 'none') { panel.style.display = 'none'; return; }
+          const chart = hourlyCharts.hourlyChartChip;
+          const text = document.getElementById('chipDetallesTexto');
+          if (!chart || !allResults.length) {
+              chipMensaje = 'Activa tu Chip: no hay datos cargados para elaborar el diagnóstico.';
+          } else {
+              const series = name => chart.data.datasets.find(d => d.label === name)?.data || [];
+              const total = series('Total de Casos'), bot = series('Activaciones BOT');
+              const timeout = series('Time Out'), error = series('Casos con Error'), dui = series('DUI ilegible');
+              const hours = Array.from({length:16}, (_,i)=>i+8);
+              const valid = hours.filter(h => Number(total[h] || 0) > 0);
+              if (!valid.length) {
+                  chipMensaje = 'Activa tu Chip | Sin datos suficientes entre 08:00 y 23:00 para evaluar el funcionamiento.';
+              } else {
+                  const sum = (arr, hs) => hs.reduce((a,h)=>a+Number(arr[h]||0),0);
+                  const cases = sum(total,valid), activations = sum(bot,valid);
+                  const avg = activations / valid.length;
+                  const rate = cases ? 100 * activations / cases : 0;
+                  // Comparación con referencia de las horas anteriores con casos.
+                  const drops = [];
+                  valid.forEach((h,i)=>{
+                      const previous = valid.slice(Math.max(0,i-3),i);
+                      if (previous.length < 2 || Number(total[h]||0)<3) return;
+                      const baseline = previous.reduce((a,k)=>a+(Number(bot[k]||0)/Math.max(1,Number(total[k]||0))),0)/previous.length;
+                      const current = Number(bot[h]||0)/Number(total[h]);
+                      if (baseline >= .3 && current <= baseline*.6 && baseline-current >= .2) drops.push(String(h).padStart(2,'0')+':00');
+                  });
+                  const issue = [];
+                  for (const [label,arr] of [['Time Out',timeout],['Error',error],['DUI ilegible',dui]]) {
+                      const n=sum(arr,valid), pct=cases?100*n/cases:0;
+                      const previous=valid.slice(0,Math.max(1,Math.floor(valid.length/2)));
+                      const recent=valid.slice(Math.max(1,Math.floor(valid.length/2)));
+                      const oldRate=sum(arr,previous)/Math.max(1,sum(total,previous));
+                      const newRate=sum(arr,recent)/Math.max(1,sum(total,recent));
+                      if (n>=3 && newRate>=oldRate*1.5 && newRate-oldRate>=.05) issue.push(label+' ('+n+' casos)');
+                  }
+                  const alert = drops.length>0 || issue.length>0;
+                  chipMensaje = '📊 *Activa tu Chip | 08:00-23:00*\n'+
+                      (alert?'🟡 ALERTA detectada.':'🟢 Sin alertas relevantes en los datos disponibles.')+'\n'+
+                      'Activaciones BOT: '+activations+' de '+cases+' casos ('+rate.toFixed(1)+'%). Promedio: '+avg.toFixed(1)+' por hora con casos.'+
+                      (drops.length?'\nCaída relativa de activaciones: '+drops.join(', ')+'.':'')+
+                      (issue.length?'\nIncremento de: '+issue.join(', ')+'.':'');
+              }
+          }
+          text.textContent=chipMensaje;
+          document.getElementById('chipCopiarEstado').textContent='';
+          panel.style.display='block';
+      });
+      document.getElementById('chipCopiarBtn').addEventListener('click',async()=>{
+          const status=document.getElementById('chipCopiarEstado');
+          try { await navigator.clipboard.writeText(chipMensaje); status.textContent='Copiado'; }
+          catch(e) { status.textContent='Selecciona y copia el texto manualmente.'; }
+      });
+// ============ CARGA DE ARCHIVOS ============
     let botBusy = false;
     function botProgress(value, text) {
         document.getElementById('botProgress').style.display = 'block';
