@@ -729,20 +729,31 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
                       }
                   });
                   const issue = [];
+                  // Detectar picos por hora, no por volumen acumulado ni por mitades del día.
+                  // Compara tasas (incidencias / casos) con las tres horas previas con casos.
                   for (const [label,arr] of [['Time Out',timeout],['Error',error],['DUI ilegible',dui]]) {
-                      const n=sum(arr,valid), pct=cases?100*n/cases:0;
-                      const previous=valid.slice(0,Math.max(1,Math.floor(valid.length/2)));
-                      const recent=valid.slice(Math.max(1,Math.floor(valid.length/2)));
-                      const oldRate=sum(arr,previous)/Math.max(1,sum(total,previous));
-                      const newRate=sum(arr,recent)/Math.max(1,sum(total,recent));
-                      if (n>=3 && newRate>=oldRate*1.5 && newRate-oldRate>=.05) issue.push(label+' ('+n+' casos)');
+                      const peaks=[];
+                      valid.forEach((h,i)=>{
+                          const previous=valid.slice(Math.max(0,i-3),i);
+                          if (previous.length<2) return;
+                          const casesHour=Number(total[h]||0), count=Number(arr[h]||0);
+                          const prevCases=sum(total,previous), prevCount=sum(arr,previous);
+                          if (casesHour<5 || count<3 || prevCases<10) return;
+                          const currentRate=count/casesHour, baseline=prevCount/prevCases;
+                          // Alerta solo si se duplica la tasa previa y aumenta al menos 10 puntos.
+                          // Si el volumen baja proporcionalmente, no se genera alerta.
+                          if (currentRate>=Math.max(.15,baseline*2) && currentRate-baseline>=.10) {
+                              peaks.push(String(h).padStart(2,'0')+':00');
+                          }
+                      });
+                      if(peaks.length) issue.push(label+' ('+peaks.join(', ')+')');
                   }
                   const alert = drops.length>0 || issue.length>0;
                   chipMensaje = '📊 *Activa tu Chip | 08:00-23:00*\n'+
                       (alert?'🟡 ALERTA detectada.':'🟢 Comportamiento sin alertas relevantes en los datos disponibles.')+'\n'+
                       'Activaciones BOT: '+activations+' de '+cases+' casos ('+rate.toFixed(1)+'%). Promedio: '+avg.toFixed(1)+' por hora con casos.'+
                       (drops.length?'\nBaja activación con volumen de casos significativo: '+drops.join(', ')+'.':'')+
-                      (issue.length?'\nIncremento de: '+issue.join(', ')+'.':'');
+                      (issue.length?'\nPicos respecto a horas anteriores: '+issue.join('; ')+'.':'');
               }
           }
           text.textContent=chipMensaje;
