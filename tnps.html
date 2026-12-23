@@ -4901,21 +4901,36 @@ function renderTablaPromedios(container, lista) {
       try {
         if(!chartDetractoresSitesLineInstance||!chartDetractoresSitesBarInstance)throw new Error('Primero carga los reportes.');
         if(!navigator.clipboard||!window.ClipboardItem)throw new Error('El navegador no permite copiar imágenes aquí. Usa HTTPS.');
-        // Draw the two original Chart.js canvases on one crisp 2x export surface.
-        var a=document.getElementById('chartDetractoresSitesLine');
-        var b=document.getElementById('chartDetractoresSitesBar');
-        var scale=2, w=1600,h=660;
-        var out=document.createElement('canvas');out.width=w*scale;out.height=h*scale;
-        var ctx=out.getContext('2d');ctx.scale(scale,scale);
-        ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);
-        ctx.fillStyle='#20242B';ctx.font='bold 25px Arial';ctx.fillText('Detractores por Site',32,46);
-        ctx.font='bold 19px Arial';ctx.fillText('Evolución de detractores por Site',32,95);
-        ctx.fillText('Total de detractores por Site',815,95);
-        ctx.drawImage(a,30,115,740,500);ctx.drawImage(b,815,115,740,500);
+          // Exportar las dos tarjetas con la misma proporción y altura visibles.
+          var grid=document.querySelector('#detractoresSitesSection .detractores-sites-grid');
+          var plots=grid.querySelectorAll('.detractores-sites-plot');
+          var r1=plots[0].getBoundingClientRect(),r2=plots[1].getBoundingClientRect();
+          var gap=Math.max(0,r2.left-r1.right);
+          var width=r1.width+r2.width+gap;
+          var height=Math.max(r1.height,r2.height);
+          if(width<10||height<10)throw new Error('Los gráficos aún no están visibles.');
+          var scale=Math.max(2,2400/width);
+          var out=document.createElement('canvas');
+          out.width=Math.round(width*scale);out.height=Math.round(height*scale);
+          var ctx=out.getContext('2d');ctx.scale(scale,scale);
+          ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,width,height);
+          // Cada gráfico se dibuja en su tamaño real, sin estirar la barra.
+          for(var i=0;i<plots.length;i++){
+            var rect=plots[i].getBoundingClientRect();
+            var x=i===0?0:r2.left-r1.left;
+            ctx.fillStyle='#FFFFFF';ctx.fillRect(x,0,rect.width,rect.height);
+            ctx.strokeStyle='#DFE3E8';ctx.strokeRect(x+.5,.5,rect.width-1,rect.height-1);
+            var label=plots[i].querySelector('.detractores-sites-label');
+            ctx.fillStyle='#192332';ctx.font='bold 12px Segoe UI, Arial';ctx.textAlign='center';
+            ctx.fillText(label.textContent.trim(),x+rect.width/2,23);
+            var canvas=plots[i].querySelector('canvas');
+            var box=canvas.getBoundingClientRect();
+            ctx.drawImage(canvas,x+box.left-rect.left,box.top-rect.top,box.width,box.height);
+          }
         var blob=await new Promise(function(resolve){out.toBlob(resolve,'image/png');});
         if(!blob)throw new Error('No se pudo generar la imagen.');
         await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-        status.textContent='✓ Gráficos copiados en HD (3200 × 1320).';
+        status.textContent='✓ Gráficos copiados en HD, sin distorsión.';
       }catch(err){status.textContent='No se pudo copiar: '+err.message;}
       finally{button.disabled=false;}
     });
