@@ -2103,6 +2103,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                     else if (dI === 6) { currentFilterCategory="Activa tu Chip"; currentFilterError=null; currentFilterActivation='dui_ilegible'; currentFilterTimeOut=null; }
                     else if (dI === 7) { currentFilterCategory="Suspensión por robo"; currentFilterError=null; currentFilterActivation='en_proceso'; currentFilterTimeOut=null; }
                     else if (dI === 8) { currentFilterCategory="Suspensión por robo"; currentFilterError=null; currentFilterActivation='suspendido'; currentFilterTimeOut=null; }
+                    else if (dI === 9) { currentFilterCategory="Consumo móvil"; currentFilterError=null; currentFilterActivation='consumo_detalle'; currentFilterTimeOut=null; }
                     currentFilterHour=null; currentFilterHourSeries=null; currentFilterHourCase=null;
                     updateFilterIndicator(); updateTable(); renderAllCharts();
                 },
@@ -2131,7 +2132,8 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                 }
                 return rC.includes(currentFilterHourCase) && r.hora === currentFilterHour;
             });
-            if (currentFilterHourSeries === 'error') f = f.filter(r => r.error === true);
+            if (currentFilterHourSeries === 'error') f = f.filter(r => r.error === true || (currentFilterHourCase === 'Consumo móvil' && r.hasConsumoDetalleError === true));
+            else if (currentFilterHourSeries === 'consumo_detalle') f = f.filter(r => r.hasConsumoDetalleError === true);
             else if (currentFilterHourSeries === 'timeout') f = f.filter(r => r.timeOut === true);
             else if (currentFilterHourSeries === 'bot') f = f.filter(r => r.tipoActivacion === 'bot');
             else if (currentFilterHourSeries === 'asesor') f = f.filter(r => r.tipoActivacion === 'asesor' && r.esActivaChip);
@@ -2142,7 +2144,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
             return f;
         }
         if (currentFilterCategory) f = f.filter(r => r.categoria.split(' / ').map(s => s.trim()).includes(currentFilterCategory));
-        if (currentFilterError !== null) f = f.filter(r => r.error === currentFilterError);
+        if (currentFilterError !== null) f = f.filter(r => currentFilterError ? (r.error === true || (currentFilterCategory === 'Consumo móvil' && r.hasConsumoDetalleError === true)) : r.error === false);
         if (currentFilterActivation) {
             f = f.filter(r => {
                 if (currentFilterActivation === 'bot') return r.tipoActivacion === 'bot';
@@ -2151,6 +2153,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                 if (currentFilterActivation === 'dui_ilegible') return r.hasDuiIlegible === true;
                 if (currentFilterActivation === 'en_proceso') return r.hasSuspensionProceso === true;
                 if (currentFilterActivation === 'suspendido') return r.hasSuspendido === true;
+                if (currentFilterActivation === 'consumo_detalle') return r.hasConsumoDetalleError === true;
                 return false;
             });
         }
@@ -2190,14 +2193,14 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
             if (currentFilterHour !== null && currentFilterHourSeries !== null && currentFilterHourCase !== null) {
                 if (currentFilterHourCase === FILTER_CASE_ERRORS_HOURLY) parts.push(`Errores en la hora = ${currentFilterHour}:00`);
                 else {
-                    const sN = { total:'Total', error:'Error', timeout:'Time Out', bot:'Activaciones BOT', asesor:'Activación Asesor', asesor_fuera:'Activación Asesor (Fuera)', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido' };
+                    const sN = { total:'Total', error:'Error', timeout:'Time Out', bot:'Activaciones BOT', asesor:'Activación Asesor', asesor_fuera:'Activación Asesor (Fuera)', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido', consumo_detalle:'No disponible' };
                     parts.push(`Hora = ${currentFilterHour}:00, Serie = ${sN[currentFilterHourSeries] || currentFilterHourSeries}, Categoría = ${currentFilterHourCase}`);
                 }
             } else {
                 if (currentFilterCategory) parts.push(`Categoría = ${currentFilterCategory}`);
                 if (currentFilterError !== null) parts.push(`Error = ${currentFilterError?'Sí':'No'}`);
                 if (currentFilterActivation) {
-                    const aN = { bot:'BOT', asesor:'Asesor', asesor_fuera:'Asesor Fuera', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido' };
+                    const aN = { bot:'BOT', asesor:'Asesor', asesor_fuera:'Asesor Fuera', dui_ilegible:'DUI ilegible', en_proceso:'En proceso', suspendido:'Suspendido', consumo_detalle:'No disponible' };
                     parts.push(`Activación = ${aN[currentFilterActivation] || currentFilterActivation}`);
                 }
                 if (currentFilterTimeOut !== null) parts.push(`TimeOut = ${currentFilterTimeOut?'Sí':'No'}`);
