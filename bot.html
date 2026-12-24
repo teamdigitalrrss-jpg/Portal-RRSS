@@ -1970,7 +1970,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
         renderHourlyChart('hourlyChartChip', 'Activa tu Chip', data, ['total','error','timeout','bot','asesor','asesor_fuera','dui_ilegible']);
         renderHourlyChart('hourlyChartSoporte', 'Soporte Hogar', data.filter(r => r.categoria.includes('Soporte Hogar')), ['total','error','timeout']);
         renderHourlyChart('hourlyChartFactura', 'Consulta de factura', data.filter(r => r.categoria.includes('Consulta de factura')), ['total','error','timeout']);
-        renderHourlyChart('hourlyChartConsumo', 'Consumo móvil', data.filter(r => r.categoria.includes('Consumo móvil')), ['total','error','timeout']);
+        renderHourlyChart('hourlyChartConsumo', 'Consumo móvil', data.filter(r => r.categoria.includes('Consumo móvil')), ['total','error','timeout','consumo_detalle']);
         renderHourlyChart('hourlyChartSuspension', 'Suspensión por robo', data.filter(r => r.categoria.includes('Suspensión por robo')), ['total','error','timeout','en_proceso','suspendido']);
     }
     function getChartTextColor() { return document.body.classList.contains('dark') ? '#f0f0f0' : '#333'; }
@@ -1984,6 +1984,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
         const tBH = new Array(24).fill(0), eBH = new Array(24).fill(0), toBH = new Array(24).fill(0);
         const bBH = new Array(24).fill(0), aBH = new Array(24).fill(0), afBH = new Array(24).fill(0);
         const duiBH = new Array(24).fill(0);
+        const consumoDetalleBH = new Array(24).fill(0);
         const procesoBH = new Array(24).fill(0);
         const suspendidoBH = new Array(24).fill(0);
         results.forEach(r => {
@@ -2001,6 +2002,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                     if (r.hasSuspendido) suspendidoBH[h]++;
                 } else {
                     tBH[h]++; if (r.error || (caseName === 'Consumo móvil' && r.hasConsumoDetalleError)) eBH[h]++; if (r.timeOut) toBH[h]++;
+                    if (caseName === 'Consumo móvil' && r.hasConsumoDetalleError) consumoDetalleBH[h]++;
                 }
             }
         });
@@ -2014,6 +2016,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
         if (seriesArray.includes('total')) datasets.push(mk('Total de Casos', tBH, 'rgba(144,238,144,1)'));
         if (seriesArray.includes('error')) datasets.push(mk('Casos con Error', eBH, 'rgba(238,35,35,1)'));
         if (seriesArray.includes('timeout')) datasets.push(mk('Time Out', toBH, 'rgba(255,165,0,1)'));
+        if (seriesArray.includes('consumo_detalle')) datasets.push(mk('Detalle de navegación no disponible', consumoDetalleBH, 'rgba(142,68,173,1)'));
         if (seriesArray.includes('bot')) datasets.push(mk('Activaciones BOT', bBH, 'rgba(54,162,235,1)'));
         if (seriesArray.includes('asesor')) datasets.push(mk('Activación Asesor', aBH, 'rgba(255,159,64,1)'));
         if (seriesArray.includes('asesor_fuera')) datasets.push(mk('Activación Asesor (Fuera)', afBH, 'rgba(153,102,255,1)'));
