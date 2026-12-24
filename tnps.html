@@ -1230,7 +1230,7 @@ body { background:var(--bg); color:var(--text); }
                   </div>
                   <div class="detractores-sites-grid">
                     <div class="detractores-sites-plot"><div class="detractores-sites-label">Evolución de detractores por Site</div><div class="chart-canvas-wrap medium"><canvas id="chartDetractoresSitesLine"></canvas><div class="chart-empty" id="chartDetractoresSitesLineEmpty">Sin datos</div></div></div>
-                    <div class="detractores-sites-plot"><div class="detractores-sites-label">Total de detractores por Site</div><div class="chart-canvas-wrap medium"><canvas id="chartDetractoresSitesBar"></canvas><div class="chart-empty" id="chartDetractoresSitesBarEmpty">Sin datos</div></div></div>
+                    <div class="detractores-sites-plot"><div class="detractores-sites-label">Detractores / Encuestas por Site (%)</div><div class="chart-canvas-wrap medium"><canvas id="chartDetractoresSitesBar"></canvas><div class="chart-empty" id="chartDetractoresSitesBarEmpty">Sin datos</div></div></div>
                   </div>
                 </div>
               </div>
@@ -4867,11 +4867,13 @@ function renderTablaPromedios(container, lista) {
     function renderDetractoresPorSite(){
       if(chartDetractoresSitesLineInstance){chartDetractoresSitesLineInstance.destroy();chartDetractoresSitesLineInstance=null;}
       if(chartDetractoresSitesBarInstance){chartDetractoresSitesBarInstance.destroy();chartDetractoresSitesBarInstance=null;}
-      var byPeriod=new Map(),totals=new Map(),sites=new Set();
+      var byPeriod=new Map(),totals=new Map(),surveys=new Map(),sites=new Set();
       for(var i=0;i<filasFiltradasCache.length;i++){
         var f=filasFiltradasCache[i];
-        if(!f.fechaYMD||f.notaNum===null||f.notaNum>6)continue;
+        if(!f.fechaYMD||f.notaNum===null)continue;
         var site=String(f.site||'(Sin Site)').trim();
+          surveys.set(site,(surveys.get(site)||0)+1);
+          if(f.notaNum>6)continue;
         var p=vistaActualDetractoresSites==='hour'?getPeriodoKey1Hour(f.fechaYMD,f.hora):getPeriodoKey(f.fechaYMD,'day',f.hora);
         sites.add(site);totals.set(site,(totals.get(site)||0)+1);
         if(!byPeriod.has(p.key))byPeriod.set(p.key,{label:p.label,sortKey:p.sortKey,counts:new Map()});
@@ -4891,7 +4893,7 @@ function renderTablaPromedios(container, lista) {
       });
       chartDetractoresSitesBarInstance=new Chart(document.getElementById('chartDetractoresSitesBar'),{
         type:'bar',data:{labels:names,datasets:[{label:'Detractores',data:names.map(function(n){return totals.get(n)||0;}),backgroundColor:names.map(function(n){return colors.get(n);}),borderRadius:6,maxBarThickness:70}]},
-        options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:20}},plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'top',color:'#192332',font:{weight:'bold'},formatter:function(v){return v;}}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{precision:0}},x:{ticks:{maxRotation:45}}}}
+        options:{responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{top:20}},plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'top',color:'#192332',font:{weight:'bold'},formatter:function(v,ctx){var n=surveys.get(names[ctx.dataIndex])||0;return v+' / '+n+' ('+(n?(100*v/n).toFixed(1):'0.0')+'%)';}}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{precision:0}},x:{ticks:{maxRotation:45}}}}
       });
     }
 
