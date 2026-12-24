@@ -2913,7 +2913,7 @@ function agregarYRenderizar() {
         gaugesRowEl.appendChild(fragment);
         for (var ci = 0; ci < canvases.length; ci++) {
             var cch = canvases[ci];
-            var color = cch.tnps >= UMBRAL_TNPS ? "#B91C2C" : "#DC3545";
+            var color = cch.tnps >= UMBRAL_TNPS ? "#28A745" : "#DC3545";
             gaugesInstances.push(crearGauge(cch.canvas, cch.tnps, color));
         }
     }
