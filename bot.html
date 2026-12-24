@@ -407,6 +407,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
     const TIMEOUT_PHRASE1 = "Lo sentimos", TIMEOUT_PHRASE2 = "el tiempo de espera ha finalizado";
     const BOT_GREETING = "¡Hola! Soy ClaroBot";
     const DUI_ILEGIBLE_PHRASE = "Parece que la foto de tu DUI frontal es ilegible";
+    const CONSUMO_ERROR_PHRASE = "Detalle de navegación no disponible";
     const SUSPENSION_PROCESO_PHRASE = "La solicitud de suspensión";
     const SUSPENDIDO_PHRASE = "queda suspendido exitosamente.";
 
@@ -871,7 +872,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
                 effectiveByBotCount:0, effectiveByAsesorCount:0, hasTimeOut:false,
                 isActivaChip:false, hasError:false, activationText:'',
                 firstFechaCompleta:'', redSocial: getRedSocial(mR), hasDuiIlegible:false,
-                hasSuspensionProceso:false, hasSuspendido:false
+                hasSuspensionProceso:false, hasSuspendido:false, hasConsumoDetalleError:false
             });
             const info = mIM.get(k);
             const ag = String(row[colInfo.agente] || '').trim().toUpperCase();
@@ -888,6 +889,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
             if (nT.includes(normalizeForSearch(TIMEOUT_PHRASE1)) && nT.includes(normalizeForSearch(TIMEOUT_PHRASE2))) info.hasTimeOut = true;
             if (nT.includes(normalizeForSearch("tu Chip Claro")) && nT.includes(normalizeForSearch("completa tu documento"))) info.isActivaChip = true;
             if (nT.includes(duiN)) info.hasDuiIlegible = true;
+            if (nT.includes(normalizeForSearch(CONSUMO_ERROR_PHRASE))) info.hasConsumoDetalleError = true;
             if (nT.includes(suspProcesoN)) info.hasSuspensionProceso = true;
             if (nT.includes(suspendidoN)) info.hasSuspendido = true;
         });
@@ -904,7 +906,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
         });
         let tR = [];
         cM.forEach((conv, k) => {
-            const mI = mIM.get(k) || { effectiveByBotCount:0, effectiveByAsesorCount:0, hasTimeOut:false, isActivaChip:false, hasError:false, activationText:'', redSocial:'WhatsApp', hasDuiIlegible:false, hasSuspensionProceso:false, hasSuspendido:false };
+            const mI = mIM.get(k) || { effectiveByBotCount:0, effectiveByAsesorCount:0, hasTimeOut:false, isActivaChip:false, hasError:false, activationText:'', redSocial:'WhatsApp', hasDuiIlegible:false, hasSuspensionProceso:false, hasSuspendido:false, hasConsumoDetalleError:false };
             const dC = [];
             const normalizedTexts = conv.textos.map(t => normalizeForSearch(t));
             for (let cat of CATEGORIES) {
@@ -945,7 +947,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
                     effectiveByAsesorCount: mI.effectiveByAsesorCount,
                     hasDuiIlegible: hasEffectiveBot ? false : mI.hasDuiIlegible,
                     hasSuspensionProceso: mI.hasSuspensionProceso,
-                    hasSuspendido: mI.hasSuspendido
+                    hasSuspendido: mI.hasSuspendido,
+                    hasConsumoDetalleError: mI.hasConsumoDetalleError
                 });
             }
         });
@@ -1900,7 +1903,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
             r.categoria.split(' / ').forEach(c => {
                 if (tS.hasOwnProperty(c)) {
                     tS[c]++;
-                    if (r.error) eS[c]++;
+                    if (r.error || (c === 'Consumo móvil' && r.hasConsumoDetalleError)) eS[c]++;
                     if (r.timeOut) toS[c]++;
                     if (c === "Activa tu Chip") {
                         if (r.esActivaChip) {
@@ -1997,7 +2000,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                     if (r.hasSuspensionProceso) procesoBH[h]++;
                     if (r.hasSuspendido) suspendidoBH[h]++;
                 } else {
-                    tBH[h]++; if (r.error) eBH[h]++; if (r.timeOut) toBH[h]++;
+                    tBH[h]++; if (r.error || (caseName === 'Consumo móvil' && r.hasConsumoDetalleError)) eBH[h]++; if (r.timeOut) toBH[h]++;
                 }
             }
         });
