@@ -1890,11 +1890,11 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
     function renderAllCharts() {
         const fD = getFilteredResults();
         const tS = {}, eS = {}, toS = {}, aB = {}, aA = {}, aAF = {};
-        const duiIlegible = {}, enProceso = {}, suspendido = {};
+        const duiIlegible = {}, enProceso = {}, suspendido = {}, consumoDetalle = {};
         CATEGORIES.forEach(c => {
             tS[c.category]=0; eS[c.category]=0; toS[c.category]=0;
             aB[c.category]=0; aA[c.category]=0; aAF[c.category]=0;
-            duiIlegible[c.category]=0; enProceso[c.category]=0; suspendido[c.category]=0;
+            duiIlegible[c.category]=0; enProceso[c.category]=0; suspendido[c.category]=0; consumoDetalle[c.category]=0;
         });
         let totalAF = 0;
         fD.forEach(r => { if (r.tipoActivacion === 'asesor' && !r.esActivaChip) totalAF += r.effectiveByAsesorCount || 0; });
@@ -1905,6 +1905,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                     tS[c]++;
                     if (r.error || (c === 'Consumo móvil' && r.hasConsumoDetalleError)) eS[c]++;
                     if (r.timeOut) toS[c]++;
+                    if (c === 'Consumo móvil' && r.hasConsumoDetalleError) consumoDetalle[c]++;
                     if (c === "Activa tu Chip") {
                         if (r.esActivaChip) {
                             aB[c] += r.effectiveByBotCount||0; aA[c] += r.effectiveByAsesorCount||0;
@@ -1918,7 +1919,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                 }
             });
         });
-        renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido);
+        renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido, consumoDetalle);
         renderErrorsHourlyChart(fD);
         renderHourlyCharts(fD);
     }
@@ -2049,7 +2050,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
             }
         });
     }
-    function renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido) {
+    function renderChart(tS, eS, toS, aB, aA, aAF, duiIlegible, enProceso, suspendido, consumoDetalle) {
         const ctx = document.getElementById('myChart').getContext('2d');
         if (myChart) myChart.destroy();
         const cats = Object.keys(tS);
@@ -2060,6 +2061,7 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
         const dui = cats.map(c => c === "Activa tu Chip" ? duiIlegible[c] : null);
         const proc = cats.map(c => c === "Suspensión por robo" ? enProceso[c] : null);
         const susp = cats.map(c => c === "Suspensión por robo" ? suspendido[c] : null);
+        const detalle = cats.map(c => c === "Consumo móvil" ? consumoDetalle[c] : null);
         const tC = getChartTextColor(), gC = getChartGridColor();
         const c3D = (color) => {
             const c = document.createElement('canvas').getContext('2d');
@@ -2081,7 +2083,8 @@ hexToRgba(getAdvisorColor(k),0.25) : getAdvisorColor(k));
                     { label:'Activación Asesor (Fuera)', data: afu, backgroundColor: c3D('rgba(153,102,255,0.9)'), borderColor:'rgba(153,102,255,1)', borderWidth:1, borderRadius:6 },
                     { label:'DUI ilegible', data: dui, backgroundColor: c3D('rgba(199,21,133,0.9)'), borderColor:'rgba(199,21,133,1)', borderWidth:1, borderRadius:6 },
                     { label:'En proceso', data: proc, backgroundColor: c3D('rgba(255,193,7,0.9)'), borderColor:'rgba(255,193,7,1)', borderWidth:1, borderRadius:6 },
-                    { label:'Suspendido', data: susp, backgroundColor: c3D('rgba(40,167,69,0.9)'), borderColor:'rgba(40,167,69,1)', borderWidth:1, borderRadius:6 }
+                    { label:'Suspendido', data: susp, backgroundColor: c3D('rgba(40,167,69,0.9)'), borderColor:'rgba(40,167,69,1)', borderWidth:1, borderRadius:6 },
+                    { label:'Detalle de navegación no disponible', data: detalle, backgroundColor: c3D('rgba(142,68,173,0.9)'), borderColor:'rgba(142,68,173,1)', borderWidth:1, borderRadius:6 }
                 ]
             },
             options: {
